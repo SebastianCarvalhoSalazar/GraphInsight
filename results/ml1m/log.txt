@@ -113,3 +113,4 @@
     iALS                   {"factors": 128, "reg": 10.0, "alpha": 20.0, "iterations": 20}                             ndcg@10=0.0868
    TEST iALS: ndcg@10=0.1016±0.0005 recall@20=0.1349 coverage@10=0.228 fit=7.78s
 == MF-BPR (LightGCN K=0)
+    MF-BPR (LightGCN K=0)  {"dim": 64, "lr": 0.005, "batch_size": 8192, "layers": 0, "reg": 0.0001, "epochs": 200}    ndcg@10=0.0804

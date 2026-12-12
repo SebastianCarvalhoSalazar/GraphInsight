@@ -1,0 +1,22 @@
+[ml1m_ablation] {"dataset_stats": {"users": 6038, "items": 3533, "interactions": 575281, "density_pct": 2.6967661270112386, "user_deg_median": 58.0, "item_deg_median": 49.0, "share_of_interactions_top20pct_items": 0.7272011417029243}, "protocol": "temporal_user_holdout", "test_frac": 0.2, "test_dropped_unseen_items": 104, "test_cold_start_users": 0, "validation": {"protocol": "temporal_user_holdout", "test_frac": 0.2, "test_dropped_unseen_items": 76, "test_cold_start_users": 0}, "n_users": 6038, "n_items": 3456, "train_interactions": 457821, "test_interactions": 117356}
+== Original (repo)
+    Original (repo)        {"similarity": "overlap", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0218
+   TEST Original (repo): ndcg@10=0.0190±0.0000 recall@20=0.0254 coverage@10=0.414 fit=0.00s
+== A1 +fallback popularidad
+    A1 +fallback popularidad {"similarity": "overlap", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "popularity"} ndcg@10=0.0776
+   TEST A1 +fallback popularidad: ndcg@10=0.0814±0.0000 recall@20=0.0823 coverage@10=0.075 fit=0.00s
+== A2 similitud Jaccard
+    A2 similitud Jaccard   {"similarity": "jaccard", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0498
+   TEST A2 similitud Jaccard: ndcg@10=0.0501±0.0000 recall@20=0.0574 coverage@10=0.708 fit=0.00s
+== A3 similitud coseno
+    A3 similitud coseno    {"similarity": "cosine", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0490
+   TEST A3 similitud coseno: ndcg@10=0.0500±0.0000 recall@20=0.0561 coverage@10=0.716 fit=0.00s
+== A4 top-k vecinos (overlap, count)
+    A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.0891
+    A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.0960
+    A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.0975
+    A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.0972
+   TEST A4 top-k vecinos (overlap, count): ndcg@10=0.1004±0.0000 recall@20=0.1053 coverage@10=0.068 fit=0.00s
+== A5 top-k + peso=similitud (overlap)
+    A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.0898
+    A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.0972
