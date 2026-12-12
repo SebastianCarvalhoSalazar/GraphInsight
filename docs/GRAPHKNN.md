@@ -54,7 +54,24 @@ una corrección al anterior; entre paréntesis, el cambio frente al paso anterio
 por usuario, Holm dentro de cada escenario). Fuente: `results/*_correcciones/`, tabla generada por
 `experiments/make_tables.py` (`results/tables/corrections.md`).
 
-<!-- TABLA: corrections.md -->
+| Paso | MovieLens 100K | MovieLens 1M | Last.fm 2K | ML-1M corte temporal global |
+|---|---|---|---|---|
+| Original (repo) | 0.0511 | 0.0190 | 0.1159 | 0.0508 |
+| C1 +sin vecinos sin evidencia +respaldo popularidad | 0.0929 (+0.0418; p<0.001) | 0.0814 (+0.0623; p<0.001) | 0.1663 (+0.0504; p<0.001) | 0.1911 (+0.1402; p<0.001) |
+| C2 +coseno con shrink | 0.1029 (+0.0100; p=0.001) | 0.0884 (+0.0071; p<0.001) | 0.1561 (-0.0102; p<0.001) | 0.1844 (-0.0066; p=0.977) |
+| C3 +k vecinos | 0.1355 (+0.0326; p<0.001) | 0.1075 (+0.0191; p<0.001) | 0.2279 (+0.0718; p<0.001) | 0.2111 (+0.0266; p<0.001) |
+| C4 +peso=similitud | 0.1397 (+0.0041; p<0.001) | 0.1084 (+0.0008; p=0.020) | 0.2377 (+0.0098; p<0.001) | 0.2109 (-0.0002; p=0.736) |
+| C5 +IUF | 0.1314 (-0.0083; p=0.035) | 0.1046 (-0.0037; p=0.004) | 0.2517 (+0.0141; p<0.001) | 0.2078 (-0.0030; p=0.474) |
+| C6 +amplificacion | 0.1348 (+0.0034; p=0.054) | 0.1053 (+0.0007; p=0.309) | 0.2557 (+0.0039; p=0.027) | 0.2087 (+0.0009; p=0.484) |
+| GraphKNN | 0.1412 (+0.0901; p<0.001) | 0.1082 (+0.0892; p<0.001) | 0.2557 (+0.1398; p<0.001) | 0.2099 (+0.1591; p<0.001) |
+| MostPop | 0.0797 | 0.0791 | 0.0877 | 0.1929 |
+
+| Parámetros elegidos en validación (GraphKNN) | MovieLens 100K | MovieLens 1M | Last.fm 2K | ML-1M corte temporal global |
+|---|---|---|---|---|
+| neighbors | 50 | 50 | 100 | 400 |
+| shrink | 50 | 50 | 50 | 10 |
+| iuf | False | False | True | True |
+| amplification | 2.5 | 2.5 | 2.0 | 0.0 |
 
 **Resultados experimentales.**
 - **GraphKNN mejora al original en los cuatro escenarios** (p < 0,001): NDCG@10 ×2,2 en Last.fm, ×2,8 en
@@ -75,13 +92,24 @@ Fuente: `results/*_v2/` (`experiments/configs/*_v2.json`). Los modelos determini
 ronda 1 al cuarto decimal (verificado: MostPop, Original, UserKNN, ItemKNN, P3alpha, RP3beta, EASE e
 iALS dan las mismas cifras).
 
-<!-- TABLA: graphknn_v2.md -->
+| Escenario | GraphKNN NDCG@10 | Puesto | Mejor modelo | Δ vs mejor | p vs mejor (Holm) | Δ vs UserKNN | p vs UserKNN (Holm) |
+|---|---|---|---|---|---|---|---|
+| MovieLens 100K | 0.1412 | 5 / 13 | iALS (0.1517) | -0.0104 | 0.077 | +0.0011 | 0.367 |
+| MovieLens 1M | 0.1082 | 5 / 13 | EASE (0.1142) | -0.0060 | <0.001 | +0.0012 | 0.160 |
+| Last.fm 2K | 0.2557 | 7 / 13 | LightGCN (PyTorch) (0.2880) | -0.0324 | <0.001 | +0.0180 | <0.001 |
+| ML-1M corte temporal global | 0.2099 | 3 / 11 | LightGCN (PyTorch) (0.2181) | -0.0082 | 0.039 | +0.0055 | 0.112 |
+
+NDCG@10 de todos los modelos en los cuatro escenarios: `results/tables/compact_ndcg10_v2.md`.
 
 **Resultados experimentales.**
-- GraphKNN **no es el mejor modelo** en ningún escenario, pero queda cerca: la diferencia con el mejor
-  no es significativa en ML-100K y es de 0,007 en el corte temporal. En Last.fm está a 0,032 de LightGCN.
+- GraphKNN **no es el mejor modelo en ningún escenario**. Queda 5.º en ML-100K y ML-1M, 7.º en Last.fm
+  y 3.º en el corte temporal.
+- La distancia al mejor es pequeña salvo en Last.fm. En ML-100K no es significativa (−0,010; p = 0,077).
+  En ML-1M es de −0,006 frente a EASE (p < 0,001) y en el corte temporal de −0,008 frente a LightGCN
+  (PyTorch) (p = 0,039). En Last.fm está a −0,032 de LightGCN (p < 0,001).
 - Frente a UserKNN (la versión anterior "mejorada" del original, sin respaldo, IUF ni amplificación),
-  GraphKNN solo es significativamente mejor en Last.fm.
+  GraphKNN solo es significativamente mejor en Last.fm (+0,018, p < 0,001). En los otros tres escenarios
+  la mejora es de +0,001 a +0,006 y no significativa (p de 0,11 a 0,37).
 
 **Recomendación.** Si se quiere conservar la lógica del original (clientes parecidos que recomiendan y
 `SimilarUsers.csv`), usar `graphknn` en lugar de `original`. Para la mejor precisión media, el valor por

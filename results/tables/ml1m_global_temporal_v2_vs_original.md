@@ -1,6 +1,6 @@
 | Modelo | Δ NDCG@10 vs original | usuarios mejor / peor | p (Holm) |
 |---|---|---|---|
-| LightGCN (PyTorch) | +0.1657 | 717 / 69 | <0.001 |
+| LightGCN (PyTorch) | +0.1673 | 717 / 67 | <0.001 |
 | ItemKNN | +0.1599 | 653 / 78 | <0.001 |
 | GraphKNN | +0.1591 | 661 / 74 | <0.001 |
 | RP3beta | +0.1568 | 643 / 77 | <0.001 |

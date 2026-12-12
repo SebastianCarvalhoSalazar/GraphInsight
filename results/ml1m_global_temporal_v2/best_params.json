@@ -1,0 +1,60 @@
+{
+ "Random": {},
+ "MostPop": {},
+ "Original (repo)": {
+  "similarity": "overlap",
+  "neighbors": "max_ties",
+  "weighting": "count",
+  "allow_zero": true,
+  "fallback": "none"
+ },
+ "UserKNN": {
+  "similarity": "cosine",
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "none",
+  "neighbors": 200,
+  "shrink": 10
+ },
+ "GraphKNN": {
+  "similarity": "cosine",
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "popularity",
+  "neighbors": 400,
+  "shrink": 10,
+  "iuf": true,
+  "amplification": 0.0
+ },
+ "ItemKNN": {
+  "k": 500,
+  "shrink": 50
+ },
+ "P3alpha": {
+  "alpha": 0.7,
+  "k": 50
+ },
+ "RP3beta": {
+  "alpha": 0.7,
+  "beta": 0.2,
+  "k": 50
+ },
+ "EASE": {
+  "reg": 5000
+ },
+ "iALS": {
+  "factors": 64,
+  "reg": 10.0,
+  "alpha": 5.0,
+  "iterations": 15
+ },
+ "LightGCN (PyTorch)": {
+  "dim": 64,
+  "lr": 0.005,
+  "batch_size": 8192,
+  "threads": 2,
+  "layers": 3,
+  "reg": 0.001,
+  "epochs": 15
+ }
+}

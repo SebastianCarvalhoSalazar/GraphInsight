@@ -347,6 +347,40 @@ original vectorizado usa 87 MB.
   de iALS (p Holm = 0,046), y en ML-1M queda quinto, a 0,011 de EASE (p < 0,001). Además, entrenarlo
   cuesta entre 145 y 680 veces más que EASE.
 
+### 3.11 Ronda 2: el original corregido (GraphKNN) y LightGCN en PyTorch
+
+Configuraciones: `experiments/configs/*_correcciones.json` y `*_v2.json`. Resultados en
+`results/*_correcciones/` y `results/*_v2/`. Tablas en `results/tables/corrections.md`,
+`graphknn_v2.md` y `compact_ndcg10_v2.md`.
+
+**Reproducibilidad.** Los modelos re-ejecutados en la ronda 2 dan exactamente el mismo NDCG@10 de test
+que en la ronda 1 en los cuatro escenarios (diferencia máxima 0). Son MostPop, Original, UserKNN,
+ItemKNN, P3alpha, RP3beta, EASE, iALS y Random.
+
+**GraphKNN (detalle en `docs/GRAPHKNN.md`).**
+- Mejora al original en los cuatro escenarios (p < 0,001): NDCG@10 ×2,2–5,7.
+- Las correcciones no se acumulan de forma monótona:
+  - el coseno solo (C2) empeora en Last.fm;
+  - el IUF (C5) empeora en ML-100K y ML-1M y mejora en Last.fm.
+- Queda 5.º, 5.º, 7.º y 3.º. Frente a UserKNN solo es significativamente mejor en Last.fm.
+
+**LightGCN en PyTorch (detalle en `docs/DECISION_LIGHTGCN.md`).**
+- Es equivalente a la versión NumPy: pruebas de propagación, gradiente y trayectoria, y el mismo NDCG
+  de test con la misma configuración.
+- Velocidad en una máquina sin otra carga: 2,3–2,8 veces más rápido con 1 hilo y 4,2–6,4 veces con 4.
+- La velocidad permitió una rejilla más amplia: capas 1–3, reg 1e-4/1e-3 y épocas cada 25.
+- Resultados en test:
+  - ML-100K: 0,1408 (6.º; p = 0,070 frente a iALS).
+  - ML-1M: 0,1084 (3.º; EASE es mejor, p < 0,001). Sube desde 0,1036 en la ronda 1.
+  - Last.fm: 0,2880 (1.º).
+  - Corte temporal global: 0,2181 (1.º; p = 0,039 frente a ItemKNN).
+- **Corrección durante el experimento.** En el corte temporal la primera rejilla empezaba en la época
+  25 y la validación caía desde ahí: el óptimo estaba en el borde.
+  - Se repitió solo LightGCN con puntos de control desde la época 5; el resto de modelos se reutilizó,
+    con el mismo split. La corrida anterior se conserva en `results/ml1m_global_temporal_v2_rejilla25/`.
+  - El óptimo pasó a 15 épocas.
+  - El NDCG@10 de test pasó de 0,2166 a 0,2181.
+
 ## 4. Resultados negativos y amenazas a la validez
 
 **Resultados negativos que no se ocultan:**
@@ -354,12 +388,17 @@ original vectorizado usa 87 MB.
    datasets (§3.4).
 2. **Con un corte temporal global, iALS queda por debajo de MostPop**, y la ventaja de los demás sobre
    MostPop baja a un 6–9 % (§3.8).
-3. **LightGCN no compensa su coste en dos de tres datasets** (§3.10).
+3. **LightGCN no compensa su coste en dos de tres datasets** (§3.10, ronda 1). En la ronda 2, con
+   PyTorch y una rejilla más amplia, gana en 2 de 4 escenarios, pero sigue perdiendo frente a EASE en
+   ML-1M (§3.11).
 4. **Normalizar la similitud sin limitar el vecindario empeora el algoritmo original** (§3.2, A2 y A3).
+5. **Las correcciones de Breese et al. (1998) no siempre mejoran**: el IUF empeora el vecindario de
+   usuarios en ML-100K y ML-1M (§3.11, `docs/GRAPHKNN.md`).
 
 **Amenazas a la validez:**
 - **Datasets proxy.** Son valoraciones de películas y escuchas de música, no compras.
-- **Rejillas gruesas.** El presupuesto de LightGCN en ML-1M fue de una sola configuración. Un ajuste
+- **Rejillas gruesas.** En la ronda 1, el presupuesto de LightGCN en ML-1M fue de una sola configuración
+  (en la ronda 2, con PyTorch, de seis, §3.11). Un ajuste
   más fino podría reordenar modelos cercanos entre sí. Es poco probable que cierre la distancia con el
   original: el modelo no trivial más cercano lo supera por más de 0,058 de NDCG@10 en todos los
   escenarios.
@@ -378,12 +417,17 @@ original vectorizado usa 87 MB.
    sin cambiar su naturaleza. Con coseno y ponderación (UserKNN) mejora un poco más.
 3. **Recomendación por defecto para un sistema nuevo: un modelo ítem-ítem.** EASE si el catálogo tiene
    menos de ~10⁴ ítems; ItemKNN o RP3beta si es mayor. Son los mejores o están empatados
-   estadísticamente con el mejor en tres de los cuatro escenarios evaluados (ML-100K, ML-1M y corte
-   temporal global). En Last.fm los supera LightGCN por 0,018–0,025 de NDCG@10. Entrenan en segundos y
+   estadísticamente con el mejor en tres de los cuatro escenarios evaluados en la ronda 1 (ML-100K, ML-1M
+   y corte temporal global). En Last.fm los supera LightGCN por 0,018–0,025 de NDCG@10. En la ronda 2,
+   LightGCN en PyTorch con más épocas probadas también los supera en el corte temporal (+0,007 frente a
+   ItemKNN, p = 0,039; §3.11). Entrenan en segundos y
    son fáciles de explicar ("porque compraste X").
-4. **iALS y LightGCN merecen evaluarse con los datos reales del caso de uso** si importan la cola
+4. **iALS y LightGCN (en PyTorch, `docs/DECISION_LIGHTGCN.md`) merecen evaluarse con los datos reales
+   del caso de uso** si importan la cola
    larga y la serendipity, o si los datos son tan dispersos como Last.fm.
-5. **Popularidad como respaldo.** Siempre debe haber un *fallback* de popularidad para usuarios sin
+5. **Si se quiere conservar la lógica del original** (clientes parecidos y `SimilarUsers.csv`), usar
+   GraphKNN (`--algorithm graphknn`, `docs/GRAPHKNN.md`).
+6. **Popularidad como respaldo.** Siempre debe haber un *fallback* de popularidad para usuarios sin
    historia o con muy poca.
 
 Estas recomendaciones se trasladan al backlog en `docs/ROADMAP.md`.

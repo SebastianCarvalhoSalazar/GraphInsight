@@ -209,6 +209,35 @@ está en [`docs/EXPERIMENTOS.md`](docs/EXPERIMENTOS.md). Todas las cifras son de
 - **LightGCN cuesta entre 145 y 680 veces más que EASE en entrenar** y solo gana en uno de tres
   datasets.
 
+**Ronda 2: el original corregido (GraphKNN) y LightGCN en PyTorch.** Se añadió el corte temporal
+global de ML-1M como cuarto escenario. Los modelos re-ejecutados reproducen exactamente la ronda 1.
+NDCG@10 en test (`results/tables/compact_ndcg10_v2.md`):
+
+| Modelo | MovieLens 100K | MovieLens 1M | Last.fm 2K | ML-1M corte temporal global |
+|---|---|---|---|---|
+| LightGCN (PyTorch) | 0.1408 ± 0.0015 | 0.1084 ± 0.0007 | **0.2880 ± 0.0009** | **0.2181 ± 0.0003** |
+| EASE | 0.1460 | **0.1142** | 0.2698 | 0.2071 |
+| ItemKNN | 0.1461 | 0.1083 | 0.2630 | 0.2107 |
+| GraphKNN | 0.1412 | 0.1082 | 0.2557 | 0.2099 |
+| UserKNN | 0.1402 | 0.1070 | 0.2377 | 0.2044 |
+| iALS | **0.1517 ± 0.0007** | 0.1016 ± 0.0005 | 0.2592 ± 0.0010 | 0.1695 ± 0.0024 |
+| MostPop | 0.0797 | 0.0791 | 0.0877 | 0.1929 |
+| **Original (repo)** | 0.0511 | 0.0190 | 0.1159 | 0.0508 |
+
+- **GraphKNN** multiplica el NDCG@10 del original por 2,2–5,7 (p < 0,001 en los cuatro escenarios).
+  - No es el mejor en ninguno, pero en ML-100K no se distingue del mejor (p = 0,077).
+  - Las correcciones no suman siempre: el IUF empeora en MovieLens y mejora en Last.fm. Por eso la
+    validación elige la combinación.
+  - Detalle en [docs/GRAPHKNN.md](docs/GRAPHKNN.md).
+- **LightGCN en PyTorch**:
+  - Da los mismos resultados que la versión NumPy (pruebas de equivalencia).
+  - Entrena 2,3–2,8 veces más rápido con 1 hilo y 4,2–6,4 veces con 4.
+  - Es el mejor en Last.fm y en el corte temporal (p < 0,05).
+  - En ML-1M gana EASE.
+  - Se incluye como modelo **opcional** para evaluar con los datos reales, no como valor por defecto,
+    por dos motivos: sus épocas óptimas van de 15 a 500 según los datos, e instalar PyTorch ocupa
+    ~5,2 GB. Ver [docs/DECISION_LIGHTGCN.md](docs/DECISION_LIGHTGCN.md).
+
 ![Ablation](docs/figures/fig_ablation.png)
 ![Precisión vs cobertura](docs/figures/fig_accuracy_vs_coverage.png)
 ![Escalabilidad](docs/figures/fig_scalability.png)
@@ -224,7 +253,8 @@ está en [`docs/EXPERIMENTOS.md`](docs/EXPERIMENTOS.md). Todas las cifras son de
 catálogos de más de ~10⁴ ítems conviene `--algorithm itemknn`. El análisis completo de candidatos está en
 [`docs/DECISION_MODELO_POR_DEFECTO.md`](docs/DECISION_MODELO_POR_DEFECTO.md). Añade siempre un respaldo de popularidad para
 usuarios sin historia. Si importan la cola larga o los datos son muy dispersos, evalúa también iALS y
-LightGCN con los datos reales. `--algorithm original` se mantiene por compatibilidad.
+LightGCN (en PyTorch) con los datos reales. Si se quiere conservar la lógica del original (clientes
+parecidos), usa `--algorithm graphknn`; `--algorithm original` se mantiene por compatibilidad.
 
 ## Limitaciones conocidas
 
@@ -235,9 +265,9 @@ LightGCN con los datos reales. `--algorithm original` se mantiene por compatibil
   valoraciones, así que el análisis por actividad cubre un cold-start parcial.
 - **Escala.** El vecindario usuario-usuario (original y UserKNN) es O(|U|²). EASE es O(|I|³) en tiempo y
   O(|I|²) en memoria. Ver escalabilidad.
-- **Rejillas de hiperparámetros gruesas** y presupuesto limitado para LightGCN, sobre todo en ML-1M. Un
-  ajuste más fino podría cambiar posiciones cercanas en la clasificación, pero no la conclusión frente al
-  algoritmo original.
+- **Rejillas de hiperparámetros gruesas.** Un ajuste más fino podría cambiar posiciones cercanas en la
+  clasificación, pero no la conclusión frente al algoritmo original. LightGCN en PyTorch permitió una
+  rejilla más amplia (ronda 2); no se midió en GPU.
 - **Feedback binario.** No se usan repeticiones ni intensidad (roadmap A3).
 
 ## Reproducir todo

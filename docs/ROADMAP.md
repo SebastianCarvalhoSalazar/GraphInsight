@@ -47,7 +47,7 @@ Leyenda:
 | R1 | Benchmark con datos reales del caso de uso (compras) | MovieLens y Last.fm son proxies | A | M | M | P1 | mismo protocolo (`run_benchmark.py`) | ⏳ |
 | R2 | Amazon Reviews 2023 (una categoría) | feedback de compra + metadatos (`docs/DATASETS.md`) | M | M | M | P2 | ídem; revisar licencia | ⏳ |
 | R3 | Híbrido CF + atributos (cold-start de ítem) | CF no puede recomendar ítems nuevos | M | L | M | P2 | métricas en ítems con < 5 interacciones | ⏳ |
-| R4 | LightGCN con más presupuesto y early stopping; UltraGCN | gana con significancia solo en Last.fm (+0,018 sobre EASE); en ML-100K y ML-1M queda quinto; en Last.fm su mejor configuración quedó en el borde de la rejilla | B | M | A | P3 | solo continuar si supera a EASE/iALS con significancia | ⏳ |
+| R4 | LightGCN: early stopping en validación dentro de `fit`, evaluación con datos reales; después, preset en la CLI | ✅ implementado en PyTorch (opcional, 2,3–6,4× más rápido que NumPy, equivalente): gana en Last.fm y en el corte temporal (p < 0,05), pierde frente a EASE en ML-1M; épocas óptimas de 15 a 500 según los datos (`docs/DECISION_LIGHTGCN.md`) | M | M | M | P2 | preset solo si supera a EASE con p < 0,05 en los datos reales (R1) | ⏳ early stopping y R1 |
 | R5 | Grafo heterogéneo / KGAT con géneros o etiquetas | requiere un esquema con atributos | B | L | A | P3 | ídem | ⏳ |
 | R6 | Búsqueda bayesiana de hiperparámetros (rejillas más finas) | las rejillas actuales son gruesas | M | M | B | P2 | ganancia en validación ≥ 2 % relativo | ⏳ |
 
