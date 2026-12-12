@@ -1,15 +1,21 @@
 """Configuraciones listas para usar desde la CLI (`main.py --algorithm ...`).
 
-Los valores por defecto proceden de la búsqueda de hiperparámetros en validación documentada en
-docs/EXPERIMENTOS.md (results/*/best_params.json). Son puntos de partida razonables: para un dataset
-nuevo conviene re-ajustarlos con experiments/run_benchmark.py.
+Los valores por defecto resumen la búsqueda de hiperparámetros en validación de los tres datasets
+de docs/EXPERIMENTOS.md (results/*/best_params.json): para cada parámetro se toma el valor elegido
+en la mayoría de los datasets y, en EASE (100 / 500 / 2000), la mediana. El mejor valor depende del
+dataset, así que para datos nuevos conviene re-ajustarlos con experiments/run_benchmark.py.
 """
 PRESETS = {
     "mostpop": ("mostpop", {}),
+    # cosine, shrink=10 en 3/3 datasets; k=50 en 2/3. El fallback solo afecta a usuarios sin candidatos.
     "userknn": ("user_neighborhood", {"similarity": "cosine", "neighbors": 50, "weighting": "similarity",
-                                      "allow_zero": False, "fallback": "popularity", "shrink": 0}),
-    "itemknn": ("itemknn", {"k": 100, "shrink": 10}),
-    "rp3beta": ("rp3beta", {"alpha": 0.7, "beta": 0.4, "k": 200}),
-    "ease": ("ease", {"reg": 250.0}),
-    "ials": ("ials", {"factors": 64, "reg": 1.0, "alpha": 5.0, "iterations": 15}),
+                                      "allow_zero": False, "fallback": "popularity", "shrink": 10}),
+    # k=500 en 2/3 (ML-100K: 100); shrink=0 en 3/3
+    "itemknn": ("itemknn", {"k": 500, "shrink": 0}),
+    # alpha=0.4, beta=0.6 y k=500 en 2/3
+    "rp3beta": ("rp3beta", {"alpha": 0.4, "beta": 0.6, "k": 500}),
+    # lambda elegido: 500 (ML-100K), 2000 (ML-1M), 100 (Last.fm)
+    "ease": ("ease", {"reg": 500.0}),
+    # reg=10 en 3/3; factores=64, alpha=1 e iteraciones=10 en 2/3
+    "ials": ("ials", {"factors": 64, "reg": 10.0, "alpha": 1.0, "iterations": 10}),
 }
