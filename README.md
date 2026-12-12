@@ -71,9 +71,10 @@ Cliente774;Producto5
   orden (`0`, `1`, …).
 - `SimilarUsers.csv` (solo con el algoritmo original): el vecindario de cada usuario.
 
-> Los CSV de `output/` versionados en el repositorio se generaron con la versión anterior, que **no**
-> incluía la columna `usuario` (hallazgo F01, corregido). Al ejecutar `main.py` se regeneran con el
-> formato nuevo.
+> Los CSV de ejemplo de `output/` se regeneraron con
+> `python main.py --input input/dataset.csv --output-dir output` (algoritmo original). Contienen
+> exactamente los mismos conjuntos de productos y de vecinos por usuario que la versión anterior, pero
+> ahora incluyen la columna `usuario` (F01) y tienen un orden reproducible (F06).
 
 ## Arquitectura
 
@@ -197,7 +198,8 @@ está en [`docs/EXPERIMENTOS.md`](docs/EXPERIMENTOS.md). Todas las cifras son de
 - **Con 8.000 ítems, EASE tarda 17,7 s** (O(|I|³)), frente a 1–2 s de ItemKNN y RP3beta.
 
 **Recomendación.** Usa un modelo ítem-ítem por defecto: `--algorithm ease` si el catálogo tiene menos
-de ~10⁴ ítems; `itemknn` o `rp3beta` si es mayor. Añade siempre un respaldo de popularidad para
+de ~10⁴ ítems; `itemknn` si es mayor. El análisis completo de candidatos está en
+[`docs/DECISION_MODELO_POR_DEFECTO.md`](docs/DECISION_MODELO_POR_DEFECTO.md). Añade siempre un respaldo de popularidad para
 usuarios sin historia. Si importan la cola larga o los datos son muy dispersos, evalúa también iALS y
 LightGCN con los datos reales. `--algorithm original` se mantiene por compatibilidad.
 
@@ -239,6 +241,7 @@ python experiments/verify_references.py            # bibliografía contra Crossr
 | [docs/ESTADO_DEL_ARTE.md](docs/ESTADO_DEL_ARTE.md) | revisión matemática del algoritmo, familias de modelos, comparación y 35+ referencias verificadas |
 | [docs/DATASETS.md](docs/DATASETS.md) | inventario, estadísticas, licencias, descarga y candidatos futuros |
 | [docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md) | diseño experimental, resultados completos, ablation, sensibilidad, sparsity, cold-start, escalabilidad, resultados negativos |
+| [docs/DECISION_MODELO_POR_DEFECTO.md](docs/DECISION_MODELO_POR_DEFECTO.md) | análisis de candidatos a modelo por defecto: por qué EASE (con ItemKNN para catálogos grandes) |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | arquitectura actual y objetivo (MVP productivo y etapas posteriores) |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | backlog priorizado con evidencia, esfuerzo, riesgo y criterios de aceptación |
 

@@ -27,7 +27,7 @@ Leyenda:
 | Q2 | `requirements.txt` y `requirements-dev.txt`; README con instrucciones de ejecución | README original sin PySimpleGUI y con dependencias no usadas | M | S | B | — | P1 | Instalación limpia + `pytest` en un entorno nuevo | ✅ |
 | Q3 | Integración continua (pytest en cada PR, Python 3.10–3.13) | — | M | S | B | Q1 | P1 | workflow en verde | ⏳ |
 | Q4 | Avisar de los usuarios omitidos (y su número) en lugar de omitirlos en silencio | F02 | M | S | B | — | P1 | aviso en el log (hecho); opción `--fallback popularity` en la CLI (⏳) | ✅ / ⏳ |
-| Q5 | Regenerar `output/*.csv` de ejemplo con el formato nuevo (columna `usuario`) | F01 | B | S | B | C1 | P2 | archivos de ejemplo con identificador | ⏳ (decisión del mantenedor) |
+| Q5 | Regenerar `output/*.csv` de ejemplo con el formato nuevo (columna `usuario`) | F01 | B | S | B | C1 | P2 | archivos de ejemplo con identificador | ✅ regenerados: mismos conjuntos por usuario que la versión anterior, con columna `usuario` y orden reproducible |
 | Q6 | Semilla fija en el generador de datos sintéticos del README | el snippet usa `random` sin semilla | B | S | B | — | P2 | dataset regenerable bit a bit | ⏳ |
 | Q7 | Linter/formatter (ruff) y tipado gradual | estilo heterogéneo | B | S | B | Q3 | P3 | CI con ruff | ⏳ |
 
@@ -35,7 +35,7 @@ Leyenda:
 
 | ID | Iniciativa | Evidencia | Impacto | Esfuerzo | Riesgo | Depende de | Prioridad | Criterio de aceptación | Estado |
 |---|---|---|---|---|---|---|---|---|---|
-| A1 | Sustituir el modelo por defecto por uno ítem-ítem (EASE / RP3β / ItemKNN) con MostPop como fallback | El original queda por debajo de MostPop en ML-100K y ML-1M, y todos los modelos no triviales lo superan con p < 0,001 en los 3 datasets; ver `docs/EXPERIMENTOS.md` | A | S | B | C8 | **P0** | NDCG@10 ≥ mejor baseline con p < 0,05 (Wilcoxon + Holm) en el split temporal | ✅ disponible en la CLI (`--algorithm`); ⏳ cambiar el valor por defecto (decisión del mantenedor) |
+| A1 | Sustituir el modelo por defecto por uno ítem-ítem (EASE / RP3β / ItemKNN) con MostPop como fallback | El original queda por debajo de MostPop en ML-100K y ML-1M, y todos los modelos no triviales lo superan con p < 0,001 en los 3 datasets; ver `docs/EXPERIMENTOS.md` | A | S | B | C8 | **P0** | NDCG@10 ≥ mejor baseline con p < 0,05 (Wilcoxon + Holm) en el split temporal | ✅ disponible en la CLI (`--algorithm`); candidato analizado: EASE, con ItemKNN para catálogos de más de ~10⁴ ítems (`docs/DECISION_MODELO_POR_DEFECTO.md`); ⏳ cambiar el valor por defecto (decisión del mantenedor) |
 | A2 | Si se mantiene el enfoque user-based: top-k + coseno + peso por similitud (UserKNN) | ablation A1–A8 (`fig_ablation.png`) | A | S | B | — | P1 | mejora significativa sobre el original | ✅ (`--algorithm userknn`) |
 | A3 | Usar la intensidad de la interacción (repeticiones, nº de compras) como confianza en iALS / ponderación | F12: 575 duplicados descartados; Last.fm tiene recuentos | M | M | M | — | P2 | experimento con confianza `1 + α·log(1 + w)` frente a binario | ⏳ |
 | A4 | Control del sesgo de popularidad (β de RP3β o re-ranking) según el objetivo de negocio | métricas ARP, cobertura y cola larga (`long_tail.csv`) | M | S | B | A1 | P2 | frontera precisión–cobertura documentada | ⏳ |

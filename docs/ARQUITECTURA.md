@@ -67,7 +67,7 @@ flowchart LR
 
 | Componente | Decisión | Justificación (evidencia) |
 |---|---|---|
-| Modelo | **Un modelo ítem-ítem** (EASE si el catálogo tiene ≲ 10⁴ ítems; RP3β o ItemKNN si es mayor) con **MostPop** como *fallback* | Son los mejores o están estadísticamente empatados con el mejor en ML-100K, ML-1M y el corte temporal global; en Last.fm los supera LightGCN por 0,018–0,025 de NDCG@10. Entrenan en segundos (`docs/EXPERIMENTOS.md`). EASE escala como O(|I|³): ver `results/scalability/items.csv` |
+| Modelo | **Un modelo ítem-ítem** (EASE si el catálogo tiene ≲ 10⁴ ítems; RP3β o ItemKNN si es mayor) con **MostPop** como *fallback* | Son los mejores o están estadísticamente empatados con el mejor en ML-100K, ML-1M y el corte temporal global; en Last.fm los supera LightGCN por 0,018–0,025 de NDCG@10. Entrenan en segundos (`docs/EXPERIMENTOS.md`). EASE escala como O(|I|³): ver `results/scalability/items.csv`. Análisis completo: `docs/DECISION_MODELO_POR_DEFECTO.md` |
 | Entrenamiento | Batch diario o semanal sobre un snapshot versionado | El coste de entrenamiento se mide en segundos o minutos a esta escala |
 | Artefacto | Matriz ítem-ítem dispersa top-k (`scipy.sparse.save_npz`) + vocabularios + `config.json` + métricas | Reproducible y auditable; servir es una multiplicación dispersa |
 | Serving | Top-N precalculado por usuario (tabla o caché clave-valor) y recálculo bajo demanda para usuarios con eventos nuevos (`x_u · B`, sin re-entrenar) | Los modelos ítem-ítem incorporan historia nueva sin re-entrenar el modelo |
