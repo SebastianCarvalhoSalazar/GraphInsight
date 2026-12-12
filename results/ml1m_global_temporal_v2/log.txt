@@ -98,3 +98,15 @@
     iALS                   {"factors": 64, "reg": 0.1, "alpha": 5.0, "iterations": 20}                                ndcg@10=0.1575
     iALS                   {"factors": 64, "reg": 0.1, "alpha": 20.0, "iterations": 20}                               ndcg@10=0.1342
     iALS                   {"factors": 64, "reg": 1.0, "alpha": 1.0, "iterations": 20}                                ndcg@10=0.1568
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 5.0, "iterations": 20}                                ndcg@10=0.1571
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 20.0, "iterations": 20}                               ndcg@10=0.1345
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1590
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1596
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1394
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1269
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1374
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1342
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1268
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1386
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1320
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 1.0, "iterations": 20}                              ndcg@10=0.1389
