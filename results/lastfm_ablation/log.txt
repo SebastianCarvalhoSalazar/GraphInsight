@@ -1,2 +1,41 @@
 [lastfm_ablation] {"dataset_stats": {"users": 1859, "items": 2823, "interactions": 71355, "density_pct": 1.3596719637756178, "user_deg_median": 41.0, "item_deg_median": 10.0, "share_of_interactions_top20pct_items": 0.6681241678929297}, "protocol": "random_user_holdout", "test_frac": 0.2, "seed": 0, "test_dropped_unseen_items": 0, "test_cold_start_users": 0, "validation": {"protocol": "random_user_holdout", "test_frac": 0.2, "seed": 1, "test_dropped_unseen_items": 17, "test_cold_start_users": 0}, "n_users": 1859, "n_items": 2823, "train_interactions": 56359, "test_interactions": 14996}
 == Original (repo)
+    Original (repo)        {"similarity": "overlap", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0880
+   TEST Original (repo): ndcg@10=0.1159±0.0000 recall@20=0.1926 coverage@10=0.721 fit=0.00s
+== A1 +fallback popularidad
+    A1 +fallback popularidad {"similarity": "overlap", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "popularity"} ndcg@10=0.1241
+   TEST A1 +fallback popularidad: ndcg@10=0.1663±0.0000 recall@20=0.2208 coverage@10=0.380 fit=0.00s
+== A2 similitud Jaccard
+    A2 similitud Jaccard   {"similarity": "jaccard", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0750
+   TEST A2 similitud Jaccard: ndcg@10=0.0956±0.0000 recall@20=0.1763 coverage@10=0.735 fit=0.00s
+== A3 similitud coseno
+    A3 similitud coseno    {"similarity": "cosine", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0735
+   TEST A3 similitud coseno: ndcg@10=0.0948±0.0000 recall@20=0.1755 coverage@10=0.736 fit=0.00s
+== A4 top-k vecinos (overlap, count)
+    A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1677
+    A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1710
+    A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1654
+    A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1572
+   TEST A4 top-k vecinos (overlap, count): ndcg@10=0.2248±0.0000 recall@20=0.2846 coverage@10=0.143 fit=0.00s
+== A5 top-k + peso=similitud (overlap)
+    A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1715
+    A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1746
+    A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1714
+    A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1658
+   TEST A5 top-k + peso=similitud (overlap): ndcg@10=0.2322±0.0000 recall@20=0.2931 coverage@10=0.175 fit=0.00s
+== A6 top-k + coseno (count)
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1710
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1764
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1720
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1621
+   TEST A6 top-k + coseno (count): ndcg@10=0.2309±0.0000 recall@20=0.2944 coverage@10=0.166 fit=0.00s
+== A7 UserKNN (coseno, top-k, peso)
+    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1750
+    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1806
+    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1787
+    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1695
+   TEST A7 UserKNN (coseno, top-k, peso): ndcg@10=0.2390±0.0000 recall@20=0.3048 coverage@10=0.201 fit=0.00s
+== A8 UserKNN + fallback
+    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1750
+    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1806
+    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1787
