@@ -15,7 +15,7 @@ PRESETS = {
     # alpha=0.4, beta=0.6 y k=500 en 2/3
     "rp3beta": ("rp3beta", {"alpha": 0.4, "beta": 0.6, "k": 500}),
     # PROVISIONAL: se fija con results/*_correcciones/best_params.json
-    "original_corregido": ("user_neighborhood", {"similarity": "cosine", "neighbors": 100, "weighting": "similarity",
+    "graphknn": ("user_neighborhood", {"similarity": "cosine", "neighbors": 100, "weighting": "similarity",
                                                  "allow_zero": False, "fallback": "popularity", "shrink": 10,
                                                  "iuf": False, "amplification": 1.0}),
     # lambda elegido: 500 (ML-100K), 2000 (ML-1M), 100 (Last.fm)

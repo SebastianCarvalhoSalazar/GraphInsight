@@ -7,7 +7,7 @@ Algoritmo (sin cambios de lógica respecto al original, commit 90fead8):
     4. Recomendación(u) = productos de los vecinos que u no tiene, ordenados por nº de vecinos que
        los poseen.
 
-`_predict_corrected` es el mismo algoritmo con sus defectos corregidos (docs/ORIGINAL_CORREGIDO.md);
+`_predict_graphknn` (GraphKNN) es el mismo algoritmo con sus defectos corregidos (docs/GRAPHKNN.md);
 `_predict` conserva el comportamiento histórico.
 
 Cambios de esta versión (ver docs/AUDITORIA.md):
@@ -146,21 +146,21 @@ class RecomendationSystem:
                 users[enc.users[u]] = enc.users[np.where(W[r] > 0)[0]].tolist()
         return products, users
 
-    def _predict_corrected(self, df, k=10, **params):
-        """Algoritmo original corregido (docs/ORIGINAL_CORREGIDO.md): (recomendaciones, usuarios_similares).
+    def _predict_graphknn(self, df, k=10, **params):
+        """GraphKNN, el algoritmo original corregido (docs/GRAPHKNN.md): (recomendaciones, usuarios_similares).
 
         Misma idea que `_predict` (vecinos en el grafo bipartito que votan por sus productos), con los
         defectos F02–F05 y F17 corregidos. Todos los usuarios reciben k productos (respaldo de
         popularidad). `usuarios_similares` lista los vecinos de mayor a menor similitud.
         """
         from graphinsight.data import Interactions
-        from graphinsight.models.neighborhood import corrected_repo_algorithm
+        from graphinsight.models.neighborhood import graph_knn
 
         self._validate(df)
         d = df.rename(columns={'source': 'user', 'target': 'item'})[['user', 'item']]
         enc = Interactions.from_frame(d)
         X = enc.matrix(d)
-        model = corrected_repo_algorithm(**params).fit(X)
+        model = graph_knn(**params).fit(X)
         products, users = {}, {}
         for start in range(0, enc.n_users, 512):
             batch = np.arange(start, min(start + 512, enc.n_users))

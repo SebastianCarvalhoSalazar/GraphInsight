@@ -15,6 +15,14 @@ o GPU si ``device='cuda'``) y el gradiente lo calcula autograd en lugar de la de
 La equivalencia con la versión NumPy (propagación, pérdida, gradiente y trayectoria de entrenamiento)
 se comprueba en tests/test_lightgcn_torch.py.
 
+Optimizaciones (``fast=True``, por defecto; no cambian el resultado, ver results/lightgcn_speed.csv):
+- Â es simétrica, así que el gradiente de Â·E es Â·G. Con autograd estándar, PyTorch calcula Âᵀ·G y
+  transpone la matriz CSR en cada paso (incluye una ordenación); una ``autograd.Function`` propia
+  reutiliza Â. Es lo mismo que hace la derivación manual de la versión NumPy.
+- ``index_select`` en lugar de indexación avanzada: su gradiente se acumula con ``index_add_`` en lugar de
+  ``index_put_(accumulate=True)``, que en CPU ordena los índices.
+Con ``fast=False`` se usa autograd estándar (para medir el efecto de las optimizaciones).
+
 El módulo se puede importar sin PyTorch; ``fit`` lo requiere.
 """
 from __future__ import annotations
@@ -41,9 +49,9 @@ class LightGCNTorch(Recommender):
     stochastic = True
 
     def __init__(self, dim=64, layers=3, lr=5e-3, reg=1e-4, epochs=100, batch_size=4096, seed=0,
-                 threads=None, device="cpu"):
+                 threads=None, device="cpu", fast=True):
         super().__init__(dim=dim, layers=layers, lr=lr, reg=reg, epochs=epochs, batch_size=batch_size,
-                         seed=seed, threads=threads, device=device)
+                         seed=seed, threads=threads, device=device, fast=fast)
 
     # ------------------------------------------------------------------ grafo
     def _adjacency(self, X: sp.csr_matrix):
@@ -57,10 +65,31 @@ class LightGCNTorch(Recommender):
                                            torch.from_numpy(A.data.astype(np.float32)),
                                            size=A.shape, device=self.params["device"], check_invariants=True)
 
+    def _spmm(self, E):
+        if not self.params.get("fast", True):
+            return self.A @ E
+        if not hasattr(self, "_sym"):
+            torch = _torch()
+            A = self.A
+
+            class SymSpMM(torch.autograd.Function):
+                """y = Â·E con Â simétrica: ∂L/∂E = Âᵀ·G = Â·G (sin transponer Â)."""
+
+                @staticmethod
+                def forward(ctx, E):
+                    return A @ E
+
+                @staticmethod
+                def backward(ctx, G):
+                    return A @ G
+
+            self._sym = SymSpMM
+        return self._sym.apply(E)
+
     def propagate(self, E0):
         out, cur = E0, E0
         for _ in range(self.params["layers"]):
-            cur = self.A @ cur
+            cur = self._spmm(cur)
             out = out + cur
         return out / (self.params["layers"] + 1)
 
@@ -68,10 +97,11 @@ class LightGCNTorch(Recommender):
         torch = _torch()
         nu = self.n_users
         E = self.propagate(E0)
-        x = (E[u] * (E[nu + i] - E[nu + j])).sum(1)
+        rows = (lambda M, t: M.index_select(0, t)) if self.params.get("fast", True) else (lambda M, t: M[t])
+        x = (rows(E, u) * (rows(E, nu + i) - rows(E, nu + j))).sum(1)
         B = u.shape[0]
         reg = self.params["reg"]
-        l2 = E0[u].pow(2).sum() + E0[nu + i].pow(2).sum() + E0[nu + j].pow(2).sum()
+        l2 = rows(E0, u).pow(2).sum() + rows(E0, nu + i).pow(2).sum() + rows(E0, nu + j).pow(2).sum()
         return torch.nn.functional.softplus(-x).mean() + 0.5 * reg * l2 / B
 
     # ------------------------------------------------------------------ entrenamiento
@@ -83,6 +113,7 @@ class LightGCNTorch(Recommender):
         X = sp.csr_matrix(X)
         self.n_users, self.n_items = X.shape
         self.A = self._adjacency(X)
+        self.__dict__.pop("_sym", None)  # la función de autograd captura Â: se recrea en cada fit
         rng = np.random.default_rng(p["seed"])
         n = self.n_users + self.n_items
         E0_np = rng.normal(0.0, 0.1, (n, p["dim"])).astype(np.float32) if init is None else init

@@ -26,8 +26,8 @@ Equivalencia con el original: score(u, i) = nº de vecinos de u (empatados en el
 cambia el ranking, por eso 'overlap' usa el conteo directamente. La equivalencia se verifica en
 ``tests/test_equivalence.py`` contra la implementación original basada en NetworkX.
 
-``corrected_repo_algorithm`` es el algoritmo original con sus defectos corregidos (hallazgos F02–F05 y
-F17 de docs/AUDITORIA.md): ver docs/ORIGINAL_CORREGIDO.md.
+``graph_knn`` (GraphKNN) es el algoritmo original con sus defectos corregidos (hallazgos F02–F05 y
+F17 de docs/AUDITORIA.md): ver docs/GRAPHKNN.md.
 """
 from __future__ import annotations
 
@@ -142,14 +142,14 @@ def original_repo_algorithm() -> UserNeighborhood:
     return UserNeighborhood("overlap", "max_ties", "count", allow_zero=True, fallback="none")
 
 
-def corrected_repo_algorithm(**overrides) -> UserNeighborhood:
-    """El algoritmo original con sus defectos corregidos (docs/ORIGINAL_CORREGIDO.md).
+def graph_knn(**overrides) -> UserNeighborhood:
+    """GraphKNN: el algoritmo original con sus defectos corregidos (docs/GRAPHKNN.md).
 
     Mantiene la idea original (vecindario de usuarios en el grafo bipartito; cada vecino vota por los
     productos que tiene y el usuario no) y corrige: similitud sin normalizar (F04) -> coseno con shrink
     e IUF; vecindario de todos los empatados (F05, F17) -> k vecinos; vecinos sin evidencia (F03) -> no;
     votos iguales -> peso = similitud^ρ; usuarios omitidos (F02) -> respaldo de popularidad.
-    Los valores por defecto son los de graphinsight/presets.py (preset 'original_corregido').
+    Los valores por defecto son los de graphinsight/presets.py (preset 'graphknn').
     """
     from ..presets import PRESETS
-    return UserNeighborhood(**{**PRESETS["original_corregido"][1], **overrides})
+    return UserNeighborhood(**{**PRESETS["graphknn"][1], **overrides})

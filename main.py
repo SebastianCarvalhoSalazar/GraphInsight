@@ -4,12 +4,12 @@ Sin argumentos abre la interfaz gráfica. Con --input se ejecuta sin GUI:
 
     python main.py --input input/dataset.csv --output-dir output              # EASE (por defecto)
     python main.py --input input/dataset.csv --algorithm original             # algoritmo histórico
-    python main.py --input input/dataset.csv --algorithm original_corregido   # el mismo, corregido
+    python main.py --input input/dataset.csv --algorithm graphknn             # el original, corregido
     python main.py --input input/dataset.csv --algorithm itemknn --k 10       # catálogos > 10^4 ítems
 
 Algoritmos: ease (por defecto; ver docs/DECISION_MODELO_POR_DEFECTO.md), original (algoritmo histórico
-del repositorio), original_corregido (el mismo con sus defectos corregidos; docs/ORIGINAL_CORREGIDO.md)
-y el resto de presets de graphinsight/presets.py. Solo original y original_corregido generan
+del repositorio), graphknn (GraphKNN: el algoritmo original con sus defectos corregidos;
+docs/GRAPHKNN.md) y el resto de presets de graphinsight/presets.py. Solo original y graphknn generan
 SimilarUsers.csv.
 """
 import argparse
@@ -50,8 +50,8 @@ def main(filename, output_dir='output', algorithm=DEFAULT_ALGORITHM, k=None, sep
         if k:
             rec = rec.iloc[:, :k]
         utils._save_data(sim, os.path.join(output_dir, 'SimilarUsers'), index=True, index_label='usuario')
-    elif algorithm == 'original_corregido':
-        rec, sim = recomendationsystem._predict_corrected(df, k=k or 10)
+    elif algorithm == 'graphknn':
+        rec, sim = recomendationsystem._predict_graphknn(df, k=k or 10)
         utils._save_data(sim, os.path.join(output_dir, 'SimilarUsers'), index=True, index_label='usuario')
     else:
         warning = catalog_size_warning(df['target'].nunique(), algorithm)
@@ -59,7 +59,7 @@ def main(filename, output_dir='output', algorithm=DEFAULT_ALGORITHM, k=None, sep
             logger.warning(warning)
         stale = os.path.join(output_dir, 'SimilarUsers.csv')
         if os.path.exists(stale):  # no se borra: solo se avisa de que no corresponde a esta ejecución
-            logger.info('%s es de una ejecución anterior con --algorithm original u original_corregido y no '
+            logger.info('%s es de una ejecución anterior con --algorithm original o graphknn y no '
                         'se actualiza.', stale)
         rec = recomendationsystem.recommend(df, algorithm=algorithm, k=k or 10)
     utils._save_data(rec, os.path.join(output_dir, 'Recommendations'), index=True, index_label='usuario')
@@ -76,7 +76,7 @@ def parse_args(argv=None):
     ap.add_argument('--input', help='CSV con columnas source;target (si se omite, se abre la GUI)')
     ap.add_argument('--output-dir', default='output')
     ap.add_argument('--algorithm', default=DEFAULT_ALGORITHM,
-                    choices=['original', 'original_corregido'] + sorted(set(PRESETS) - {'original_corregido'}),
+                    choices=['original'] + sorted(PRESETS),
                     help=f'por defecto: {DEFAULT_ALGORITHM}')
     ap.add_argument('--k', type=int, default=None, help='nº de recomendaciones por usuario')
     ap.add_argument('--sep', default=';', help="delimitador del CSV (por defecto ';')")

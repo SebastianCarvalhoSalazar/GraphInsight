@@ -65,7 +65,7 @@ RHO = [1.5, 2.0, 2.5]  # Breese et al. (1998, §2.2.3): valor típico 2,5
 
 
 def corrections_models():
-    """Correcciones del algoritmo original, una a una y acumuladas (docs/ORIGINAL_CORREGIDO.md)."""
+    """Correcciones del algoritmo original, una a una y acumuladas (docs/GRAPHKNN.md)."""
     o = ORIGINAL
     c1 = {**o, "allow_zero": False, "fallback": "popularity"}
     c2 = {**c1, "similarity": "cosine"}
@@ -88,10 +88,10 @@ def corrections_models():
 
 
 def corrected_spec():
-    """Original corregido: la rejilla contiene todas las variantes C2–C6, para que la validación elija la
+    """GraphKNN: la rejilla contiene todas las variantes C2–C6, para que la validación elija la
     combinación de correcciones: vecindario de empatados o k vecinos, IUF sí/no, y ρ = 0 (cada vecino
     vale 1, como en el original), ρ = 1 (peso = similitud) o ρ > 1 (amplificación)."""
-    return {"label": "Original corregido", "model": "user_neighborhood",
+    return {"label": "GraphKNN", "model": "user_neighborhood",
             "fixed": {"similarity": "cosine", "weighting": "similarity", "allow_zero": False,
                       "fallback": "popularity"},
             "grid": {"neighbors": ["max_ties"] + KS2, "shrink": SHRINK, "iuf": [False, True],
@@ -99,10 +99,10 @@ def corrected_spec():
 
 
 def v2_models(short, ds, with_numpy_lightgcn=True):
-    """Re-comparación (ronda 2): todos los modelos + Original corregido + LightGCN en PyTorch.
+    """Re-comparación (ronda 2): todos los modelos + GraphKNN + LightGCN en PyTorch.
 
     - Los modelos baratos se re-ejecutan (y deben reproducir la ronda 1: son deterministas o con semilla).
-    - Original corregido se reutiliza de <short>_correcciones (misma rejilla y mismo split).
+    - GraphKNN se reutiliza de <short>_correcciones (misma rejilla y mismo split).
     - LightGCN y MF-BPR en NumPy se reutilizan de la ronda 1 (cientos de segundos por entrenamiento).
     - LightGCN (PyTorch): rejilla más amplia que la de NumPy, posible por la velocidad: capas 1–3,
       reg 1e-4/1e-3 y hasta 600 épocas (400 en ML-1M), porque en la ronda 1 el óptimo de Last.fm quedó en el
@@ -110,11 +110,12 @@ def v2_models(short, ds, with_numpy_lightgcn=True):
     """
     big = ds == "ml-1m"
     base = [m for m in main_models(ds) if m["model"] != "lightgcn"]
-    out = base[:4] + [{"label": "Original corregido", "reuse_from": f"{short}_correcciones"}] + base[4:]
+    out = base[:4] + [{"label": "GraphKNN", "reuse_from": f"{short}_correcciones"}] + base[4:]
     if with_numpy_lightgcn:
         out += [{"label": "MF-BPR (LightGCN K=0)", "reuse_from": short}, {"label": "LightGCN", "reuse_from": short}]
     out.append({"label": "LightGCN (PyTorch)", "model": "lightgcn_torch",
-                "fixed": {"dim": 64, "lr": 5e-3, "batch_size": 8192 if big else 4096, "threads": 4},
+                # hilos: 2 en ML-1M y 1 en el resto, para ejecutar las cuatro corridas a la vez en 4 núcleos
+                "fixed": {"dim": 64, "lr": 5e-3, "batch_size": 8192 if big else 4096, "threads": 2 if big else 1},
                 "grid": {"layers": [1, 2, 3], "reg": [1e-4, 1e-3]},
                 "checkpoint": {"param": "epochs", "values": list(range(25, (401 if big else 601), 25))}})
     return out

@@ -59,7 +59,7 @@
    }
   },
   {
-   "label": "Original corregido",
+   "label": "GraphKNN",
    "reuse_from": "ml1m_global_temporal_correcciones"
   },
   {
@@ -171,7 +171,7 @@
     "dim": 64,
     "lr": 0.005,
     "batch_size": 8192,
-    "threads": 4
+    "threads": 2
    },
    "grid": {
     "layers": [

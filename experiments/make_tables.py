@@ -137,10 +137,10 @@ def corrections_table():
     if not cols:
         return None
     import scipy.stats as st
-    order = ["Original (repo)"] + sorted(l for l in data if l.startswith("C")) + ["Original corregido", "MostPop"]
-    # Wilcoxon pareado por usuario (NDCG@10) de cada paso frente al anterior; Original corregido frente
+    order = ["Original (repo)"] + sorted(l for l in data if l.startswith("C")) + ["GraphKNN", "MostPop"]
+    # Wilcoxon pareado por usuario (NDCG@10) de cada paso frente al anterior; GraphKNN frente
     # al original. Corrección de Holm dentro de cada escenario.
-    pairs = [(order[k], order[k - 1]) for k in range(1, len(order) - 2)] + [("Original corregido", "Original (repo)")]
+    pairs = [(order[k], order[k - 1]) for k in range(1, len(order) - 2)] + [("GraphKNN", "Original (repo)")]
     pcell = {}
     for short, title in SCENARIOS:
         f = RES / f"{short}_correcciones" / "per_user.npz"
@@ -160,7 +160,7 @@ def corrections_table():
             if c not in data[l]:
                 cells.append("–"); continue
             v = data[l][c]["ndcg@10"]
-            ref = data["Original (repo)"][c]["ndcg@10"] if l == "Original corregido" else prev.get(c)
+            ref = data["Original (repo)"][c]["ndcg@10"] if l == "GraphKNN" else prev.get(c)
             txt = fmt(v)
             if (l, c) in pcell and ref is not None:
                 txt += f" ({v - ref:+.4f}; {pcell[(l, c)]})"
@@ -168,11 +168,11 @@ def corrections_table():
             if l.startswith(("Original (repo)", "C")):
                 prev[c] = v
         rows.append(f"| {l} | " + " | ".join(cells) + " |")
-    rows += ["", "| Parámetros elegidos en validación (Original corregido) | " + " | ".join(cols) + " |",
+    rows += ["", "| Parámetros elegidos en validación (GraphKNN) | " + " | ".join(cols) + " |",
              "|---|" + "---|" * len(cols)]
     keys = ["neighbors", "shrink", "iuf", "amplification"]
     for k in keys:
-        rows.append(f"| {k} | " + " | ".join(str(json.loads(data["Original corregido"][c]["params"]).get(k, "–"))
+        rows.append(f"| {k} | " + " | ".join(str(json.loads(data["GraphKNN"][c]["params"]).get(k, "–"))
                                              for c in cols) + " |")
     return "\n".join(rows)
 

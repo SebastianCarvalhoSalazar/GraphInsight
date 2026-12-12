@@ -103,14 +103,14 @@ def test_amplification_rho_zero_is_count_and_rho_raises_weights():
 
 def test_corrected_original_fixes_f02_f03():
     """F03: sin solapamiento no hay vecinos (no 'todos'); F02: nadie se queda sin recomendaciones."""
-    from graphinsight.models.neighborhood import corrected_repo_algorithm
+    from graphinsight.models.neighborhood import graph_knn
     # U1 no comparte nada (F03); U2 ⊂ U3, así que el único vecino de U2 no aporta nada nuevo... salvo U3
     D = np.array([[1, 0, 0, 0, 0],   # U1
                   [0, 1, 1, 0, 0],   # U2
                   [0, 1, 1, 1, 0],   # U3
                   [0, 0, 0, 1, 1]], dtype=np.float32)
     X = sp.csr_matrix(D)
-    m = corrected_repo_algorithm(neighbors=2, shrink=0.0, iuf=False).fit(X)
+    m = graph_knn(neighbors=2, shrink=0.0, iuf=False).fit(X)
     W = m.neighbours(np.arange(4))
     assert W[0].sum() == 0  # F03 corregido: U1 no tiene vecinos
     recs = m.recommend(np.arange(4), 3, X)

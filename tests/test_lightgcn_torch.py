@@ -18,19 +18,21 @@ def _data(seed=0, n_users=40, n_items=30, density=0.15):
     return sp.csr_matrix(X)
 
 
-def _pair(layers=2, **kw):
+def _pair(layers=2, fast=True, **kw):
     X = _data()
     params = dict(dim=8, layers=layers, lr=1e-2, reg=1e-3, batch_size=64, seed=3, **kw)
-    return X, LightGCN(**params), LightGCNTorch(**params)
+    return X, LightGCN(**params), LightGCNTorch(fast=fast, **params)
 
 
+@pytest.mark.parametrize("fast", [True, False])
 @pytest.mark.parametrize("layers", [0, 1, 3])
-def test_propagation_loss_and_gradient_match_numpy(layers):
-    X, mn, mt = _pair(layers)
+def test_propagation_loss_and_gradient_match_numpy(layers, fast):
+    X, mn, mt = _pair(layers, fast=fast)
     mn.n_users, mn.n_items = X.shape
     mn.A = LightGCN.normalized_adjacency(X)
     mt.n_users, mt.n_items = X.shape
     mt.A = mt._adjacency(X)
+    mt.__dict__.pop("_sym", None)
     rng = np.random.default_rng(0)
     E0 = rng.normal(0, 0.1, (sum(X.shape), 8)).astype(np.float32)
     u = rng.integers(0, X.shape[0], 50)
@@ -45,9 +47,10 @@ def test_propagation_loss_and_gradient_match_numpy(layers):
     np.testing.assert_allclose(E0t.grad.numpy(), grad_n, rtol=1e-4, atol=1e-7)
 
 
-def test_training_trajectory_matches_numpy():
+@pytest.mark.parametrize("fast", [True, False])
+def test_training_trajectory_matches_numpy(fast):
     """Misma semilla -> misma inicialización, mismos lotes y negativos, Adam equivalente."""
-    X, mn, mt = _pair(layers=2, epochs=3)
+    X, mn, mt = _pair(layers=2, fast=fast, epochs=3)
     mn.fit(X)
     mt.fit(X)
     np.testing.assert_allclose(mt.E0, mn.E0, rtol=1e-3, atol=1e-4)

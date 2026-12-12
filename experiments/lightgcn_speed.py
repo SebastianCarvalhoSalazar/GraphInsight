@@ -60,15 +60,18 @@ def step_times(X, params, threads, reps=10):
         PyG = None
     for th in threads:
         torch.set_num_threads(th)
-        mt = LightGCNTorch(threads=th, **params); mt.n_users, mt.n_items = nu, ni; mt.A = mt._adjacency(X)
-        E = torch.nn.Parameter(torch.from_numpy(E0.copy()))
-        mt.loss(E, ut, it, jt).backward()  # calentamiento (primera llamada)
-        t = time.perf_counter()
-        for _ in range(reps):
-            E.grad = None
-            mt.loss(E, ut, it, jt).backward()
-        rows.append({"engine": f"pytorch {torch.__version__} (CSR)", "threads": th,
-                     "ms_per_step": 1000 * (time.perf_counter() - t) / reps})
+        for fast in (False, True):
+            mt = LightGCNTorch(threads=th, fast=fast, **params)
+            mt.n_users, mt.n_items = nu, ni
+            mt.A = mt._adjacency(X)
+            E = torch.nn.Parameter(torch.from_numpy(E0.copy()))
+            mt.loss(E, ut, it, jt).backward()  # calentamiento (primera llamada)
+            t = time.perf_counter()
+            for _ in range(reps):
+                E.grad = None
+                mt.loss(E, ut, it, jt).backward()
+            rows.append({"engine": f"pytorch {torch.__version__} ({'optimizado' if fast else 'autograd estándar'})",
+                         "threads": th, "ms_per_step": 1000 * (time.perf_counter() - t) / reps})
         if PyG is not None:
             import torch_geometric
             g = PyG(num_nodes=nu + ni, embedding_dim=params["dim"], num_layers=params["layers"])
@@ -103,9 +106,12 @@ def main(epochs, threads, out):
         rows.append({**base, "engine": "numpy/scipy", "threads": 1, "sec_per_epoch": s})
         print(rows[-1], flush=True)
         for th in threads:
-            s = per_epoch(LightGCNTorch(epochs=epochs, threads=th, **params), P.X_train, epochs)
-            rows.append({**base, "engine": f"pytorch {torch.__version__}", "threads": th, "sec_per_epoch": s})
-            print(rows[-1], flush=True)
+            for fast in (False, True):
+                s = per_epoch(LightGCNTorch(epochs=epochs, threads=th, fast=fast, **params), P.X_train, epochs)
+                rows.append({**base, "engine": f"pytorch {torch.__version__} "
+                                               f"({'optimizado' if fast else 'autograd estándar'})",
+                             "threads": th, "sec_per_epoch": s})
+                print(rows[-1], flush=True)
     df = pd.DataFrame(rows)
     ref = df[df.engine == "numpy/scipy"].set_index("dataset")["sec_per_epoch"]
     df["speedup_vs_numpy"] = df.apply(lambda r: ref[r.dataset] / r.sec_per_epoch, axis=1)
