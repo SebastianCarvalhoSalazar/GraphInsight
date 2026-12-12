@@ -22,3 +22,10 @@
     C3 +k vecinos          {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1025
     C3 +k vecinos          {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1009
     C3 +k vecinos          {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1014
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1013
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 400, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.0990
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 400, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.0991
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 400, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.0974
+   TEST C3 +k vecinos: ndcg@10=0.1075±0.0000 recall@20=0.1234 coverage@10=0.139 fit=0.01s
+== C4 +peso=similitud
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.0959
