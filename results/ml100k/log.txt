@@ -117,3 +117,9 @@
     MF-BPR (LightGCN K=0)  {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 0, "reg": 0.001, "epochs": 300}     ndcg@10=0.1290
    TEST MF-BPR (LightGCN K=0): ndcg@10=0.1183±0.0037 recall@20=0.1800 coverage@10=0.445 fit=112.09s
 == LightGCN
+    LightGCN               {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 1, "reg": 0.0001, "epochs": 300}    ndcg@10=0.1325
+    LightGCN               {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 1, "reg": 0.001, "epochs": 300}     ndcg@10=0.1411
+    LightGCN               {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 2, "reg": 0.0001, "epochs": 300}    ndcg@10=0.1368
+    LightGCN               {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 2, "reg": 0.001, "epochs": 300}     ndcg@10=0.1451
+    LightGCN               {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 3, "reg": 0.0001, "epochs": 300}    ndcg@10=0.1397
+    LightGCN               {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 3, "reg": 0.001, "epochs": 300}     ndcg@10=0.1397

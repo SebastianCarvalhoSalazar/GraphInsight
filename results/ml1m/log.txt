@@ -93,3 +93,23 @@
     EASE                   {"reg": 5000}                                                                              ndcg@10=0.1032
    TEST EASE: ndcg@10=0.1142±0.0000 recall@20=0.1401 coverage@10=0.171 fit=2.25s
 == iALS
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 1.0, "iterations": 20}                                ndcg@10=0.0915
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 5.0, "iterations": 20}                                ndcg@10=0.0914
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 20.0, "iterations": 20}                               ndcg@10=0.0857
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 1.0, "iterations": 20}                                ndcg@10=0.0914
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 5.0, "iterations": 20}                                ndcg@10=0.0919
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 20.0, "iterations": 20}                               ndcg@10=0.0853
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.0932
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.0926
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.0857
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.0858
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.0884
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.0841
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.0859
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.0887
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.0849
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 1.0, "iterations": 20}                              ndcg@10=0.0897
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 5.0, "iterations": 20}                              ndcg@10=0.0905
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 20.0, "iterations": 20}                             ndcg@10=0.0868
+   TEST iALS: ndcg@10=0.1016±0.0005 recall@20=0.1349 coverage@10=0.228 fit=7.78s
+== MF-BPR (LightGCN K=0)
