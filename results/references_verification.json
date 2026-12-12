@@ -1,0 +1,583 @@
+{
+ "herlocker1999": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/312624.312682",
+  "title": "An algorithmic framework for performing collaborative filtering",
+  "authors": [
+   "Jonathan L. Herlocker",
+   "Joseph A. Konstan",
+   "Al Borchers",
+   "John Riedl"
+  ],
+  "venue": "Proceedings of the 22nd annual international ACM SIGIR conference on Research and development in information retrieval",
+  "year": 1999,
+  "url": "https://doi.org/10.1145/312624.312682"
+ },
+ "sarwar2001": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/371920.372071",
+  "title": "Item-based collaborative filtering recommendation algorithms",
+  "authors": [
+   "Badrul Sarwar",
+   "George Karypis",
+   "Joseph Konstan",
+   "John Riedl"
+  ],
+  "venue": "Proceedings of the 10th international conference on World Wide Web",
+  "year": 2001,
+  "url": "https://doi.org/10.1145/371920.372071"
+ },
+ "deshpande2004": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/963770.963776",
+  "title": "Item-based top-\n                    <i>N</i>\n                    recommendation algorithms",
+  "authors": [
+   "Mukund Deshpande",
+   "George Karypis"
+  ],
+  "venue": "ACM Transactions on Information Systems",
+  "year": 2004,
+  "url": "https://doi.org/10.1145/963770.963776"
+ },
+ "hu2008": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1109/ICDM.2008.22",
+  "title": "Collaborative Filtering for Implicit Feedback Datasets",
+  "authors": [
+   "Yifan Hu",
+   "Yehuda Koren",
+   "Chris Volinsky"
+  ],
+  "venue": "2008 Eighth IEEE International Conference on Data Mining",
+  "year": 2008,
+  "url": "https://doi.org/10.1109/ICDM.2008.22"
+ },
+ "rendle2009bpr": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1205.2618",
+  "title": "BPR: Bayesian Personalized Ranking from Implicit Feedback",
+  "authors": [
+   "Steffen Rendle",
+   "Christoph Freudenthaler",
+   "Zeno Gantner",
+   "Lars Schmidt-Thieme"
+  ],
+  "venue": "",
+  "comment": "Appears in Proceedings of the Twenty-Fifth Conference on Uncertainty in Artificial Intelligence (UAI2009)",
+  "doi": "",
+  "year": 2012,
+  "url": "https://arxiv.org/abs/1205.2618"
+ },
+ "ning2011slim": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1109/ICDM.2011.134",
+  "title": "SLIM: Sparse Linear Methods for Top-N Recommender Systems",
+  "authors": [
+   "Xia Ning",
+   "George Karypis"
+  ],
+  "venue": "2011 IEEE 11th International Conference on Data Mining",
+  "year": 2011,
+  "url": "https://doi.org/10.1109/ICDM.2011.134"
+ },
+ "steck2019ease": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1905.03375",
+  "title": "Embarrassingly Shallow Autoencoders for Sparse Data",
+  "authors": [
+   "Harald Steck"
+  ],
+  "venue": "",
+  "comment": "In the proceedings of the Web Conference (WWW) 2019 (7 pages)",
+  "doi": "10.1145/3308558.3313710",
+  "year": 2019,
+  "url": "https://arxiv.org/abs/1905.03375"
+ },
+ "wang2019ngcf": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1905.08108",
+  "title": "Neural Graph Collaborative Filtering",
+  "authors": [
+   "Xiang Wang",
+   "Xiangnan He",
+   "Meng Wang",
+   "Fuli Feng",
+   "Tat-Seng Chua"
+  ],
+  "venue": "",
+  "comment": "SIGIR 2019; the latest version of NGCF paper, which is distinct from the version published in ACM Digital Library",
+  "doi": "10.1145/3331184.3331267",
+  "year": 2019,
+  "url": "https://arxiv.org/abs/1905.08108"
+ },
+ "he2020lightgcn": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "2002.02126",
+  "title": "LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation",
+  "authors": [
+   "Xiangnan He",
+   "Kuan Deng",
+   "Xiang Wang",
+   "Yan Li",
+   "Yongdong Zhang",
+   "Meng Wang"
+  ],
+  "venue": "",
+  "comment": "Accepted by SIGIR",
+  "doi": "",
+  "year": 2020,
+  "url": "https://arxiv.org/abs/2002.02126"
+ },
+ "ying2018pinsage": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1806.01973",
+  "title": "Graph Convolutional Neural Networks for Web-Scale Recommender Systems",
+  "authors": [
+   "Rex Ying",
+   "Ruining He",
+   "Kaifeng Chen",
+   "Pong Eksombatchai",
+   "William L. Hamilton",
+   "Jure Leskovec"
+  ],
+  "venue": "",
+  "comment": "KDD 2018",
+  "doi": "10.1145/3219819.3219890",
+  "year": 2018,
+  "url": "https://arxiv.org/abs/1806.01973"
+ },
+ "wang2019kgat": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1905.07854",
+  "title": "KGAT: Knowledge Graph Attention Network for Recommendation",
+  "authors": [
+   "Xiang Wang",
+   "Xiangnan He",
+   "Yixin Cao",
+   "Meng Liu",
+   "Tat-Seng Chua"
+  ],
+  "venue": "",
+  "comment": "KDD 2019 research track",
+  "doi": "10.1145/3292500.3330989",
+  "year": 2019,
+  "url": "https://arxiv.org/abs/1905.07854"
+ },
+ "cooper2014p3": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/2567948.2579244",
+  "title": "Random walks in recommender systems",
+  "authors": [
+   "Colin Cooper",
+   "Sang Hyuk Lee",
+   "Tomasz Radzik",
+   "Yiannis Siantos"
+  ],
+  "venue": "Proceedings of the 23rd International Conference on World Wide Web",
+  "year": 2014,
+  "url": "https://doi.org/10.1145/2567948.2579244"
+ },
+ "paudel2016rp3b": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/2955101",
+  "title": "Updatable, Accurate, Diverse, and Scalable Recommendations for Interactive Applications",
+  "authors": [
+   "Bibek Paudel",
+   "Fabian Christoffel",
+   "Chris Newell",
+   "Abraham Bernstein"
+  ],
+  "venue": "ACM Transactions on Interactive Intelligent Systems",
+  "year": 2017,
+  "url": "https://doi.org/10.1145/2955101"
+ },
+ "eksombatchai2018pixie": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1711.07601",
+  "title": "Pixie: A System for Recommending 3+ Billion Items to 200+ Million Users in Real-Time",
+  "authors": [
+   "Chantat Eksombatchai",
+   "Pranav Jindal",
+   "Jerry Zitao Liu",
+   "Yuchen Liu",
+   "Rahul Sharma",
+   "Charles Sugnet",
+   "Mark Ulrich",
+   "Jure Leskovec"
+  ],
+  "venue": "",
+  "comment": "",
+  "doi": "",
+  "year": 2017,
+  "url": "https://arxiv.org/abs/1711.07601"
+ },
+ "dacrema2019progress": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1907.06902",
+  "title": "Are We Really Making Much Progress? A Worrying Analysis of Recent Neural Recommendation Approaches",
+  "authors": [
+   "Maurizio Ferrari Dacrema",
+   "Paolo Cremonesi",
+   "Dietmar Jannach"
+  ],
+  "venue": "Proceedings of the 13th ACM Conference on Recommender Systems (RecSys 2019)",
+  "comment": "Source code available at: https://github.com/MaurizioFD/RecSys2019_DeepLearning_Evaluation",
+  "doi": "10.1145/3298689.3347058",
+  "year": 2019,
+  "url": "https://arxiv.org/abs/1907.06902"
+ },
+ "rendle2020ncf": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "2005.09683",
+  "title": "Neural Collaborative Filtering vs. Matrix Factorization Revisited",
+  "authors": [
+   "Steffen Rendle",
+   "Walid Krichene",
+   "Li Zhang",
+   "John Anderson"
+  ],
+  "venue": "",
+  "comment": "",
+  "doi": "",
+  "year": 2020,
+  "url": "https://arxiv.org/abs/2005.09683"
+ },
+ "krichene2020sampled": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/3394486.3403226",
+  "title": "On Sampled Metrics for Item Recommendation",
+  "authors": [
+   "Walid Krichene",
+   "Steffen Rendle"
+  ],
+  "venue": "Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery &amp; Data Mining",
+  "year": 2020,
+  "url": "https://doi.org/10.1145/3394486.3403226"
+ },
+ "rendle2022ials": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "2110.14037",
+  "title": "Revisiting the Performance of iALS on Item Recommendation Benchmarks",
+  "authors": [
+   "Steffen Rendle",
+   "Walid Krichene",
+   "Li Zhang",
+   "Yehuda Koren"
+  ],
+  "venue": "",
+  "comment": "",
+  "doi": "",
+  "year": 2021,
+  "url": "https://arxiv.org/abs/2110.14037"
+ },
+ "anelli2023myth": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "2308.00404",
+  "title": "Challenging the Myth of Graph Collaborative Filtering: a Reasoned and Reproducibility-driven Analysis",
+  "authors": [
+   "Vito Walter Anelli",
+   "Daniele Malitesta",
+   "Claudio Pomo",
+   "Alejandro Bellogín",
+   "Tommaso Di Noia",
+   "Eugenio Di Sciascio"
+  ],
+  "venue": "",
+  "comment": "Accepted to RecSys '23 - Reproducility Track",
+  "doi": "10.1145/3604915.3609489",
+  "year": 2023,
+  "url": "https://arxiv.org/abs/2308.00404"
+ },
+ "ji2023leakage": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "2010.11060",
+  "title": "A Critical Study on Data Leakage in Recommender System Offline Evaluation",
+  "authors": [
+   "Yitong Ji",
+   "Aixin Sun",
+   "Jie Zhang",
+   "Chenliang Li"
+  ],
+  "venue": "ACM Trans. Inf. Syst. 41, 3 (2023), 75:1-75:27",
+  "comment": "Accepted by TOIS",
+  "doi": "10.1145/3569930",
+  "year": 2020,
+  "url": "https://arxiv.org/abs/2010.11060"
+ },
+ "abdollahpouri2019pop": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1901.07555",
+  "title": "Managing Popularity Bias in Recommender Systems with Personalized Re-ranking",
+  "authors": [
+   "Himan Abdollahpouri",
+   "Robin Burke",
+   "Bamshad Mobasher"
+  ],
+  "venue": "",
+  "comment": "arXiv admin note: text overlap with arXiv:1802.05382",
+  "doi": "",
+  "year": 2019,
+  "url": "https://arxiv.org/abs/1901.07555"
+ },
+ "harper2015movielens": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/2827872",
+  "title": "The MovieLens Datasets",
+  "authors": [
+   "F. Maxwell Harper",
+   "Joseph A. Konstan"
+  ],
+  "venue": "ACM Transactions on Interactive Intelligent Systems",
+  "year": 2016,
+  "url": "https://doi.org/10.1145/2827872"
+ },
+ "cantador2011hetrec": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/2043932.2044016",
+  "title": "Second workshop on information heterogeneity and fusion in recommender systems (HetRec2011)",
+  "authors": [
+   "Ivan Cantador",
+   "Peter Brusilovsky",
+   "Tsvi Kuflik"
+  ],
+  "venue": "Proceedings of the fifth ACM conference on Recommender systems",
+  "year": 2011,
+  "url": "https://doi.org/10.1145/2043932.2044016"
+ },
+ "jarvelin2002ndcg": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/582415.582418",
+  "title": "Cumulated gain-based evaluation of IR techniques",
+  "authors": [
+   "Kalervo Järvelin",
+   "Jaana Kekäläinen"
+  ],
+  "venue": "ACM Transactions on Information Systems",
+  "year": 2002,
+  "url": "https://doi.org/10.1145/582415.582418"
+ },
+ "kipf2017gcn": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1609.02907",
+  "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+  "authors": [
+   "Thomas N. Kipf",
+   "Max Welling"
+  ],
+  "venue": "",
+  "comment": "Published as a conference paper at ICLR 2017",
+  "doi": "",
+  "year": 2016,
+  "url": "https://arxiv.org/abs/1609.02907"
+ },
+ "johnson2017faiss": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1702.08734",
+  "title": "Billion-scale similarity search with GPUs",
+  "authors": [
+   "Jeff Johnson",
+   "Matthijs Douze",
+   "Hervé Jégou"
+  ],
+  "venue": "",
+  "comment": "",
+  "doi": "",
+  "year": 2017,
+  "url": "https://arxiv.org/abs/1702.08734"
+ },
+ "covington2016youtube": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/2959100.2959190",
+  "title": "Deep Neural Networks for YouTube Recommendations",
+  "authors": [
+   "Paul Covington",
+   "Jay Adams",
+   "Emre Sargin"
+  ],
+  "venue": "Proceedings of the 10th ACM Conference on Recommender Systems",
+  "year": 2016,
+  "url": "https://doi.org/10.1145/2959100.2959190"
+ },
+ "vargas2011novelty": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/2043932.2043955",
+  "title": "Rank and relevance in novelty and diversity metrics for recommender systems",
+  "authors": [
+   "Saúl Vargas",
+   "Pablo Castells"
+  ],
+  "venue": "Proceedings of the fifth ACM conference on Recommender systems",
+  "year": 2011,
+  "url": "https://doi.org/10.1145/2043932.2043955"
+ },
+ "koren2009mf": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1109/MC.2009.263",
+  "title": "Matrix Factorization Techniques for Recommender Systems",
+  "authors": [
+   "Yehuda Koren",
+   "Robert Bell",
+   "Chris Volinsky"
+  ],
+  "venue": "Computer",
+  "year": 2009,
+  "url": "https://doi.org/10.1109/MC.2009.263"
+ },
+ "jeh2003ppr": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/775152.775191",
+  "title": "Scaling personalized web search",
+  "authors": [
+   "Glen Jeh",
+   "Jennifer Widom"
+  ],
+  "venue": "Proceedings of the twelfth international conference on World Wide Web  - WWW '03",
+  "year": 2003,
+  "url": "https://doi.org/10.1145/775152.775191"
+ },
+ "schein2002coldstart": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/564376.564421",
+  "title": "Methods and metrics for cold-start recommendations",
+  "authors": [
+   "Andrew I. Schein",
+   "Alexandrin Popescul",
+   "Lyle H. Ungar",
+   "David M. Pennock"
+  ],
+  "venue": "Proceedings of the 25th annual international ACM SIGIR conference on Research and development in information retrieval",
+  "year": 2002,
+  "url": "https://doi.org/10.1145/564376.564421"
+ },
+ "malkov2018hnsw": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1603.09320",
+  "title": "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+  "authors": [
+   "Yu. A. Malkov",
+   "D. A. Yashunin"
+  ],
+  "venue": "",
+  "comment": "13 pages, 15 figures",
+  "doi": "",
+  "year": 2016,
+  "url": "https://arxiv.org/abs/1603.09320"
+ },
+ "mao2021ultragcn": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "2110.15114",
+  "title": "UltraGCN: Ultra Simplification of Graph Convolutional Networks for Recommendation",
+  "authors": [
+   "Kelong Mao",
+   "Jieming Zhu",
+   "Xi Xiao",
+   "Biao Lu",
+   "Zhaowei Wang",
+   "Xiuqiang He"
+  ],
+  "venue": "",
+  "comment": "Accepted by CIKM 2021. Code available at: https://reczoo.github.io/UltraGCN",
+  "doi": "",
+  "year": 2021,
+  "url": "https://arxiv.org/abs/2110.15114"
+ },
+ "zhou2010diversity": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "0808.2670",
+  "title": "Solving the apparent diversity-accuracy dilemma of recommender systems",
+  "authors": [
+   "Tao Zhou",
+   "Zoltan Kuscsik",
+   "Jian-Guo Liu",
+   "Matus Medo",
+   "Joseph R. Wakeling",
+   "Yi-Cheng Zhang"
+  ],
+  "venue": "PNAS 107, 4511-4515, 2010",
+  "comment": "10 pages, 9 figures, 4 tables (final version with supporting information included)",
+  "doi": "10.1073/pnas.1000488107",
+  "year": 2008,
+  "url": "https://arxiv.org/abs/0808.2670"
+ },
+ "ge2010serendipity": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/1864708.1864761",
+  "title": "Beyond accuracy",
+  "authors": [
+   "Mouzhi Ge",
+   "Carla Delgado-Battenfeld",
+   "Dietmar Jannach"
+  ],
+  "venue": "Proceedings of the fourth ACM conference on Recommender systems",
+  "year": 2010,
+  "url": "https://doi.org/10.1145/1864708.1864761"
+ },
+ "hou2024amazon2023": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "2403.03952",
+  "title": "Bridging Language and Items for Retrieval and Recommendation: Benchmarking LLMs as Semantic Encoders",
+  "authors": [
+   "Yupeng Hou",
+   "Jiacheng Li",
+   "Xiangjun Fu",
+   "Zhankui He",
+   "An Yan",
+   "Xiusi Chen",
+   "Julian McAuley"
+  ],
+  "venue": "",
+  "comment": "ACL 2026",
+  "doi": "",
+  "year": 2024,
+  "url": "https://arxiv.org/abs/2403.03952"
+ },
+ "wan2018goodreads": {
+  "status": "VERIFIED",
+  "source": "doi",
+  "id": "10.1145/3240323.3240369",
+  "title": "Item recommendation on monotonic behavior chains",
+  "authors": [
+   "Mengting Wan",
+   "Julian McAuley"
+  ],
+  "venue": "Proceedings of the 12th ACM Conference on Recommender Systems",
+  "year": 2018,
+  "url": "https://doi.org/10.1145/3240323.3240369"
+ }
+}

@@ -1,0 +1,353 @@
+"""Genera las figuras de docs/figures a partir de results/ (no re-ejecuta modelos salvo el ejemplo).
+
+    python experiments/make_figures.py
+
+Criterios: paleta categórica validada para daltonismo (azul/naranja/aqua; resto en gris), énfasis
+en el algoritmo original (naranja) y en el mejor modelo (azul), un único eje Y por gráfico,
+rejilla fina y recesiva, etiquetas directas selectivas. Las cifras exactas están en las tablas de
+docs/EXPERIMENTOS.md (vista tabular de cada figura).
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+RES, FIG = ROOT / "results", ROOT / "docs" / "figures"
+
+BLUE, ORANGE, AQUA, GRAY = "#257de0", "#f47230", "#00b894", "#b4b4b4"
+TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
+BLUE_RAMP = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]  # ordinal (K = 0..3)
+DATASETS = [("ml100k", "MovieLens 100K"), ("ml1m", "MovieLens 1M"), ("lastfm", "Last.fm 2K")]
+ORIG, POP = "Original (repo)", "MostPop"
+
+plt.rcParams.update({
+    "figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
+    "font.size": 9.5, "axes.titlesize": 10.5, "axes.titleweight": "bold", "axes.labelcolor": TEXT2,
+    "text.color": TEXT, "xtick.color": TEXT2, "ytick.color": TEXT2, "axes.edgecolor": GRID,
+    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
+    "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 2,
+    "lines.solid_capstyle": "round", "legend.frameon": False,
+})
+
+
+def save(fig, name):
+    FIG.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG / name, dpi=200, bbox_inches="tight")
+    plt.close(fig)
+    print("->", FIG / name)
+
+
+def summary(name):
+    p = RES / name / "test_summary.csv"
+    return pd.read_csv(p) if p.exists() else None
+
+
+def color_for(label, best):
+    return ORANGE if label == ORIG else BLUE if label == best else AQUA if label == POP else GRAY
+
+
+# 1 -------------------------------------------------------------------------------------------
+def fig_degrees():
+    from graphinsight.data import load_dataset
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
+    for (short, title), c in zip(DATASETS, (BLUE, ORANGE, AQUA)):
+        df = load_dataset({"ml100k": "ml-100k", "ml1m": "ml-1m", "lastfm": "lastfm-2k"}[short])
+        for ax, col in zip(axes, ("user", "item")):
+            deg = np.sort(df.groupby(col).size().to_numpy())
+            ccdf = 1.0 - np.arange(len(deg)) / len(deg)
+            ax.loglog(deg, ccdf, color=c, label=title)
+    axes[0].set_title("Usuarios: grado (nº de interacciones)")
+    axes[1].set_title("Ítems: grado (popularidad)")
+    for ax in axes:
+        ax.set_xlabel("grado k")
+    axes[0].set_ylabel("P(grado ≥ k)")
+    axes[1].legend(loc="lower left")
+    fig.suptitle("Distribución de grados del grafo bipartito (CCDF, escala log-log)", x=0.01, ha="left",
+                 fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    save(fig, "fig_degree_distribution.png")
+
+
+# 2 -------------------------------------------------------------------------------------------
+def fig_benchmark():
+    avail = [(s, t) for s, t in DATASETS if summary(s) is not None]
+    fig, axes = plt.subplots(1, len(avail), figsize=(4.2 * len(avail), 4.4), sharey=False)
+    axes = np.atleast_1d(axes)
+    for ax, (short, title) in zip(axes, avail):
+        S = summary(short).sort_values("ndcg@10")
+        best = S.iloc[-1]["label"]
+        y = np.arange(len(S))
+        cols = [color_for(l, best) for l in S.label]
+        ax.barh(y, S["ndcg@10"], xerr=S["ndcg@10_std"], height=0.55, color=cols,
+                error_kw={"ecolor": TEXT2, "elinewidth": 1, "capsize": 2})
+        ax.set_yticks(y, S.label)
+        for yi, v in zip(y, S["ndcg@10"]):
+            ax.text(v + S["ndcg@10"].max() * 0.02, yi, f"{v:.3f}", va="center", fontsize=8, color=TEXT2)
+        ax.set_xlim(0, S["ndcg@10"].max() * 1.22)
+        ax.set_title(title)
+        ax.set_xlabel("NDCG@10 (test)")
+        ax.grid(axis="y", visible=False)
+    fig.suptitle("Benchmark top-10: algoritmo original (naranja) frente a baselines; mejor modelo en azul",
+                 x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, "fig_benchmark_ndcg10.png")
+
+
+# 3 -------------------------------------------------------------------------------------------
+def fig_accuracy_vs_coverage():
+    avail = [(s, t) for s, t in DATASETS if summary(s) is not None]
+    fig, axes = plt.subplots(1, len(avail), figsize=(4.4 * len(avail), 3.8))
+    axes = np.atleast_1d(axes)
+    for ax, (short, title) in zip(axes, avail):
+        S = summary(short)
+        S = S[S.label != "Random"]
+        best = S.sort_values("ndcg@10").iloc[-1]["label"]
+        for _, r in S.iterrows():
+            c = color_for(r.label, best)
+            ax.scatter(r["coverage@10"], r["ndcg@10"], s=46, color=c, edgecolor="white", linewidth=1.5,
+                       zorder=3)
+            ax.annotate(r.label.replace(" (LightGCN K=0)", ""), (r["coverage@10"], r["ndcg@10"]),
+                        xytext=(4, 3), textcoords="offset points", fontsize=7.5, color=TEXT2)
+        ax.set_title(title)
+        ax.set_xlabel("Cobertura del catálogo @10")
+    axes[0].set_ylabel("NDCG@10 (test)")
+    fig.suptitle("Precisión frente a cobertura: el original cubre mucho catálogo pero acierta poco",
+                 x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, "fig_accuracy_vs_coverage.png")
+
+
+# 4 -------------------------------------------------------------------------------------------
+def fig_ablation():
+    avail = [(s, t) for s, t in DATASETS if summary(f"{s}_ablation") is not None]
+    if not avail:
+        return
+    fig, axes = plt.subplots(1, len(avail), figsize=(4.6 * len(avail), 4.2), sharey=True)
+    axes = np.atleast_1d(axes)
+    order = None
+    for ax, (short, title) in zip(axes, avail):
+        S = summary(f"{short}_ablation").set_index("label")
+        if order is None:
+            order = [l for l in S.index if l not in (POP,)]
+            order = sorted(order, key=lambda l: (l != ORIG, l))[::-1] + [POP]
+            order = [POP] + [l for l in order if l != POP]
+        vals = [S.loc[l, "ndcg@10"] if l in S.index else np.nan for l in order]
+        cols = [ORANGE if l == ORIG else AQUA if l == POP else BLUE for l in order]
+        y = np.arange(len(order))
+        ax.barh(y, vals, height=0.55, color=cols)
+        ax.set_yticks(y, order)
+        for yi, v in zip(y, vals):
+            ax.text(v + np.nanmax(vals) * 0.02, yi, f"{v:.3f}", va="center", fontsize=8, color=TEXT2)
+        ax.set_xlim(0, np.nanmax(vals) * 1.22)
+        ax.set_title(title)
+        ax.set_xlabel("NDCG@10 (test)")
+        ax.grid(axis="y", visible=False)
+    fig.suptitle("Ablation: contribución de cada componente (del algoritmo original a UserKNN)",
+                 x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, "fig_ablation.png")
+
+
+# 5 -------------------------------------------------------------------------------------------
+def _lines(ax, df, x, y, labels, best):
+    for l in labels:
+        d = df[df.model == l].sort_values(x)
+        if d.empty:
+            continue
+        c = color_for(l, best)
+        lw, z = (2.2, 3) if c != GRAY else (1.2, 2)
+        ax.plot(d[x], d[y], color=c, lw=lw, zorder=z, marker="o", ms=4.5, mec="white", mew=1.2)
+        if c != GRAY:
+            ax.annotate(l, (d[x].iloc[-1], d[y].iloc[-1]), xytext=(5, 0), textcoords="offset points",
+                        va="center", fontsize=8, color=TEXT)
+
+
+def fig_sparsity():
+    avail = [(s, t) for s, t in DATASETS if (RES / s / "sparsity.csv").exists()]
+    if not avail:
+        return
+    fig, axes = plt.subplots(1, len(avail), figsize=(4.6 * len(avail), 3.6))
+    axes = np.atleast_1d(axes)
+    for ax, (short, title) in zip(axes, avail):
+        df = pd.read_csv(RES / short / "sparsity.csv")
+        best = df[df.train_fraction == 1.0].sort_values("ndcg@10").iloc[-1]["model"]
+        _lines(ax, df, "train_fraction", "ndcg@10", df.model.unique(), best)
+        ax.set_title(title)
+        ax.set_xlabel("fracción de interacciones de train conservadas")
+        ax.set_xlim(0.05, 1.32)
+    axes[0].set_ylabel("NDCG@10 (test)")
+    fig.suptitle("Robustez a la sparsity (gris: resto de baselines)", x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, "fig_sparsity.png")
+
+
+def fig_cold_start():
+    avail = [(s, t) for s, t in DATASETS if (RES / s / "cold_start.csv").exists()]
+    if not avail:
+        return
+    fig, axes = plt.subplots(1, len(avail), figsize=(4.6 * len(avail), 3.6))
+    axes = np.atleast_1d(axes)
+    for ax, (short, title) in zip(axes, avail):
+        df = pd.read_csv(RES / short / "cold_start.csv")
+        S = summary(short)
+        best = S.sort_values("ndcg@10").iloc[-1]["label"]
+        buckets = list(dict.fromkeys(df.bucket))
+        df["x"] = df.bucket.map({b: i for i, b in enumerate(buckets)})
+        keep = [ORIG, POP, best] + [l for l in df.model.unique() if l not in (ORIG, POP, best, "Random")]
+        _lines(ax, df, "x", "ndcg@10", keep, best)
+        n = df.drop_duplicates("bucket").set_index("bucket").users
+        ax.set_xticks(range(len(buckets)), [f"{b}\n(n={n[b]})" for b in buckets], fontsize=7.5)
+        ax.set_xlim(-0.3, len(buckets) - 0.3 + 0.9)
+        ax.set_title(title)
+        ax.set_xlabel("interacciones del usuario en train")
+    axes[0].set_ylabel("NDCG@10 (test)")
+    fig.suptitle("Usuarios con poca historia (cold-start parcial)", x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, "fig_cold_start.png")
+
+
+# 6 -------------------------------------------------------------------------------------------
+def fig_scalability():
+    p = RES / "scalability" / "users.csv"
+    if not p.exists():
+        return
+    df = pd.read_csv(p)
+    show = {"Original (NetworkX, bucle)": ORANGE, "Original (vectorizado)": BLUE, "EASE": AQUA}
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    for m, d in df.groupby("model"):
+        c = show.get(m, GRAY)
+        ax.loglog(d.users, d.total_s, color=c, lw=2.2 if c != GRAY else 1.2, marker="o", ms=4.5, mec="white",
+                  mew=1.2, zorder=3 if c != GRAY else 2)
+        ax.annotate(m, (d.users.iloc[-1], d.total_s.iloc[-1]), xytext=(5, 0), textcoords="offset points",
+                    va="center", fontsize=7.5, color=TEXT if c != GRAY else TEXT2)
+    ax.set_xlim(df.users.min() * 0.8, df.users.max() * 5)
+    ax.set_xlabel("usuarios (2.000 ítems, ~20 interacciones/usuario, popularidad Zipf)")
+    ax.set_ylabel("segundos (entrenar + top-10 para todos)")
+    ax.set_title("Escalabilidad (1 hilo de CPU)", loc="left")
+    save(fig, "fig_scalability.png")
+
+
+# 7 -------------------------------------------------------------------------------------------
+def fig_lightgcn_training():
+    p = RES / "ml100k" / "tuning.csv"
+    if not p.exists():
+        return
+    T = pd.read_csv(p)
+    T = T[T.label.isin(["LightGCN", "MF-BPR (LightGCN K=0)"])].copy()
+    if T.empty:
+        return
+    P = T.params.apply(json.loads)
+    T["layers"], T["reg"], T["epochs"] = [p["layers"] for p in P], [p["reg"] for p in P], [p["epochs"] for p in P]
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    for K in sorted(T.layers.unique()):
+        d = T[T.layers == K]
+        reg = d.groupby("reg")["ndcg@10"].max().idxmax()  # mejor regularización por K
+        d = d[d.reg == reg].sort_values("epochs")
+        ax.plot(d.epochs, d["ndcg@10"], color=BLUE_RAMP[int(K)], marker="o", ms=4, mec="white", mew=1)
+        ax.annotate(f"K={K}" + (" (MF-BPR)" if K == 0 else ""), (d.epochs.iloc[-1], d["ndcg@10"].iloc[-1]),
+                    xytext=(5, 0), textcoords="offset points", va="center", fontsize=8)
+    ax.set_xlim(T.epochs.min() - 5, T.epochs.max() * 1.25)
+    ax.set_xlabel("épocas")
+    ax.set_ylabel("NDCG@10 (validación)")
+    ax.set_title("LightGCN en MovieLens 100K: efecto del nº de capas de propagación K", loc="left")
+    save(fig, "fig_lightgcn_layers.png")
+
+
+# 8 -------------------------------------------------------------------------------------------
+def fig_pr_at_k():
+    S = summary("ml1m")
+    if S is None:
+        return
+    best = S.sort_values("ndcg@10").iloc[-1]["label"]
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.8))
+    for _, r in S[S.label != "Random"].iterrows():
+        c = color_for(r.label, best)
+        kw = dict(color=c, lw=2.2 if c != GRAY else 1.1, marker="o", ms=4.5, mec="white", mew=1.1,
+                  zorder=3 if c != GRAY else 2)
+        axes[0].plot([r[f"recall@{k}"] for k in (5, 10, 20)], [r[f"precision@{k}"] for k in (5, 10, 20)], **kw)
+        axes[1].plot([5, 10, 20], [r[f"ndcg@{k}"] for k in (5, 10, 20)], **kw)
+        if c != GRAY:
+            axes[1].annotate(r.label, (20, r["ndcg@20"]), xytext=(5, 0), textcoords="offset points",
+                             va="center", fontsize=8)
+    axes[0].set_xlabel("Recall@K"); axes[0].set_ylabel("Precision@K")
+    axes[0].set_title("Precision–Recall para K = 5, 10, 20", loc="left")
+    axes[1].set_xlabel("K"); axes[1].set_ylabel("NDCG@K"); axes[1].set_xticks([5, 10, 20])
+    axes[1].set_xlim(4, 29)
+    axes[1].set_title("NDCG@K", loc="left")
+    fig.suptitle("MovieLens 1M (test). Naranja: original · azul: mejor · aqua: MostPop · gris: resto",
+                 x=0.01, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, "fig_precision_recall_ndcg_at_k.png")
+
+
+# 9 -------------------------------------------------------------------------------------------
+def fig_example():
+    """Subgrafo de un usuario real de ML-100K: vecinos elegidos por el original vs UserKNN."""
+    import networkx as nx
+
+    from graphinsight.data import Interactions, load_movielens
+    from graphinsight.models import UserNeighborhood, original_repo_algorithm
+    df = load_movielens("ml-100k")
+    enc = Interactions.from_frame(df)
+    X = enc.matrix(df)
+    deg = np.diff(X.indptr)
+    u = int(np.argsort(deg)[len(deg) // 4])  # un usuario de actividad baja-media (percentil 25)
+    orig = original_repo_algorithm().fit(X)
+    knn = UserNeighborhood("cosine", 3, "similarity", allow_zero=False).fit(X)
+    no = np.where(orig.neighbours(np.array([u]))[0] > 0)[0][:3]
+    nk = np.where(knn.neighbours(np.array([u]))[0] > 0)[0][:3]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
+    for ax, nbrs, title, col in ((axes[0], no, "Original: vecinos = máximo |N(u)∩N(v)|", ORANGE),
+                                 (axes[1], nk, "UserKNN: vecinos = máximo coseno", BLUE)):
+        G = nx.Graph()
+        items_u = set(X[u].indices)
+        shown_items = set()
+        for v in nbrs:
+            shared = items_u & set(X[v].indices)
+            shown_items |= set(list(shared)[:4])
+        shown_items |= set(list(items_u)[:3])
+        for i in shown_items:
+            G.add_edge(f"u{u}", f"i{i}")
+            for v in nbrs:
+                if X[v, i]:
+                    G.add_edge(f"u{v}", f"i{i}")
+        pos = {f"u{u}": (0, 0)}
+        its = sorted(shown_items)
+        for k, i in enumerate(its):
+            pos[f"i{i}"] = (1, k - (len(its) - 1) / 2)
+        for k, v in enumerate(nbrs):
+            pos[f"u{v}"] = (2, (k - (len(nbrs) - 1) / 2) * 2.2)
+        nx.draw_networkx_edges(G, pos, ax=ax, edge_color=GRID, width=1.2)
+        nx.draw_networkx_nodes(G, pos, nodelist=[f"u{u}"], node_color=TEXT, node_size=260, ax=ax)
+        nx.draw_networkx_nodes(G, pos, nodelist=[f"i{i}" for i in its], node_color=AQUA, node_size=110,
+                               node_shape="s", ax=ax)
+        nx.draw_networkx_nodes(G, pos, nodelist=[f"u{v}" for v in nbrs], node_color=col, node_size=220, ax=ax)
+        ax.text(0, -0.55 - len(its) / 2 * 0, f"usuario\n({deg[u]} ítems)", ha="center", va="top", fontsize=8)
+        for v in nbrs:
+            x, y = pos[f"u{v}"]
+            ax.text(x + 0.12, y, f"vecino\n{deg[v]} ítems", va="center", fontsize=8, color=TEXT2)
+        ax.set_title(title, fontsize=9.5)
+        ax.set_xlim(-0.4, 2.8)
+        ax.axis("off")
+    fig.suptitle("Ejemplo real (MovieLens 100K): el original elige como vecinos a usuarios muy activos; "
+                 "cuadrados = películas compartidas", x=0.01, ha="left", fontweight="bold", fontsize=10)
+    save(fig, "fig_example_neighbourhood.png")
+
+
+if __name__ == "__main__":
+    for f in (fig_degrees, fig_benchmark, fig_accuracy_vs_coverage, fig_ablation, fig_sparsity, fig_cold_start,
+              fig_scalability, fig_lightgcn_training, fig_pr_at_k, fig_example):
+        try:
+            f()
+        except Exception as e:  # noqa: BLE001 - una figura que falla no bloquea al resto
+            print(f"[{f.__name__}] no generada: {type(e).__name__}: {e}")

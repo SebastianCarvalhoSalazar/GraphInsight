@@ -1,0 +1,223 @@
+{
+ "meta": {
+  "target": "original",
+  "commit": "90fead8",
+  "python": "3.13.18",
+  "pandas": "3.0.5",
+  "numpy": "2.5.3"
+ },
+ "findings": [
+  {
+   "id": "F01",
+   "title": "El CSV de recomendaciones no contiene el identificador del usuario",
+   "category": "bug confirmado",
+   "expected": "cada fila identifica a su usuario",
+   "observed": "columnas=['0']; usuarios presentes=[]",
+   "reproduced": true,
+   "evidence": {
+    "header": [
+     "0"
+    ]
+   },
+   "seconds": 0.01
+  },
+  {
+   "id": "F02",
+   "title": "Usuarios omitidos silenciosamente del resultado",
+   "category": "bug confirmado / limitación algorítmica",
+   "expected": "todo usuario recibe recomendaciones o se informa por qué no",
+   "observed": "synthetic: 6/998 omitidos; ml100k_pos: 0/942 omitidos",
+   "reproduced": true,
+   "evidence": {
+    "synthetic": {
+     "users": 998,
+     "dropped": 6,
+     "dropped_pct": 0.6012024048096193,
+     "dropped_explained_by_subset_neighbours": 6,
+     "predict_seconds": 1.01,
+     "examples": [
+      "Cliente138",
+      "Cliente190",
+      "Cliente221",
+      "Cliente265",
+      "Cliente569"
+     ]
+    },
+    "ml100k_pos": {
+     "users": 942,
+     "dropped": 0,
+     "dropped_pct": 0.0,
+     "dropped_explained_by_subset_neighbours": 0,
+     "predict_seconds": 3.62,
+     "examples": []
+    }
+   },
+   "seconds": 12.0
+  },
+  {
+   "id": "F03",
+   "title": "Sin solapamiento (similitud máxima = 0) se recomienda el catálogo de todos los usuarios",
+   "category": "limitación algorítmica",
+   "expected": "sin evidencia colaborativa no hay vecinos (o se usa un fallback explícito)",
+   "observed": "U1 (sin nada en común con nadie) recibe ['P4', 'P2', 'P3']; vecinos=['U4', 'U2', 'U3']",
+   "reproduced": true,
+   "evidence": {},
+   "seconds": 0.0
+  },
+  {
+   "id": "F04",
+   "title": "La 'similitud' es un conteo de co-ocurrencias escalado por |P| (no Jaccard/coseno)",
+   "category": "inconsistencia matemática / limitación algorítmica",
+   "expected": "una similitud normalizada por la actividad de cada usuario",
+   "observed": "grado medio de los vecinos elegidos=258.6 vs grado medio de usuarios=58.8; percentil medio de actividad de los vecinos=94.1",
+   "reproduced": true,
+   "evidence": {
+    "neighbour_mean_degree": 258.63016666666664,
+    "user_mean_degree": 58.78450106157113,
+    "neighbour_activity_percentile": 94.1004263448206,
+    "ranking_equals_raw_overlap": true
+   },
+   "seconds": 8.28
+  },
+  {
+   "id": "F05",
+   "title": "El vecindario es 'todos los empatados en el máximo': tamaño no acotado",
+   "category": "limitación algorítmica",
+   "expected": "vecindario de tamaño k controlado",
+   "observed": "tamaño del vecindario: mín=1, mediana=6.0, máx=241",
+   "reproduced": true,
+   "evidence": {
+    "min": 1,
+    "median": 6.0,
+    "max": 241,
+    "p95": 55.0
+   },
+   "seconds": 1.44
+  },
+  {
+   "id": "F06",
+   "title": "El orden de las recomendaciones depende de PYTHONHASHSEED (no reproducible)",
+   "category": "bug confirmado (reproducibilidad)",
+   "expected": "misma entrada => misma salida",
+   "observed": "902/992 usuarios con orden distinto entre dos ejecuciones; 0 con conjunto distinto",
+   "reproduced": true,
+   "evidence": {
+    "users_with_different_order": 902,
+    "users_with_different_set": 0,
+    "users": 992
+   },
+   "seconds": 3.61
+  },
+  {
+   "id": "F07",
+   "title": "Usuario y producto con el mismo nombre se fusionan en un nodo y el proceso falla",
+   "category": "bug confirmado",
+   "expected": "usuarios y productos en particiones disjuntas, o error de validación claro",
+   "observed": "nodo 'X' fusionado con atributos {'bipartite': 'Product'}; AssertionError: ",
+   "reproduced": true,
+   "evidence": {},
+   "seconds": 0.0
+  },
+  {
+   "id": "F08",
+   "title": "Cerrar la ventana o pulsar 'Salir' provoca una excepción no controlada",
+   "category": "bug confirmado",
+   "expected": "salida limpia",
+   "observed": "excepción no controlada ValueError: Invalid file path or buffer object type: <class 'NoneType'>",
+   "reproduced": true,
+   "evidence": {},
+   "seconds": 0.0
+  },
+  {
+   "id": "F09",
+   "title": "except genérico + exit(): errores ocultos y mensajes engañosos (CSV con ',')",
+   "category": "deuda técnica / riesgo",
+   "expected": "mensaje que indique el delimitador esperado",
+   "observed": "columnas leídas=['source,target']; SystemExit tras mensaje 'Column names must be: source | target' (el problema real era el delimitador)",
+   "reproduced": true,
+   "evidence": {},
+   "seconds": 0.0
+  },
+  {
+   "id": "F10",
+   "title": "Complejidad cuadrática en construcción del grafo y en predicción",
+   "category": "limitación de escalabilidad",
+   "expected": "construcción ~O(|E|); predicción sub-cuadrática o paralelizable",
+   "observed": "exponente empírico (log-log): build=1.82, predict=2.15",
+   "reproduced": true,
+   "evidence": {
+    "rows": [
+     {
+      "users": 500,
+      "interactions": 2500,
+      "build_s": 0.141,
+      "predict_s": 0.262
+     },
+     {
+      "users": 1000,
+      "interactions": 5000,
+      "build_s": 0.406,
+      "predict_s": 1.046
+     },
+     {
+      "users": 2000,
+      "interactions": 10000,
+      "build_s": 1.568,
+      "predict_s": 5.088
+     },
+     {
+      "users": 4000,
+      "interactions": 20000,
+      "build_s": 6.056,
+      "predict_s": 22.346
+     }
+    ],
+    "exponent_build": 1.8223168339690863,
+    "exponent_predict": 2.152513377661114
+   },
+   "seconds": 36.93
+  },
+  {
+   "id": "F11",
+   "title": "El motor depende de PySimpleGUI/tkinter al importarse: no se puede usar sin GUI",
+   "category": "deuda técnica / riesgo de despliegue",
+   "expected": "núcleo importable en un servidor sin pantalla",
+   "observed": "import de PySimpleGUI a nivel de módulo en utils.py=True; tkinter disponible=False",
+   "reproduced": true,
+   "evidence": {}
+  },
+  {
+   "id": "F12",
+   "title": "Interacciones repetidas y su intensidad se descartan (grafo no ponderado)",
+   "category": "limitación algorítmica",
+   "expected": "frecuencia/peso disponible como señal",
+   "observed": "575 filas duplicadas en input/dataset.csv; aristas en el grafo=4425 de 5000 filas",
+   "reproduced": true,
+   "evidence": {
+    "duplicates": 575,
+    "edges": 4425
+   },
+   "seconds": 0.37
+  },
+  {
+   "id": "F13",
+   "title": "main() depende de variables globales creadas bajo __main__: no es reutilizable",
+   "category": "deuda técnica",
+   "expected": "main() importable y testeable",
+   "observed": "NameError: name 'utils' is not defined",
+   "reproduced": true,
+   "evidence": {},
+   "seconds": 0.0
+  },
+  {
+   "id": "F14",
+   "title": "No hay protocolo de evaluación (split, métricas) ni pruebas",
+   "category": "deuda técnica / riesgo científico",
+   "expected": "métricas offline reproducibles y tests",
+   "observed": "tests=False; métricas en el código=False",
+   "reproduced": true,
+   "evidence": {},
+   "seconds": 0.0
+  }
+ ]
+}
