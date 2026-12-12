@@ -1,0 +1,29 @@
+[ml1m_global_temporal_v2] {"dataset_stats": {"users": 6038, "items": 3533, "interactions": 575281, "density_pct": 2.6967661270112386, "user_deg_median": 58.0, "item_deg_median": 49.0, "share_of_interactions_top20pct_items": 0.7272011417029243}, "protocol": "global_temporal_split", "test_frac": 0.2, "cut_timestamp": 975700915.0, "test_users_total": 1785, "test_dropped_unseen_items": 143, "test_cold_start_users": 660, "validation": {"protocol": "global_temporal_split", "test_frac": 0.2, "cut_timestamp": 974713138.0, "test_users_total": 1311, "test_dropped_unseen_items": 63, "test_cold_start_users": 992}, "n_users": 5378, "n_items": 3468, "train_interactions": 460224, "test_interactions": 56969}
+== Random
+    Random                 {}                                                                                         ndcg@10=0.0174
+   TEST Random: ndcg@10=0.0148±0.0009 recall@20=0.0063 coverage@10=0.959 fit=0.00s
+== MostPop
+    MostPop                {}                                                                                         ndcg@10=0.1825
+   TEST MostPop: ndcg@10=0.1929±0.0000 recall@20=0.0778 coverage@10=0.026 fit=0.00s
+== Original (repo)
+    Original (repo)        {"similarity": "overlap", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0623
+   TEST Original (repo): ndcg@10=0.0508±0.0000 recall@20=0.0165 coverage@10=0.265 fit=0.01s
+== UserKNN
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 20, "shrink": 0} ndcg@10=0.1631
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 20, "shrink": 10} ndcg@10=0.1670
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 50, "shrink": 0} ndcg@10=0.1723
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 50, "shrink": 10} ndcg@10=0.1780
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 100, "shrink": 0} ndcg@10=0.1838
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 100, "shrink": 10} ndcg@10=0.1870
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 200, "shrink": 0} ndcg@10=0.1882
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 200, "shrink": 10} ndcg@10=0.1956
+   TEST UserKNN: ndcg@10=0.2044±0.0000 recall@20=0.0896 coverage@10=0.075 fit=0.01s
+== GraphKNN (reutilizado de results/ml1m_global_temporal_correcciones, split idéntico) ndcg@10=0.2099
+== ItemKNN
+    ItemKNN                {"k": 20, "shrink": 0}                                                                     ndcg@10=0.1461
+    ItemKNN                {"k": 20, "shrink": 10}                                                                    ndcg@10=0.1472
+    ItemKNN                {"k": 20, "shrink": 50}                                                                    ndcg@10=0.1474
+    ItemKNN                {"k": 50, "shrink": 0}                                                                     ndcg@10=0.1530
+    ItemKNN                {"k": 50, "shrink": 10}                                                                    ndcg@10=0.1554
+    ItemKNN                {"k": 50, "shrink": 50}                                                                    ndcg@10=0.1599
+    ItemKNN                {"k": 100, "shrink": 0}                                                                    ndcg@10=0.1621

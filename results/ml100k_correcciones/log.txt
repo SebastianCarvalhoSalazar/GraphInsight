@@ -247,3 +247,59 @@
     GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 0.0} ndcg@10=0.1370
     GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 1.0} ndcg@10=0.1407
     GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 1.5} ndcg@10=0.1424
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 2.0} ndcg@10=0.1446
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 2.5} ndcg@10=0.1454
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 0.0} ndcg@10=0.1372
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 1.0} ndcg@10=0.1409
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 1.5} ndcg@10=0.1437
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 2.0} ndcg@10=0.1477
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 2.5} ndcg@10=0.1515
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 0.0} ndcg@10=0.1365
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 1.0} ndcg@10=0.1424
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 1.5} ndcg@10=0.1459
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 2.0} ndcg@10=0.1463
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 2.5} ndcg@10=0.1476
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 0.0} ndcg@10=0.1220
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 1.0} ndcg@10=0.1318
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 1.5} ndcg@10=0.1346
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 2.0} ndcg@10=0.1389
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 2.5} ndcg@10=0.1417
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 0.0} ndcg@10=0.1191
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 1.0} ndcg@10=0.1328
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 1.5} ndcg@10=0.1359
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 2.0} ndcg@10=0.1401
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 2.5} ndcg@10=0.1416
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 0.0} ndcg@10=0.1212
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 1.0} ndcg@10=0.1324
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 1.5} ndcg@10=0.1365
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 2.0} ndcg@10=0.1417
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 2.5} ndcg@10=0.1451
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 0.0} ndcg@10=0.1193
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 1.0} ndcg@10=0.1331
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 1.5} ndcg@10=0.1373
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 2.0} ndcg@10=0.1411
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 2.5} ndcg@10=0.1419
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 0.0} ndcg@10=0.1196
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 1.0} ndcg@10=0.1308
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 1.5} ndcg@10=0.1362
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 2.0} ndcg@10=0.1394
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 2.5} ndcg@10=0.1452
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 0.0} ndcg@10=0.1197
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 1.0} ndcg@10=0.1341
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 1.5} ndcg@10=0.1386
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 2.0} ndcg@10=0.1431
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 2.5} ndcg@10=0.1448
+   TEST GraphKNN: ndcg@10=0.1412±0.0000 recall@20=0.2032 coverage@10=0.153 fit=0.00s
+== MostPop
+    MostPop                {}                                                                                         ndcg@10=0.0764
+   TEST MostPop: ndcg@10=0.0797±0.0000 recall@20=0.1072 coverage@10=0.039 fit=0.00s
+                                              label  ndcg@10  ndcg@10_std  recall@20  precision@10   map@10   mrr@10  hit_rate@10  coverage@10  gini@10  novelty@10     arp@10  fit_seconds
+                                           GraphKNN 0.141246          0.0   0.203186      0.106794 0.069646 0.261536     0.576433     0.152932 0.946087    2.292413 211.984177     0.000953
+                                 C4 +peso=similitud 0.139653          0.0   0.196872      0.106369 0.068516 0.259250     0.571125     0.145509 0.948667    2.260825 215.494156     0.001132
+                                      C3 +k vecinos 0.135536          0.0   0.193290      0.104565 0.066074 0.248383     0.562633     0.135857 0.952541    2.215784 220.794052     0.000882
+                                  C6 +amplificacion 0.134803          0.0   0.196092      0.103928 0.065307 0.251449     0.556263     0.193764 0.935021    2.383437 202.090973     0.001499
+                                            C5 +IUF 0.131370          0.0   0.195851      0.101699 0.063481 0.246128     0.542463     0.161841 0.941241    2.326110 207.782379     0.001458
+                              C2 +coseno con shrink 0.102894          0.0   0.157370      0.079830 0.047946 0.200681     0.480892     0.212324 0.956624    2.207329 226.010620     0.000843
+C1 +sin vecinos sin evidencia +respaldo popularidad 0.092912          0.0   0.135911      0.072611 0.042728 0.180516     0.438429     0.155160 0.970163    2.052313 244.167725     0.000834
+                                            MostPop 0.079744          0.0   0.107196      0.062633 0.036778 0.170211     0.382166     0.038604 0.987635    1.729225 289.763062     0.000165
+                                    Original (repo) 0.051137          0.0   0.094178      0.037580 0.021450 0.102369     0.298301     0.452858 0.849488    4.202612  90.063377     0.000861

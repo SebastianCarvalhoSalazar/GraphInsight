@@ -13,3 +13,12 @@
 == C3 +k vecinos
     C3 +k vecinos          {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.0964
     C3 +k vecinos          {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1004
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1017
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1000
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1026
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1046
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1015
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1029
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1025
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1009
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1014
