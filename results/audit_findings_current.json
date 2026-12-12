@@ -20,7 +20,7 @@
      "0"
     ]
    },
-   "seconds": 0.06
+   "seconds": 0.07
   },
   {
    "id": "F02",
@@ -35,7 +35,7 @@
      "dropped": 6,
      "dropped_pct": 0.6012024048096193,
      "dropped_explained_by_subset_neighbours": 6,
-     "predict_seconds": 0.08,
+     "predict_seconds": 0.09,
      "examples": [
       "Cliente138",
       "Cliente190",
@@ -49,11 +49,11 @@
      "dropped": 0,
      "dropped_pct": 0.0,
      "dropped_explained_by_subset_neighbours": 0,
-     "predict_seconds": 0.2,
+     "predict_seconds": 0.22,
      "examples": []
     }
    },
-   "seconds": 0.44
+   "seconds": 0.47
   },
   {
    "id": "F03",
@@ -78,7 +78,7 @@
     "neighbour_activity_percentile": 94.1004263448206,
     "ranking_equals_raw_overlap": true
    },
-   "seconds": 0.88
+   "seconds": 1.03
   },
   {
    "id": "F05",
@@ -93,7 +93,7 @@
     "max": 241,
     "p95": 55.0
    },
-   "seconds": 0.1
+   "seconds": 0.11
   },
   {
    "id": "F06",
@@ -107,7 +107,7 @@
     "users_with_different_set": 0,
     "users": 992
    },
-   "seconds": 1.12
+   "seconds": 1.13
   },
   {
    "id": "F07",
@@ -144,7 +144,7 @@
    "title": "Complejidad cuadrática en construcción del grafo y en predicción",
    "category": "limitación de escalabilidad",
    "expected": "construcción ~O(|E|); predicción sub-cuadrática o paralelizable",
-   "observed": "exponente empírico (log-log): build=1.00, predict=1.23",
+   "observed": "exponente empírico (log-log): build=1.07, predict=1.25",
    "reproduced": false,
    "evidence": {
     "rows": [
@@ -152,31 +152,31 @@
       "users": 500,
       "interactions": 2500,
       "build_s": 0.004,
-      "predict_s": 0.031
+      "predict_s": 0.033
      },
      {
       "users": 1000,
       "interactions": 5000,
       "build_s": 0.007,
-      "predict_s": 0.068
+      "predict_s": 0.078
      },
      {
       "users": 2000,
       "interactions": 10000,
-      "build_s": 0.015,
-      "predict_s": 0.159
+      "build_s": 0.017,
+      "predict_s": 0.175
      },
      {
       "users": 4000,
       "interactions": 20000,
-      "build_s": 0.031,
-      "predict_s": 0.405
+      "build_s": 0.035,
+      "predict_s": 0.456
      }
     ],
-    "exponent_build": 0.9962124604711556,
-    "exponent_predict": 1.234816547618937
+    "exponent_build": 1.0667956970027648,
+    "exponent_predict": 1.253129657738896
    },
-   "seconds": 0.74
+   "seconds": 0.82
   },
   {
    "id": "F11",
@@ -216,6 +216,16 @@
    "category": "deuda técnica / riesgo científico",
    "expected": "métricas offline reproducibles y tests",
    "observed": "tests=True; métricas en el código=True",
+   "reproduced": false,
+   "evidence": {},
+   "seconds": 0.0
+  },
+  {
+   "id": "F15",
+   "title": "Los identificadores numéricos se convierten a enteros: '001' y '1' se fusionan",
+   "category": "bug confirmado (integridad de datos)",
+   "expected": "3 usuarios distintos",
+   "observed": "usuarios leídos=['001', '1', '002'] -> 3 distintos",
    "reproduced": false,
    "evidence": {},
    "seconds": 0.0

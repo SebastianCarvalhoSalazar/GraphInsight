@@ -19,7 +19,7 @@
      "0"
     ]
    },
-   "seconds": 0.01
+   "seconds": 0.0
   },
   {
    "id": "F02",
@@ -34,7 +34,7 @@
      "dropped": 6,
      "dropped_pct": 0.6012024048096193,
      "dropped_explained_by_subset_neighbours": 6,
-     "predict_seconds": 1.01,
+     "predict_seconds": 1.04,
      "examples": [
       "Cliente138",
       "Cliente190",
@@ -48,18 +48,18 @@
      "dropped": 0,
      "dropped_pct": 0.0,
      "dropped_explained_by_subset_neighbours": 0,
-     "predict_seconds": 3.62,
+     "predict_seconds": 3.68,
      "examples": []
     }
    },
-   "seconds": 12.0
+   "seconds": 11.73
   },
   {
    "id": "F03",
    "title": "Sin solapamiento (similitud máxima = 0) se recomienda el catálogo de todos los usuarios",
    "category": "limitación algorítmica",
    "expected": "sin evidencia colaborativa no hay vecinos (o se usa un fallback explícito)",
-   "observed": "U1 (sin nada en común con nadie) recibe ['P4', 'P2', 'P3']; vecinos=['U4', 'U2', 'U3']",
+   "observed": "U1 (sin nada en común con nadie) recibe ['P2', 'P4', 'P3']; vecinos=['U2', 'U4', 'U3']",
    "reproduced": true,
    "evidence": {},
    "seconds": 0.0
@@ -77,7 +77,7 @@
     "neighbour_activity_percentile": 94.1004263448206,
     "ranking_equals_raw_overlap": true
    },
-   "seconds": 8.28
+   "seconds": 8.1
   },
   {
    "id": "F05",
@@ -106,7 +106,7 @@
     "users_with_different_set": 0,
     "users": 992
    },
-   "seconds": 3.61
+   "seconds": 3.57
   },
   {
    "id": "F07",
@@ -143,39 +143,39 @@
    "title": "Complejidad cuadrática en construcción del grafo y en predicción",
    "category": "limitación de escalabilidad",
    "expected": "construcción ~O(|E|); predicción sub-cuadrática o paralelizable",
-   "observed": "exponente empírico (log-log): build=1.82, predict=2.15",
+   "observed": "exponente empírico (log-log): build=1.82, predict=2.06",
    "reproduced": true,
    "evidence": {
     "rows": [
      {
       "users": 500,
       "interactions": 2500,
-      "build_s": 0.141,
-      "predict_s": 0.262
+      "build_s": 0.129,
+      "predict_s": 0.265
      },
      {
       "users": 1000,
       "interactions": 5000,
       "build_s": 0.406,
-      "predict_s": 1.046
+      "predict_s": 1.094
      },
      {
       "users": 2000,
       "interactions": 10000,
-      "build_s": 1.568,
-      "predict_s": 5.088
+      "build_s": 1.571,
+      "predict_s": 5.062
      },
      {
       "users": 4000,
       "interactions": 20000,
-      "build_s": 6.056,
-      "predict_s": 22.346
+      "build_s": 5.45,
+      "predict_s": 18.724
      }
     ],
-    "exponent_build": 1.8223168339690863,
-    "exponent_predict": 2.152513377661114
+    "exponent_build": 1.8154571325494226,
+    "exponent_predict": 2.063835227010232
    },
-   "seconds": 36.93
+   "seconds": 32.72
   },
   {
    "id": "F11",
@@ -215,6 +215,16 @@
    "category": "deuda técnica / riesgo científico",
    "expected": "métricas offline reproducibles y tests",
    "observed": "tests=False; métricas en el código=False",
+   "reproduced": true,
+   "evidence": {},
+   "seconds": 0.0
+  },
+  {
+   "id": "F15",
+   "title": "Los identificadores numéricos se convierten a enteros: '001' y '1' se fusionan",
+   "category": "bug confirmado (integridad de datos)",
+   "expected": "3 usuarios distintos",
+   "observed": "usuarios leídos=[1, 1, 2] -> 2 distintos",
    "reproduced": true,
    "evidence": {},
    "seconds": 0.0
