@@ -27,7 +27,7 @@ verificamos experimentalmente (`docs/AUDITORIA.md`):
 | Aspecto | Formulación clásica | Implementación del repo | Consecuencia medida |
 |---|---|---|---|
 | Similitud | normalizada por la actividad de *cada* par (coseno, Jaccard, Pearson) | dividida por la constante `|P|`: equivale al conteo bruto de co-ocurrencias | los vecinos elegidos están en el **percentil 94 de actividad** (ML-100K, F04) |
-| Vecindario | top-k, con k como hiperparámetro | todos los empatados en el máximo: de 1 a 241 vecinos (F05) | en ML-1M, la mayoría de usuarios tiene **un solo vecino** (ver `ties.json`) |
+| Vecindario | top-k, con k como hiperparámetro | todos los empatados en el máximo: de 1 a 241 vecinos (F05) | la mayoría de usuarios tiene **un solo vecino**: 71 % (ML-100K), 75 % (ML-1M), 59 % (Last.fm) (`results/*/ties.json`) |
 | Ponderación | Σ sim(u, v)·r(v, i) | cada vecino vale 1 | puntuaciones enteras y pequeñas, con **empates masivos** en el top-10 |
 | Sin evidencia | sin recomendación o *fallback* explícito | si `max sim = 0`, todos los usuarios son vecinos (F03); si no hay ítems nuevos, el usuario se omite (F02) | comportamiento no documentado |
 

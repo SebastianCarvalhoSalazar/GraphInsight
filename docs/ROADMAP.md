@@ -35,7 +35,7 @@ Leyenda:
 
 | ID | Iniciativa | Evidencia | Impacto | Esfuerzo | Riesgo | Depende de | Prioridad | Criterio de aceptación | Estado |
 |---|---|---|---|---|---|---|---|---|---|
-| A1 | Sustituir el modelo por defecto por uno ítem-ítem (EASE / RP3β / ItemKNN) con MostPop como fallback | El original queda por debajo de MostPop en los 3 datasets; ver `docs/EXPERIMENTOS.md` | A | S | B | C8 | **P0** | NDCG@10 ≥ mejor baseline con p < 0,05 (Wilcoxon + Holm) en el split temporal | ✅ disponible en la CLI (`--algorithm`); ⏳ cambiar el valor por defecto (decisión del mantenedor) |
+| A1 | Sustituir el modelo por defecto por uno ítem-ítem (EASE / RP3β / ItemKNN) con MostPop como fallback | El original queda por debajo de MostPop en ML-100K y ML-1M, y todos los modelos no triviales lo superan con p < 0,001 en los 3 datasets; ver `docs/EXPERIMENTOS.md` | A | S | B | C8 | **P0** | NDCG@10 ≥ mejor baseline con p < 0,05 (Wilcoxon + Holm) en el split temporal | ✅ disponible en la CLI (`--algorithm`); ⏳ cambiar el valor por defecto (decisión del mantenedor) |
 | A2 | Si se mantiene el enfoque user-based: top-k + coseno + peso por similitud (UserKNN) | ablation A1–A8 (`fig_ablation.png`) | A | S | B | — | P1 | mejora significativa sobre el original | ✅ (`--algorithm userknn`) |
 | A3 | Usar la intensidad de la interacción (repeticiones, nº de compras) como confianza en iALS / ponderación | F12: 575 duplicados descartados; Last.fm tiene recuentos | M | M | M | — | P2 | experimento con confianza `1 + α·log(1 + w)` frente a binario | ⏳ |
 | A4 | Control del sesgo de popularidad (β de RP3β o re-ranking) según el objetivo de negocio | métricas ARP, cobertura y cola larga (`long_tail.csv`) | M | S | B | A1 | P2 | frontera precisión–cobertura documentada | ⏳ |
@@ -47,7 +47,7 @@ Leyenda:
 | R1 | Benchmark con datos reales del caso de uso (compras) | MovieLens y Last.fm son proxies | A | M | M | P1 | mismo protocolo (`run_benchmark.py`) | ⏳ |
 | R2 | Amazon Reviews 2023 (una categoría) | feedback de compra + metadatos (`docs/DATASETS.md`) | M | M | M | P2 | ídem; revisar licencia | ⏳ |
 | R3 | Híbrido CF + atributos (cold-start de ítem) | CF no puede recomendar ítems nuevos | M | L | M | P2 | métricas en ítems con < 5 interacciones | ⏳ |
-| R4 | LightGCN con más presupuesto y early stopping; UltraGCN | sin mejora frente a EASE/iALS en nuestros datos | B | M | A | P3 | solo continuar si supera a EASE/iALS con significancia | ⏳ |
+| R4 | LightGCN con más presupuesto y early stopping; UltraGCN | gana con significancia solo en Last.fm (+0,018 sobre EASE); en ML-100K y ML-1M queda quinto; en Last.fm su mejor configuración quedó en el borde de la rejilla | B | M | A | P3 | solo continuar si supera a EASE/iALS con significancia | ⏳ |
 | R5 | Grafo heterogéneo / KGAT con géneros o etiquetas | requiere un esquema con atributos | B | L | A | P3 | ídem | ⏳ |
 | R6 | Búsqueda bayesiana de hiperparámetros (rejillas más finas) | las rejillas actuales son gruesas | M | M | B | P2 | ganancia en validación ≥ 2 % relativo | ⏳ |
 

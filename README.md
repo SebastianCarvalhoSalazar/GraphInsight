@@ -10,11 +10,13 @@ compara el algoritmo con baselines de la literatura sobre datasets públicos: ve
 aleatorios en el grafo, modelos lineales, factorización y GNN.
 
 > **Resumen de la auditoría.** El algoritmo original funciona como fue escrito: una versión vectorizada
-> reproduce exactamente sus resultados. Sin embargo, en los tres datasets evaluados **rinde por debajo de
-> recomendar los productos más populares**. La ablation localiza la causa: el vecindario "todos los
-> empatados en la co-ocurrencia máxima" y la similitud sin normalizar. Modelos ítem-ítem simples
-> (EASE, RP3β, ItemKNN) e iALS lo superan con amplio margen y significancia estadística, y entrenan en
-> segundos. Ver [Resultados](#resultados).
+> reproduce exactamente sus resultados y es entre 30 y 70 veces más rápida. Sin embargo, su precisión es
+> baja: queda **por debajo de recomendar lo más popular en MovieLens 100K y 1M** y ligeramente por
+> encima en Last.fm. La ablation localiza la causa: el vecindario "todos los empatados en la
+> co-ocurrencia máxima", que en datos reales suele ser **un único usuario**, con empates masivos en el
+> top-10. Limitar el vecindario a los k más similares multiplica su NDCG@10 por 1,9–5,3. Modelos
+> ítem-ítem simples (EASE, RP3β, ItemKNN), iALS y LightGCN lo superan en los tres datasets con
+> significancia estadística (p < 0,001). Ver [Resultados](#resultados).
 
 ## Tabla de contenidos
 - [Inicio rápido](#inicio-rápido)
@@ -143,7 +145,61 @@ candidatos empatan con puntuación 1, y el orden dentro del empate no contiene i
 
 ## Resultados
 
-<!-- RESULTS -->
+Resumen; el detalle, con todas las métricas, figuras, resultados negativos y amenazas a la validez,
+está en [`docs/EXPERIMENTOS.md`](docs/EXPERIMENTOS.md). Todas las cifras son de test y salen de
+`results/`.
+
+**NDCG@10 en test** (en negrita, el mejor de cada dataset; ± = desviación entre 3 semillas):
+
+| Modelo | MovieLens 100K | MovieLens 1M | Last.fm 2K |
+|---|---|---|---|
+| LightGCN | 0.1408 ± 0.0015 | 0.1036 ± 0.0010 | **0.2880 ± 0.0009** |
+| EASE | 0.1460 | **0.1142** | 0.2698 |
+| ItemKNN | 0.1461 | 0.1083 | 0.2630 |
+| RP3beta | 0.1423 | 0.1091 | 0.2632 |
+| iALS | **0.1517 ± 0.0007** | 0.1016 ± 0.0005 | 0.2592 ± 0.0010 |
+| UserKNN | 0.1402 | 0.1070 | 0.2377 |
+| MostPop | 0.0797 | 0.0791 | 0.0877 |
+| **Original (repo)** | 0.0511 | 0.0190 | 0.1159 |
+
+![Benchmark](docs/figures/fig_benchmark_ndcg10.png)
+
+**Hallazgos principales:**
+1. **Todos los modelos no triviales superan al original** en los tres datasets (Wilcoxon pareado +
+   Holm, p < 0,001).
+2. **No hay un ganador único.**
+   - ML-100K: iALS, ItemKNN y EASE están estadísticamente empatados.
+   - ML-1M: EASE gana.
+   - Last.fm: LightGCN gana. Es el dataset más disperso.
+3. **El vecindario del original suele ser un solo usuario:** 71 %, 75 % y 59 % de los usuarios.
+   Además, el 97–99,8 % de los top-10 se decide dentro de un empate.
+4. **Ablation.** El componente decisivo es el tamaño del vecindario, no la similitud: pasar a top-k
+   vecinos multiplica el NDCG@10 por 1,9–5,3, y normalizar la similitud sin top-k lo empeora.
+5. **El original sí tiene un punto fuerte: la novedad.** Es el modelo no aleatorio con mayor
+   novedad@10 en los tres datasets, y el que más ítems de cola acierta en ML-100K.
+
+**Resultados negativos:**
+- **Con solo el 10 % de los datos de train,** MostPop es el mejor de los modelos evaluados.
+- **Con un corte temporal global en ML-1M,** la ventaja de los modelos ítem-ítem sobre MostPop baja a
+  un 6–9 %, e iALS queda por debajo de MostPop.
+- **LightGCN cuesta entre 145 y 680 veces más que EASE en entrenar** y solo gana en uno de tres
+  datasets.
+
+![Ablation](docs/figures/fig_ablation.png)
+![Precisión vs cobertura](docs/figures/fig_accuracy_vs_coverage.png)
+![Escalabilidad](docs/figures/fig_scalability.png)
+
+**Escalabilidad** (datos sintéticos, 1 hilo, entrenar + top-10 para todos):
+- **Con 64.000 usuarios:**
+  - el original vectorizado tarda 136 s y UserKNN, 193 s (ambos crecen de forma cuadrática con los
+    usuarios);
+  - EASE, ItemKNN y RP3beta tardan unos 2 s.
+- **Con 8.000 ítems, EASE tarda 17,7 s** (O(|I|³)), frente a 1–2 s de ItemKNN y RP3beta.
+
+**Recomendación.** Usa un modelo ítem-ítem por defecto: `--algorithm ease` si el catálogo tiene menos
+de ~10⁴ ítems; `itemknn` o `rp3beta` si es mayor. Añade siempre un respaldo de popularidad para
+usuarios sin historia. Si importan la cola larga o los datos son muy dispersos, evalúa también iALS y
+LightGCN con los datos reales. `--algorithm original` se mantiene por compatibilidad.
 
 ## Limitaciones conocidas
 

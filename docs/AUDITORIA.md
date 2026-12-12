@@ -59,8 +59,8 @@ código actual.
 | F13 | `main()` depende de **variables globales** creadas en `__main__` | `utils` y `recomendationsystem` solo existen al ejecutar el script | deuda técnica | `NameError` al invocarlo importado | `main()` reutilizable + CLI ✅ |
 | F14 | **Sin protocolo de evaluación ni pruebas** | — | deuda técnica / riesgo científico | sin tests ni métricas | 35 tests + framework de evaluación ✅ |
 | F15 | **IDs numéricos convertidos a entero**: `001` y `1` se fusionan | `pd.read_csv` infiere `int64` | bug confirmado (integridad de datos) | 3 usuarios → 2 | lectura como texto ✅ |
-| F16 | El algoritmo original **rinde por debajo de recomendar lo más popular** | consecuencia combinada de F04, F05 y del desempate arbitrario | limitación algorítmica (alto impacto) | ver tabla de resultados | alternativas evaluadas (`docs/EXPERIMENTOS.md`) |
-| F17 | **Empates masivos en la frontera del top-10** del algoritmo original | puntuaciones enteras (nº de vecinos) con vecindarios de 1–2 usuarios: el orden dentro del empate es arbitrario | limitación algorítmica | ver `results/*/ties.json` | top-k + similitud continua eliminan los empates |
+| F16 | El algoritmo original **rinde por debajo de recomendar lo más popular** en ML-100K y ML-1M (y muy por debajo de cualquier vecindario top-k en los tres datasets) | consecuencia combinada de F04, F05 y del desempate arbitrario | limitación algorítmica (alto impacto) | NDCG@10: 0,051 frente a 0,080 de MostPop (ML-100K); 0,019 frente a 0,079 (ML-1M). En Last.fm queda por encima de MostPop: 0,116 frente a 0,088 | alternativas evaluadas (`docs/EXPERIMENTOS.md`) |
+| F17 | **Empates masivos en la frontera del top-10** del algoritmo original | puntuaciones enteras (nº de vecinos) con vecindarios de un solo usuario en la mayoría de los casos: el orden dentro del empate no aporta información | limitación algorítmica | ver `results/*/ties.json` | top-k + similitud continua eliminan los empates |
 | F18 | Código muerto y duplicado | `import numpy`, `statistics.mode` y `defaultdict mydict` sin usar; `assert` duplicado | deuda técnica | presente | eliminado ✅ |
 | F19 | El README no explica cómo ejecutar y lista dependencias erróneas | — | deuda técnica (documentación) | presente | README reescrito + `requirements*.txt` ✅ |
 
@@ -82,9 +82,10 @@ Detalle en `docs/ESTADO_DEL_ARTE.md` §1. Resumen:
    `E[|N(u)∩N(v)|]` crece con `|N(v)|`, el argmax favorece sistemáticamente a los usuarios más activos.
    Lo medimos: percentil 94 de actividad.
 2. **Vecindario por argmax con empates** (F05). Sin un parámetro k, el tamaño del vecindario lo decide
-   la distribución de empates. Con datos reales (ML-1M) eso produce **vecindarios de uno o dos
-   usuarios** en la mayoría de los casos (ver `ties.json`), y un modelo de alta varianza.
-3. **Puntuación entera sin ponderar** (F17). Con 1–2 vecinos, casi todos los candidatos tienen
+   la distribución de empates. Con datos reales eso produce **vecindarios de un solo usuario** en la
+   mayoría de los casos (71 % en ML-100K, 75 % en ML-1M y 59 % en Last.fm; `results/*/ties.json`) y
+   un modelo de alta varianza.
+3. **Puntuación entera sin ponderar** (F17). Con un único vecino, todos los candidatos tienen
    puntuación 1. El ranking dentro de ese empate no contiene información: en el original lo decidía el
    hash de Python (F06), y aquí, el orden alfabético.
 4. **Cold-start** (F03). Sin evidencia, el algoritmo no se abstiene: recomienda la unión de todo.
@@ -117,3 +118,5 @@ grafos aleatorios y sobre `input/dataset.csv`.
 | "El original omite muchos usuarios en datos reales" | **No confirmado**: 0/942 en ML-100K. Ocurre en el dataset sintético (6/998) por su estructura uniforme con solo 20 productos |
 | "La memoria del original es el cuello de botella" | No medido de forma aislada en el original. El cuello de botella observado es el **tiempo** (exponente ≈ 2,1); la memoria de las alternativas se mide en `results/scalability/memory.csv` |
 | "El grafo NetworkX aporta algo que no aportan las matrices" | Descartado para el cálculo. NetworkX no se usa en ninguna operación que no sea equivalente a operaciones de matrices dispersas, y la equivalencia está verificada |
+| "El problema principal del original es la similitud sin normalizar" | **Refutado por la ablation** (`docs/EXPERIMENTOS.md` §3.2). Normalizar la similitud (Jaccard o coseno) manteniendo el vecindario por empates **empeora** el NDCG@10 en los tres datasets. El factor dominante es el tamaño del vecindario: con top-k, el NDCG@10 se multiplica por 1,9–5,3 |
+| "Un modelo GNN (LightGCN) supera siempre a los baselines clásicos" | **No confirmado**: gana solo en Last.fm; en ML-100K y ML-1M queda quinto (`docs/EXPERIMENTOS.md` §3.10) |

@@ -67,7 +67,7 @@ flowchart LR
 
 | Componente | Decisión | Justificación (evidencia) |
 |---|---|---|
-| Modelo | **Un modelo ítem-ítem** (EASE si el catálogo tiene ≲ 10⁴ ítems; RP3β o ItemKNN si es mayor) con **MostPop** como *fallback* | Son los mejores o están empatados con los mejores en los 3 datasets, con entrenamiento de segundos (`docs/EXPERIMENTOS.md`). EASE escala como O(|I|³): ver `results/scalability/items.csv` |
+| Modelo | **Un modelo ítem-ítem** (EASE si el catálogo tiene ≲ 10⁴ ítems; RP3β o ItemKNN si es mayor) con **MostPop** como *fallback* | Son los mejores o están estadísticamente empatados con el mejor en ML-100K, ML-1M y el corte temporal global; en Last.fm los supera LightGCN por 0,018–0,025 de NDCG@10. Entrenan en segundos (`docs/EXPERIMENTOS.md`). EASE escala como O(|I|³): ver `results/scalability/items.csv` |
 | Entrenamiento | Batch diario o semanal sobre un snapshot versionado | El coste de entrenamiento se mide en segundos o minutos a esta escala |
 | Artefacto | Matriz ítem-ítem dispersa top-k (`scipy.sparse.save_npz`) + vocabularios + `config.json` + métricas | Reproducible y auditable; servir es una multiplicación dispersa |
 | Serving | Top-N precalculado por usuario (tabla o caché clave-valor) y recálculo bajo demanda para usuarios con eventos nuevos (`x_u · B`, sin re-entrenar) | Los modelos ítem-ítem incorporan historia nueva sin re-entrenar el modelo |
@@ -93,15 +93,17 @@ flowchart LR
    arXiv:1901.07555).
 5. **Grafos heterogéneos e híbridos** (KGAT, arXiv:1905.07854). Solo si se incorporan atributos de ítem
    y el cold-start de ítem es un problema de negocio medido.
-6. **GNN (LightGCN).** Re-evaluar solo si un benchmark sobre los datos reales muestra una mejora
-   significativa sobre EASE/iALS ajustados. En nuestros experimentos no la mostró.
+6. **GNN (LightGCN).** Re-evaluar con los datos reales. En nuestros experimentos ganó con
+   significancia solo en Last.fm, el dataset más disperso (+0,018 de NDCG@10 sobre EASE), y quedó
+   quinto en ML-100K y ML-1M, con un coste de entrenamiento entre 145 y 680 veces el de EASE.
 7. **Versionado de datos y experimentos.** Con varios modelos y datasets, adoptar un registro de
    experimentos y modelos. El formato actual (JSON/CSV por ejecución) es compatible con migrarlo.
 
 ### 2.3 Lo que *no* se recomienda
 
 - Mantener el algoritmo original como modelo por defecto en producción: está por debajo de MostPop en
-  los 3 datasets (`docs/EXPERIMENTOS.md`). Se conserva por compatibilidad y como referencia.
+  ML-100K y ML-1M, y muy por debajo de cualquier vecindario top-k en los tres datasets
+  (`docs/EXPERIMENTOS.md`). Se conserva por compatibilidad y como referencia.
 - Construir un grafo NetworkX para el cálculo: el grafo es conceptual; las operaciones eficientes son
   matrices dispersas (|V| y |E| altos hacen que los objetos Python por nodo sean el cuello de botella,
   como mostró F10).
