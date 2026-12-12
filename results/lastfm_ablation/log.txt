@@ -39,3 +39,19 @@
     A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1750
     A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1806
     A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1787
+    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1695
+   TEST A8 UserKNN + fallback: ndcg@10=0.2390±0.0000 recall@20=0.3048 coverage@10=0.201 fit=0.00s
+== MostPop
+    MostPop                {}                                                                                         ndcg@10=0.0756
+   TEST MostPop: ndcg@10=0.0877±0.0000 recall@20=0.1188 coverage@10=0.010 fit=0.00s
+                              label  ndcg@10  ndcg@10_std  recall@20  precision@10   map@10   mrr@10  hit_rate@10  coverage@10  gini@10  novelty@10     arp@10  fit_seconds
+   A7 UserKNN (coseno, top-k, peso) 0.238975          0.0   0.304809      0.178160 0.128713 0.502107     0.788596     0.201204 0.956662    3.598504 194.531143     0.000634
+              A8 UserKNN + fallback 0.238975          0.0   0.304809      0.178160 0.128713 0.502107     0.788596     0.201204 0.956660    3.598478 194.531952     0.000671
+A5 top-k + peso=similitud (overlap) 0.232175          0.0   0.293088      0.174072 0.124098 0.490584     0.776762     0.174637 0.962858    3.500482 202.325821     0.000683
+          A6 top-k + coseno (count) 0.230857          0.0   0.294400      0.173588 0.123507 0.485744     0.778375     0.165781 0.961392    3.526029 198.737381     0.000688
+  A4 top-k vecinos (overlap, count) 0.224768          0.0   0.284561      0.169554 0.119836 0.477588     0.758472     0.142756 0.966934    3.428138 206.971863     0.000618
+           A1 +fallback popularidad 0.166286          0.0   0.220787      0.128564 0.080032 0.368329     0.689080     0.379738 0.920309    3.905981 168.279877     0.000629
+                    Original (repo) 0.115894          0.0   0.192614      0.094567 0.050865 0.255954     0.583109     0.721219 0.758518    5.133786 101.670296     0.000743
+               A2 similitud Jaccard 0.095612          0.0   0.176298      0.084992 0.039054 0.192167     0.538999     0.735034 0.722158    5.496917  85.660980     0.000816
+                A3 similitud coseno 0.094840          0.0   0.175509      0.084400 0.038699 0.190488     0.535234     0.735742 0.722804    5.495857  85.830269     0.000899
+                            MostPop 0.087722          0.0   0.118806      0.072458 0.038769 0.208360     0.419580     0.009564 0.995347    2.429121 349.905762     0.000218
