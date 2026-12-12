@@ -88,3 +88,8 @@
     EASE                   {"reg": 100}                                                                               ndcg@10=0.0998
     EASE                   {"reg": 250}                                                                               ndcg@10=0.1021
     EASE                   {"reg": 500}                                                                               ndcg@10=0.1038
+    EASE                   {"reg": 1000}                                                                              ndcg@10=0.1048
+    EASE                   {"reg": 2000}                                                                              ndcg@10=0.1049
+    EASE                   {"reg": 5000}                                                                              ndcg@10=0.1032
+   TEST EASE: ndcg@10=0.1142±0.0000 recall@20=0.1401 coverage@10=0.171 fit=2.25s
+== iALS
