@@ -71,3 +71,18 @@
     RP3beta                {"alpha": 0.7, "beta": 0.4, "k": 500}                                                      ndcg@10=0.1989
     RP3beta                {"alpha": 0.7, "beta": 0.6, "k": 50}                                                       ndcg@10=0.1663
     RP3beta                {"alpha": 0.7, "beta": 0.6, "k": 200}                                                      ndcg@10=0.1848
+    RP3beta                {"alpha": 0.7, "beta": 0.6, "k": 500}                                                      ndcg@10=0.1851
+    RP3beta                {"alpha": 1.0, "beta": 0.2, "k": 50}                                                       ndcg@10=0.1937
+    RP3beta                {"alpha": 1.0, "beta": 0.2, "k": 200}                                                      ndcg@10=0.1939
+    RP3beta                {"alpha": 1.0, "beta": 0.2, "k": 500}                                                      ndcg@10=0.1946
+    RP3beta                {"alpha": 1.0, "beta": 0.4, "k": 50}                                                       ndcg@10=0.1838
+    RP3beta                {"alpha": 1.0, "beta": 0.4, "k": 200}                                                      ndcg@10=0.1911
+    RP3beta                {"alpha": 1.0, "beta": 0.4, "k": 500}                                                      ndcg@10=0.1903
+    RP3beta                {"alpha": 1.0, "beta": 0.6, "k": 50}                                                       ndcg@10=0.1309
+    RP3beta                {"alpha": 1.0, "beta": 0.6, "k": 200}                                                      ndcg@10=0.1598
+    RP3beta                {"alpha": 1.0, "beta": 0.6, "k": 500}                                                      ndcg@10=0.1632
+   TEST RP3beta: ndcg@10=0.2076±0.0000 recall@20=0.0877 coverage@10=0.030 fit=0.38s
+== EASE
+    EASE                   {"reg": 10}                                                                                ndcg@10=0.1541
+    EASE                   {"reg": 50}                                                                                ndcg@10=0.1612
+    EASE                   {"reg": 100}                                                                               ndcg@10=0.1671
