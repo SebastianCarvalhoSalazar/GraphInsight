@@ -56,7 +56,7 @@
   "shrink": 50,
   "amplification": 2.0
  },
- "Original corregido": {
+ "GraphKNN": {
   "similarity": "cosine",
   "weighting": "similarity",
   "allow_zero": false,

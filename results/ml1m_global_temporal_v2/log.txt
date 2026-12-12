@@ -77,3 +77,24 @@
     RP3beta                {"alpha": 1.0, "beta": 0.2, "k": 200}                                                      ndcg@10=0.1939
     RP3beta                {"alpha": 1.0, "beta": 0.2, "k": 500}                                                      ndcg@10=0.1946
     RP3beta                {"alpha": 1.0, "beta": 0.4, "k": 50}                                                       ndcg@10=0.1838
+    RP3beta                {"alpha": 1.0, "beta": 0.4, "k": 200}                                                      ndcg@10=0.1911
+    RP3beta                {"alpha": 1.0, "beta": 0.4, "k": 500}                                                      ndcg@10=0.1903
+    RP3beta                {"alpha": 1.0, "beta": 0.6, "k": 50}                                                       ndcg@10=0.1309
+    RP3beta                {"alpha": 1.0, "beta": 0.6, "k": 200}                                                      ndcg@10=0.1598
+    RP3beta                {"alpha": 1.0, "beta": 0.6, "k": 500}                                                      ndcg@10=0.1632
+   TEST RP3beta: ndcg@10=0.2076±0.0000 recall@20=0.0877 coverage@10=0.030 fit=0.40s
+== EASE
+    EASE                   {"reg": 10}                                                                                ndcg@10=0.1541
+    EASE                   {"reg": 50}                                                                                ndcg@10=0.1612
+    EASE                   {"reg": 100}                                                                               ndcg@10=0.1671
+    EASE                   {"reg": 250}                                                                               ndcg@10=0.1704
+    EASE                   {"reg": 500}                                                                               ndcg@10=0.1765
+    EASE                   {"reg": 1000}                                                                              ndcg@10=0.1786
+    EASE                   {"reg": 2000}                                                                              ndcg@10=0.1843
+    EASE                   {"reg": 5000}                                                                              ndcg@10=0.1938
+   TEST EASE: ndcg@10=0.2071±0.0000 recall@20=0.0968 coverage@10=0.087 fit=2.43s
+== iALS
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 1.0, "iterations": 20}                                ndcg@10=0.1560
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 5.0, "iterations": 20}                                ndcg@10=0.1575
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 20.0, "iterations": 20}                               ndcg@10=0.1342
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 1.0, "iterations": 20}                                ndcg@10=0.1568

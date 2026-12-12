@@ -29,3 +29,16 @@
    TEST C3 +k vecinos: ndcg@10=0.1075±0.0000 recall@20=0.1234 coverage@10=0.139 fit=0.01s
 == C4 +peso=similitud
     C4 +peso=similitud     {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.0959
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1007
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1014
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1004
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1027
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1051
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1021
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1030
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1030
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1019
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1022
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1021
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1001
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1006

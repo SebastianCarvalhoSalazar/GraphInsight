@@ -105,3 +105,14 @@
     iALS                   {"factors": 64, "reg": 10.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1342
     iALS                   {"factors": 128, "reg": 0.1, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1107
     iALS                   {"factors": 128, "reg": 0.1, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1101
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1048
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1144
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1148
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1060
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 1.0, "iterations": 20}                              ndcg@10=0.1536
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 5.0, "iterations": 20}                              ndcg@10=0.1406
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 20.0, "iterations": 20}                             ndcg@10=0.1323
+   TEST iALS: ndcg@10=0.1517±0.0007 recall@20=0.2105 coverage@10=0.309 fit=3.68s
+== MF-BPR (LightGCN K=0) (reutilizado de results/ml100k, split idéntico) ndcg@10=0.1183
+== LightGCN (reutilizado de results/ml100k, split idéntico) ndcg@10=0.1408
+== LightGCN (PyTorch)
