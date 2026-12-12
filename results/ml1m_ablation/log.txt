@@ -20,3 +20,10 @@
 == A5 top-k + peso=similitud (overlap)
     A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.0898
     A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.0972
+    A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.0988
+    A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.0978
+   TEST A5 top-k + peso=similitud (overlap): ndcg@10=0.1006±0.0000 recall@20=0.1051 coverage@10=0.071 fit=0.00s
+== A6 top-k + coseno (count)
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.0959
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1001
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1014
