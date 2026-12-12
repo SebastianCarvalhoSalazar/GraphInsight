@@ -14,8 +14,8 @@ GraphInsight/
 │   ├── metrics.py     # P/R/NDCG/MAP/HR/MRR@K, cobertura, Gini, novedad, ARP, cola larga, ILD, serendipity
 │   ├── evaluation.py  # Evaluator (ranking completo), prepare() train/valid/test
 │   ├── presets.py     # configuraciones listas para la CLI
-│   └── models/        # Random, MostPop, UserNeighborhood (original + variantes), ItemKNN,
-│                      # P3alpha, RP3beta, EASE, iALS, LightGCN (NumPy)
+│   └── models/        # Random, MostPop, UserNeighborhood (original, UserKNN, GraphKNN), ItemKNN,
+│                      # P3alpha, RP3beta, EASE, iALS, LightGCN (NumPy) y LightGCN (PyTorch, opcional)
 ├── experiments/       # descarga verificada, configs, benchmark, robustez, escalabilidad, figuras,
 │                      # reproducción de hallazgos, verificación de bibliografía
 ├── tests/             # equivalencia con el original, métricas, splits, gradientes, regresiones
@@ -30,6 +30,11 @@ Principios aplicados:
   semillas y commit (`environment.json`).
 - Dependencias mínimas: numpy, scipy, pandas y networkx. matplotlib se usa solo para las figuras;
   PySimpleGUI es opcional.
+  PyTorch (`requirements-dl.txt`) solo hace falta para `lightgcn_torch`; se importa de forma diferida,
+  así que el resto del paquete funciona sin él (`docs/DECISION_LIGHTGCN.md`).
+- Salida explicable: `Recommendations.csv` lleva la puntuación de cada producto (`puntuacion_<n>`) y,
+  en los modelos producto–producto (EASE, ItemKNN, RP3beta), el producto visto que más aporta a cada
+  recomendación (`porque_<n>`). Los modelos que la ofrecen exponen `item_item()`.
 
 ## 2. Arquitectura objetivo
 

@@ -107,7 +107,8 @@ RSystem.py         algoritmo original (motor vectorizado equivalente + motor de 
 utils.py           lectura y validación de CSV, escritura, mensajes (GUI opcional)
 graphinsight/      núcleo sin GUI: data, splits, metrics, evaluation, presets, models/
 experiments/       descarga verificada de datos, benchmarks, robustez, escalabilidad, figuras, tablas
-tests/             38 pruebas: equivalencia con el original, métricas, splits, gradientes, regresiones
+tests/             59 pruebas (47 sin PyTorch): equivalencia con el original, métricas, splits, gradientes,
+                   LightGCN NumPy = PyTorch, salida explicable, regresiones
 results/           evidencia experimental (CSV/JSON/NPZ) con configuración, semillas y entorno
 docs/              auditoría, estado del arte, datasets, experimentos, arquitectura objetivo, roadmap
 ```
@@ -244,12 +245,18 @@ LightGCN con los datos reales. `--algorithm original` se mantiene por compatibil
 ```bash
 pip install -r requirements-dev.txt
 python experiments/download_data.py                 # MovieLens 100K/1M + Last.fm 2K (verificación MD5/SHA-256)
-python -m pytest -q                                 # 38 pruebas
+python -m pytest -q                                 # 47 pruebas (59 con requirements-dl.txt)
 python experiments/audit_findings.py --target original && python experiments/audit_findings.py --target current
 python experiments/make_configs.py
 for c in ml100k ml1m lastfm ml100k_ablation ml1m_ablation lastfm_ablation ml1m_global_temporal; do
   python experiments/run_benchmark.py --config experiments/configs/$c.json; done
 for n in ml100k ml1m lastfm; do python experiments/robustness.py --name $n; done
+# ronda 2: correcciones del original (GraphKNN) y re-comparación con LightGCN en PyTorch (requirements-dl.txt)
+for c in ml100k ml1m lastfm ml1m_global_temporal; do
+  python experiments/run_benchmark.py --config experiments/configs/${c}_correcciones.json; done
+for c in ml100k_v2 ml1m_v2 lastfm_v2 ml1m_global_temporal_v2_rejilla25 ml1m_global_temporal_v2; do
+  python experiments/run_benchmark.py --config experiments/configs/$c.json; done
+python experiments/lightgcn_speed.py                # velocidad NumPy vs PyTorch vs PyG (máquina sin otra carga)
 python experiments/scalability.py
 python experiments/make_tables.py && python experiments/make_figures.py
 python experiments/verify_references.py            # bibliografía contra Crossref / arXiv
@@ -259,11 +266,13 @@ python experiments/verify_references.py            # bibliografía contra Crossr
 
 | Documento | Contenido |
 |---|---|
-| [docs/AUDITORIA.md](docs/AUDITORIA.md) | auditoría end-to-end: 19 hallazgos con causa raíz, prueba, clasificación y estado antes/después |
-| [docs/ESTADO_DEL_ARTE.md](docs/ESTADO_DEL_ARTE.md) | revisión matemática del algoritmo, familias de modelos, comparación y 35+ referencias verificadas |
+| [docs/AUDITORIA.md](docs/AUDITORIA.md) | auditoría end-to-end: 20 hallazgos con causa raíz, prueba, clasificación y estado antes/después |
+| [docs/ESTADO_DEL_ARTE.md](docs/ESTADO_DEL_ARTE.md) | revisión matemática del algoritmo, familias de modelos, comparación y referencias verificadas (39/39 con las de datasets) |
 | [docs/DATASETS.md](docs/DATASETS.md) | inventario, estadísticas, licencias, descarga y candidatos futuros |
 | [docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md) | diseño experimental, resultados completos, ablation, sensibilidad, sparsity, cold-start, escalabilidad, resultados negativos |
 | [docs/DECISION_MODELO_POR_DEFECTO.md](docs/DECISION_MODELO_POR_DEFECTO.md) | análisis de candidatos a modelo por defecto: por qué EASE (con ItemKNN para catálogos grandes) |
+| [docs/GRAPHKNN.md](docs/GRAPHKNN.md) | revisión del algoritmo original, correcciones C1–C6 con su ablation y GraphKNN frente al resto |
+| [docs/DECISION_LIGHTGCN.md](docs/DECISION_LIGHTGCN.md) | LightGCN en PyTorch: equivalencia, velocidad, coste de instalación, precisión y decisión de inclusión |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | arquitectura actual y objetivo (MVP productivo y etapas posteriores) |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | backlog priorizado con evidencia, esfuerzo, riesgo y criterios de aceptación |
 

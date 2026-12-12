@@ -2,10 +2,10 @@
 
 > **Cómo leer este documento.** Las referencias se verificaron contra fuentes oficiales de metadatos
 > (API REST de Crossref para DOIs y API de arXiv), con el script `experiments/verify_references.py`. El
-> resultado está en `results/references_verification.json` (35/35 verificadas). Cuando arXiv no confirma
+> resultado está en `results/references_verification.json` (39/39 verificadas; las de datasets se citan en `docs/DATASETS.md`). Cuando arXiv no confirma
 > la conferencia, se cita solo el preprint. Las afirmaciones sobre el contenido de un paper se apoyan en su
-> abstract oficial o en el texto del paper. Las fórmulas que se implementaron (LightGCN, EASE, RP3β) se
-> cotejaron con el PDF original. Las conclusiones sobre *este* repositorio salen de nuestros experimentos
+> abstract oficial o en el texto del paper. Las fórmulas que se implementaron (LightGCN, EASE, RP3β, y IUF y amplificación de
+> GraphKNN) se cotejaron con el PDF original. Las conclusiones sobre *este* repositorio salen de nuestros experimentos
 > (`docs/EXPERIMENTOS.md`), no de la literatura.
 
 ## 1. Revisión crítica del algoritmo actual
@@ -264,3 +264,5 @@ Metadatos obtenidos de Crossref o arXiv (`results/references_verification.json`)
 33. Mao et al. (2021). *UltraGCN: Ultra Simplification of Graph Convolutional Networks for Recommendation.* CIKM. https://arxiv.org/abs/2110.15114
 34. Zhou, Kuscsik, Liu, Medo, Wakeling, Zhang (2010). *Solving the apparent diversity-accuracy dilemma of recommender systems.* PNAS 107. https://arxiv.org/abs/0808.2670
 35. Ge, Delgado-Battenfeld, Jannach (2010). *Beyond accuracy: evaluating recommender systems by coverage and serendipity.* RecSys. https://doi.org/10.1145/1864708.1864761
+36. Breese, Heckerman, Kadie (1998). *Empirical Analysis of Predictive Algorithms for Collaborative Filtering.* UAI 1998 (comentario oficial en arXiv). https://arxiv.org/abs/1301.7363 — base de GraphKNN (`docs/GRAPHKNN.md`)
+37. Paszke et al. (2019). *PyTorch: An Imperative Style, High-Performance Deep Learning Library.* arXiv:1912.01703. https://arxiv.org/abs/1912.01703 — LightGCN en PyTorch (`docs/DECISION_LIGHTGCN.md`)

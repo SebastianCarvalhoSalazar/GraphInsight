@@ -98,7 +98,7 @@ def corrected_spec():
                      "amplification": [0.0, 1.0] + RHO}}
 
 
-def v2_models(short, ds, with_numpy_lightgcn=True):
+def v2_models(short, ds, with_numpy_lightgcn=True, epochs=None):
     """Re-comparación (ronda 2): todos los modelos + GraphKNN + LightGCN en PyTorch.
 
     - Los modelos baratos se re-ejecutan (y deben reproducir la ronda 1: son deterministas o con semilla).
@@ -107,6 +107,7 @@ def v2_models(short, ds, with_numpy_lightgcn=True):
     - LightGCN (PyTorch): rejilla más amplia que la de NumPy, posible por la velocidad: capas 1–3,
       reg 1e-4/1e-3 y hasta 600 épocas (400 en ML-1M), porque en la ronda 1 el óptimo de Last.fm quedó en el
       borde de la rejilla (300 épocas).
+    - ``epochs``: puntos de control de épocas; por defecto 25, 50, … hasta 600 (400 en ML-1M).
     """
     big = ds == "ml-1m"
     base = [m for m in main_models(ds) if m["model"] != "lightgcn"]
@@ -117,7 +118,8 @@ def v2_models(short, ds, with_numpy_lightgcn=True):
                 # hilos: 2 en ML-1M y 1 en el resto, para ejecutar las cuatro corridas a la vez en 4 núcleos
                 "fixed": {"dim": 64, "lr": 5e-3, "batch_size": 8192 if big else 4096, "threads": 2 if big else 1},
                 "grid": {"layers": [1, 2, 3], "reg": [1e-4, 1e-3]},
-                "checkpoint": {"param": "epochs", "values": list(range(25, (401 if big else 601), 25))}})
+                "checkpoint": {"param": "epochs",
+                               "values": epochs or list(range(25, (401 if big else 601), 25))}})
     return out
 
 
@@ -155,5 +157,15 @@ if __name__ == "__main__":
     gt2 = json.loads((OUT / "ml1m_v2.json").read_text())
     gt2.update(name="ml1m_global_temporal_v2", protocol="global_temporal_split",
                models=v2_models("ml1m_global_temporal", "ml-1m", with_numpy_lightgcn=False))
+    (OUT / "ml1m_global_temporal_v2_rejilla25.json").write_text(
+        json.dumps({**gt2, "name": "ml1m_global_temporal_v2_rejilla25"}, indent=1))
+    # En la corrida anterior (results/ml1m_global_temporal_v2_rejilla25) la validación de LightGCN (PyTorch)
+    # bajaba de forma monótona desde la época 25, el primer punto de control: el óptimo podía estar antes.
+    # Se repite solo LightGCN (PyTorch) con puntos de control desde la época 5; el resto se reutiliza.
+    gt2["models"] = [m if m["label"] == "LightGCN (PyTorch)" else
+                     {"label": m["label"], "reuse_from": "ml1m_global_temporal_v2_rejilla25"} for m in gt2["models"]]
+    gt2["models"] = [v2_models("ml1m_global_temporal", "ml-1m", with_numpy_lightgcn=False,
+                               epochs=[5, 10, 15, 20] + list(range(25, 401, 25)))[-1]
+                     if m["label"] == "LightGCN (PyTorch)" else m for m in gt2["models"]]
     (OUT / "ml1m_global_temporal_v2.json").write_text(json.dumps(gt2, indent=1))
     print(sorted(p.name for p in OUT.glob("*.json")))

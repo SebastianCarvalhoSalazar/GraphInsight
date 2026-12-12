@@ -36,7 +36,7 @@ Leyenda:
 | ID | Iniciativa | Evidencia | Impacto | Esfuerzo | Riesgo | Depende de | Prioridad | Criterio de aceptación | Estado |
 |---|---|---|---|---|---|---|---|---|---|
 | A1 | Sustituir el modelo por defecto por uno ítem-ítem (EASE / RP3β / ItemKNN) con MostPop como fallback | El original queda por debajo de MostPop en ML-100K y ML-1M, y todos los modelos no triviales lo superan con p < 0,001 en los 3 datasets; ver `docs/EXPERIMENTOS.md` | A | S | B | C8 | **P0** | NDCG@10 ≥ mejor baseline con p < 0,05 (Wilcoxon + Holm) en el split temporal | ✅ EASE es el valor por defecto de `main.py` (CLI y GUI), con aviso que sugiere ItemKNN por encima de 10.000 productos (`docs/DECISION_MODELO_POR_DEFECTO.md`); ⏳ validar con los datos reales (R1) |
-| A2 | Si se mantiene el enfoque user-based: top-k + coseno + peso por similitud (UserKNN) | ablation A1–A8 (`fig_ablation.png`) | A | S | B | — | P1 | mejora significativa sobre el original | ✅ (`--algorithm userknn`) |
+| A2 | Si se mantiene el enfoque user-based: corregir el algoritmo original (top-k + coseno + peso por similitud + respaldo; IUF y amplificación según validación) | ablation A1–A8 (`fig_ablation.png`) y C1–C6 (`docs/GRAPHKNN.md`) | A | S | B | — | P1 | mejora significativa sobre el original | ✅ `--algorithm userknn` y `--algorithm graphknn` (GraphKNN, `docs/GRAPHKNN.md`) |
 | A3 | Usar la intensidad de la interacción (repeticiones, nº de compras) como confianza en iALS / ponderación | F12: 575 duplicados descartados; Last.fm tiene recuentos | M | M | M | — | P2 | experimento con confianza `1 + α·log(1 + w)` frente a binario | ⏳ |
 | A4 | Control del sesgo de popularidad (β de RP3β o re-ranking) según el objetivo de negocio | métricas ARP, cobertura y cola larga (`long_tail.csv`) | M | S | B | A1 | P2 | frontera precisión–cobertura documentada | ⏳ |
 
@@ -72,7 +72,7 @@ Ver `docs/ARQUITECTURA.md` §2.
 | D2 | Auditoría, estado del arte, datasets, experimentos, arquitectura y roadmap en `docs/` | P0 | ✅ |
 | D3 | Figuras científicas reproducibles (`experiments/make_figures.py`) | P1 | ✅ |
 | D4 | GUI: selector de algoritmo y número de recomendaciones; mostrar errores de validación | P2 | ⏳ |
-| D5 | Explicaciones por recomendación ("porque compraste X") con la matriz ítem-ítem | P2 | ⏳ |
+| D5 | Explicaciones por recomendación ("porque compraste X") con la matriz ítem-ítem | P2 | ✅ columnas `puntuacion_<n>` (todos los modelos) y `porque_<n>` (EASE, ItemKNN, RP3beta) en `Recommendations.csv` |
 
 ## 7. Roadmap incremental
 
