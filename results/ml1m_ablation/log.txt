@@ -36,3 +36,5 @@
     A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1019
    TEST A7 UserKNN (coseno, top-k, peso): ndcg@10=0.1055±0.0000 recall@20=0.1270 coverage@10=0.141 fit=0.00s
 == A8 UserKNN + fallback
+    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.0959
+    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1006
