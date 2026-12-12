@@ -52,6 +52,10 @@ class RP3beta(Recommender):
     def score(self, users):
         return (self.X[users] @ self.W).toarray()
 
+    def item_item(self):
+        """Pesos W[j, i]: aporte del ítem j (ya consumido) a la puntuación del ítem i."""
+        return self.W
+
 
 class P3alpha(RP3beta):
     name = "p3alpha"

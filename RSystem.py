@@ -146,7 +146,61 @@ class RecomendationSystem:
                 users[enc.users[u]] = enc.users[np.where(W[r] > 0)[0]].tolist()
         return products, users
 
-    def _predict_graphknn(self, df, k=10, **params):
+    # ------------------------------------------------------------------ puntuación y explicación
+    @staticmethod
+    def _details(model, enc, X, rec):
+        """Columnas `puntuacion_<n>` y, en modelos producto-producto, `porque_<n>` para cada producto de `rec`.
+
+        - puntuacion: la puntuación con la que el modelo ordenó el producto. Solo es comparable dentro
+          del mismo modelo y los mismos datos (cada modelo tiene su escala; en EASE puede ser negativa).
+          En los modelos con respaldo de popularidad (graphknn, userknn), 0 significa "sin evidencia
+          colaborativa: entra por popularidad".
+        - porque (EASE, ItemKNN, RP3beta): la puntuación es Σ_j aporte(j, i) sobre los productos j que el
+          usuario ya tiene; se indica el producto j con mayor aporte y su parte del total de aportes
+          positivos, p. ej. "Producto7 (62%)". "NA" si ningún aporte es positivo.
+        """
+        cols = list(rec.columns)
+        rows = enc.users.get_indexer(rec.index)
+        items = np.stack([enc.items.get_indexer(rec[c].where(rec[c] != 'NA', None)) for c in cols], 1)
+        scores = np.full(items.shape, np.nan)
+        why = np.full(items.shape, 'NA', dtype=object) if hasattr(model, 'item_item') else None
+        M = model.item_item() if why is not None else None
+        score_fn = model.collaborative_score if hasattr(model, 'collaborative_score') else model.score
+        for s in range(0, len(rows), 512):
+            b = slice(s, s + 512)
+            S = np.asarray(score_fn(rows[b]), dtype=np.float64)
+            ok = items[b] >= 0
+            scores[b][ok] = np.take_along_axis(S, np.where(ok, items[b], 0), 1)[ok]
+            if why is None:
+                continue
+            for r, u in enumerate(rows[b]):
+                seen = X.indices[X.indptr[u]:X.indptr[u + 1]]
+                for c in np.where(ok[r])[0]:
+                    i = items[b][r, c]
+                    contrib = np.asarray(M[seen, i].toarray()).ravel() if hasattr(M, 'toarray') else M[seen, i]
+                    pos = contrib[contrib > 0]
+                    if len(pos):
+                        j = seen[int(np.argmax(contrib))]
+                        why[b][r, c] = f"{enc.items[j]} ({100 * contrib.max() / pos.sum():.0f}%)"
+        vals = np.round(scores, 6).astype(object)
+        whole = ~np.isnan(scores) & (scores == np.round(scores))
+        vals[whole] = scores[whole].astype(np.int64)  # conteos (original): 3 en lugar de 3.0
+        out = pd.DataFrame(vals, index=rec.index, columns=[f'puntuacion_{c}' for c in cols])
+        if why is not None:
+            out = out.join(pd.DataFrame(why, index=rec.index, columns=[f'porque_{c}' for c in cols]))
+        return out.where(out.notna(), 'NA')
+
+    def _original_details(self, df, rec):
+        """Puntuación del algoritmo original (nº de vecinos que tienen el producto) para `rec`."""
+        from graphinsight.data import Interactions
+        from graphinsight.models import original_repo_algorithm
+
+        d = df.rename(columns={'source': 'user', 'target': 'item'})[['user', 'item']]
+        enc = Interactions.from_frame(d)
+        X = enc.matrix(d)
+        return self._details(original_repo_algorithm().fit(X), enc, X, rec)
+
+    def _predict_graphknn(self, df, k=10, details=False, **params):
         """GraphKNN, el algoritmo original corregido (docs/GRAPHKNN.md): (recomendaciones, usuarios_similares).
 
         Misma idea que `_predict` (vecinos en el grafo bipartito que votan por sus productos), con los
@@ -180,14 +234,17 @@ class RecomendationSystem:
         rec = pd.DataFrame.from_dict(products, orient='index').fillna('NA')
         sim = pd.DataFrame.from_dict(users, orient='index').fillna('NA')
         rec.index.name = sim.index.name = 'usuario'
+        if details:
+            rec = rec.join(self._details(model, enc, X, rec))
         return rec, sim
 
     # ------------------------------------------------------------------ otros algoritmos
-    def recommend(self, df, algorithm='original', k=10, **params):
+    def recommend(self, df, algorithm='original', k=10, details=False, **params):
         """Recomendaciones top-k con cualquier modelo de `graphinsight.models` (uso sin GUI).
 
         Devuelve un DataFrame ancho (índice `usuario`, columnas 0..k-1) con el mismo formato que
-        `_predict`. `algorithm='original'` equivale a `_predict` truncado a k.
+        `_predict`. `algorithm='original'` equivale a `_predict` truncado a k. Con `details=True` añade al
+        final las columnas `puntuacion_<n>` y, en EASE, ItemKNN y RP3beta, `porque_<n>` (ver `_details`).
         """
         from graphinsight.data import Interactions
         from graphinsight.models import build
@@ -196,7 +253,8 @@ class RecomendationSystem:
         self._validate(df)
         if algorithm == 'original':
             rec, _ = self._predict(df, None)
-            return rec.iloc[:, :k].replace('NA', np.nan).dropna(how='all').fillna('NA')
+            rec = rec.iloc[:, :k].replace('NA', np.nan).dropna(how='all').fillna('NA')
+            return rec.join(self._original_details(df, rec)) if details else rec
         name, defaults = PRESETS[algorithm]
         d = df.rename(columns={'source': 'user', 'target': 'item'})[['user', 'item']]
         enc = Interactions.from_frame(d)
@@ -206,7 +264,7 @@ class RecomendationSystem:
         rows = {enc.users[u]: [enc.items[i] for i in row if i >= 0] for u, row in enumerate(recs)}
         out = pd.DataFrame.from_dict({u: r for u, r in rows.items() if r}, orient='index').fillna('NA')
         out.index.name = 'usuario'
-        return out
+        return out.join(self._details(model, enc, X, out)) if details else out
 
 
 # Alias con la ortografía correcta; se conserva el nombre original por compatibilidad.

@@ -28,3 +28,7 @@ class EASE(Recommender):
 
     def score(self, users):
         return np.asarray(self.X[users] @ self.B)
+
+    def item_item(self):
+        """Pesos B[j, i]: aporte del ítem j (ya consumido) a la puntuación del ítem i (puede ser < 0)."""
+        return self.B

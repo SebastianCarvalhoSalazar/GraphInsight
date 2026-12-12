@@ -49,9 +49,10 @@ def main(filename, output_dir='output', algorithm=DEFAULT_ALGORITHM, k=None, sep
         rec, sim = recomendationsystem._predict(df, G)
         if k:
             rec = rec.iloc[:, :k]
+        rec = rec.join(recomendationsystem._original_details(df, rec))
         utils._save_data(sim, os.path.join(output_dir, 'SimilarUsers'), index=True, index_label='usuario')
     elif algorithm == 'graphknn':
-        rec, sim = recomendationsystem._predict_graphknn(df, k=k or 10)
+        rec, sim = recomendationsystem._predict_graphknn(df, k=k or 10, details=True)
         utils._save_data(sim, os.path.join(output_dir, 'SimilarUsers'), index=True, index_label='usuario')
     else:
         warning = catalog_size_warning(df['target'].nunique(), algorithm)
@@ -61,7 +62,7 @@ def main(filename, output_dir='output', algorithm=DEFAULT_ALGORITHM, k=None, sep
         if os.path.exists(stale):  # no se borra: solo se avisa de que no corresponde a esta ejecución
             logger.info('%s es de una ejecución anterior con --algorithm original o graphknn y no '
                         'se actualiza.', stale)
-        rec = recomendationsystem.recommend(df, algorithm=algorithm, k=k or 10)
+        rec = recomendationsystem.recommend(df, algorithm=algorithm, k=k or 10, details=True)
     utils._save_data(rec, os.path.join(output_dir, 'Recommendations'), index=True, index_label='usuario')
     if notify:
         utils._successful_process("!FINALIZADO CON EXITO!")

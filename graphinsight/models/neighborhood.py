@@ -101,10 +101,14 @@ class UserNeighborhood(Recommender):
         rho = float(p.get("amplification", 1.0))
         return np.where(mask, np.power(np.maximum(S, 0.0), rho) if rho != 1.0 else S, 0.0)
 
+    def collaborative_score(self, users):
+        """Puntuación colaborativa W·X (0 = ningún vecino tiene el ítem), sin el relleno de popularidad."""
+        W = self.neighbours(np.asarray(users))
+        return np.asarray(self.XT @ W.T).T  # (lote × ítems) = W · X
+
     def score(self, users):
         users = np.asarray(users)
-        W = self.neighbours(users)
-        scores = np.asarray(self.XT @ W.T).T  # (lote × ítems) = W · X
+        scores = self.collaborative_score(users)
         if self.params["fallback"] == "popularity":
             # completa con ítems populares sin alterar el orden de los ítems con evidencia colaborativa
             scale = np.abs(scores).max(1, keepdims=True)
@@ -135,6 +139,10 @@ class ItemKNN(Recommender):
 
     def score(self, users):
         return (self.X[users] @ self.S).toarray()
+
+    def item_item(self):
+        """Pesos S[j, i]: aporte del ítem j (ya consumido) a la puntuación del ítem i."""
+        return self.S
 
 
 def original_repo_algorithm() -> UserNeighborhood:

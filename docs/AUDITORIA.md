@@ -45,10 +45,10 @@ código actual.
 | ID | Hallazgo | Componente / causa raíz | Clasificación | Antes | Después |
 |---|---|---|---|---|---|
 | F01 | El CSV de recomendaciones **no identifica al usuario** | `utils._save_data` usa `index=False`, pero el usuario está en el índice del DataFrame | bug confirmado | cabecera `0;1;2…`, ningún usuario en el archivo | columna `usuario` ✅ |
-| F02 | **Usuarios omitidos en silencio** | si el vecindario solo tiene ítems que el usuario ya posee, `recommendProducts` queda vacío y el usuario se descarta (`else: pass`) | bug / limitación algorítmica | 6/998 en `input/dataset.csv`; las 6 causas confirmadas como "vecinos ⊆ usuario"; 0/942 en ML-100K | se conserva la lógica original (compatibilidad) y **se avisa en el log**; los modelos nuevos pueden usar *fallback* |
-| F03 | Sin solapamiento con nadie, **todos los usuarios son vecinos** y se recomienda el catálogo de todos | `max(similarities)` = 0 incluye a todos | limitación algorítmica | U1 recibe P2, P3, P4 sin evidencia | se conserva en el modo original; `allow_zero=False` en las variantes |
-| F04 | La "similitud" es un **conteo de co-ocurrencias** escalado por la constante `|P|` | `len(shared)/len(proj_nodes)`: el denominador no depende del par | inconsistencia matemática | ranking idéntico al de `|N(u)∩N(v)|`; los vecinos elegidos tienen grado medio 258,6 frente a 58,8 de media (**percentil 94** de actividad, ML-100K) | se conserva en el original; coseno y Jaccard evaluados en la ablation |
-| F05 | El vecindario son **todos los empatados en el máximo**: tamaño no controlado | `similarities[max_similarity]` | limitación algorítmica | de 1 a 241 vecinos (mediana 6) | top-k en las variantes (ablation A4–A8) |
+| F02 | **Usuarios omitidos en silencio** | si el vecindario solo tiene ítems que el usuario ya posee, `recommendProducts` queda vacío y el usuario se descarta (`else: pass`) | bug / limitación algorítmica | 6/998 en `input/dataset.csv`; las 6 causas confirmadas como "vecinos ⊆ usuario"; 0/942 en ML-100K | se conserva la lógica original (compatibilidad) y **se avisa en el log**; corregido en **GraphKNN** (`--algorithm graphknn`): respaldo de popularidad, 0 usuarios omitidos ✅ |
+| F03 | Sin solapamiento con nadie, **todos los usuarios son vecinos** y se recomienda el catálogo de todos | `max(similarities)` = 0 incluye a todos | limitación algorítmica | U1 recibe P2, P3, P4 sin evidencia | se conserva en el modo original; corregido en **GraphKNN**: sin productos en común no hay vecinos ✅ |
+| F04 | La "similitud" es un **conteo de co-ocurrencias** escalado por la constante `|P|` | `len(shared)/len(proj_nodes)`: el denominador no depende del par | inconsistencia matemática | ranking idéntico al de `|N(u)∩N(v)|`; los vecinos elegidos tienen grado medio 258,6 frente a 58,8 de media (**percentil 94** de actividad, ML-100K) | se conserva en el original; corregido en **GraphKNN**: coseno con *shrink* e IUF opcional (Breese et al. 1998) ✅ |
+| F05 | El vecindario son **todos los empatados en el máximo**: tamaño no controlado | `similarities[max_similarity]` | limitación algorítmica | de 1 a 241 vecinos (mediana 6) | corregido en **GraphKNN**: k vecinos (ablation C3, `docs/GRAPHKNN.md`) ✅ |
 | F06 | **Salida no reproducible**: el orden depende de `PYTHONHASHSEED` | `Counter` + `sorted` estable sobre listas construidas desde `set` | bug confirmado (reproducibilidad) | **902/992** usuarios con distinto orden entre dos ejecuciones | 0/992 ✅ (desempate por etiqueta) |
 | F07 | Una etiqueta que es usuario **y** producto fusiona nodos y **aborta** | NetworkX usa la etiqueta como clave de nodo; `_setPartitions` asigna "Product" y luego el `assert` falla | bug confirmado | `AssertionError` sin mensaje | `ValueError` explicativo ✅ |
 | F08 | Cerrar la ventana o pulsar "Salir" lanza una **excepción no controlada** | `_dirfile` devuelve `None` y `main(None)` llama a `read_csv(None)` | bug confirmado | `ValueError: Invalid file path…` | `run()` termina con código 0 ✅ |
@@ -60,9 +60,10 @@ código actual.
 | F14 | **Sin protocolo de evaluación ni pruebas** | — | deuda técnica / riesgo científico | sin tests ni métricas | 38 tests + framework de evaluación ✅ |
 | F15 | **IDs numéricos convertidos a entero**: `001` y `1` se fusionan | `pd.read_csv` infiere `int64` | bug confirmado (integridad de datos) | 3 usuarios → 2 | lectura como texto ✅ |
 | F16 | El algoritmo original **rinde por debajo de recomendar lo más popular** en ML-100K y ML-1M (y muy por debajo de cualquier vecindario top-k en los tres datasets) | consecuencia combinada de F04, F05 y del desempate arbitrario | limitación algorítmica (alto impacto) | NDCG@10: 0,051 frente a 0,080 de MostPop (ML-100K); 0,019 frente a 0,079 (ML-1M). En Last.fm queda por encima de MostPop: 0,116 frente a 0,088 | alternativas evaluadas (`docs/EXPERIMENTOS.md`); EASE es ahora el valor por defecto de `main.py` (`docs/DECISION_MODELO_POR_DEFECTO.md`) ✅ |
-| F17 | **Empates masivos en la frontera del top-10** del algoritmo original | puntuaciones enteras (nº de vecinos) con vecindarios de un solo usuario en la mayoría de los casos: el orden dentro del empate no aporta información | limitación algorítmica | ver `results/*/ties.json` | top-k + similitud continua eliminan los empates |
+| F17 | **Empates masivos en la frontera del top-10** del algoritmo original | puntuaciones enteras (nº de vecinos) con vecindarios de un solo usuario en la mayoría de los casos: el orden dentro del empate no aporta información | limitación algorítmica | ver `results/*/ties.json` | corregido en **GraphKNN**: k vecinos + peso = similitud^ρ eliminan los empates ✅ |
 | F18 | Código muerto y duplicado | `import numpy`, `statistics.mode` y `defaultdict mydict` sin usar; `assert` duplicado | deuda técnica | presente | eliminado ✅ |
 | F19 | El README no explica cómo ejecutar y lista dependencias erróneas | — | deuda técnica (documentación) | presente | README reescrito + `requirements*.txt` ✅ |
+| F20 | `--algorithm userknn` **falla** si hay menos usuarios que vecinos pedidos (k = 50) | `np.argpartition(-S, k-1)` con `k-1 ≥ nº de usuarios` | bug confirmado (encontrado en la revisión de GraphKNN) | `ValueError: kth(=49) out of bounds (3)` con 3 usuarios | `k = min(k, nº de usuarios)` + prueba de regresión ✅ |
 
 > **Variabilidad de F10.** Los tiempos absolutos cambian entre ejecuciones según la carga de la
 > máquina (una ejecución anterior midió 6,1 s + 22,3 s con 4.000 usuarios). Los exponentes son
@@ -70,9 +71,10 @@ código actual.
 > `results/audit_findings_*.json`.
 
 > **Por qué F02–F05 y F12 siguen apareciendo en `audit_findings_current.json`.** Son propiedades del
-> algoritmo original, no fallos de implementación. Se preservan para no romper la interfaz ni el
-> comportamiento histórico, que sigue siendo `--algorithm original`, el valor por defecto. La corrección
-> es usar otro algoritmo, y su beneficio está cuantificado en la ablation y en el benchmark.
+> algoritmo original, no fallos de implementación. Se preservan en `--algorithm original` para no romper
+> la interfaz ni el comportamiento histórico (el valor por defecto de la CLI es ahora EASE). F02–F05 y
+> F17 están corregidos en **GraphKNN** (`--algorithm graphknn`, [docs/GRAPHKNN.md](GRAPHKNN.md)); F12
+> (repeticiones e intensidad) sigue en el roadmap (A3).
 
 ## 3. Revisión matemática
 

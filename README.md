@@ -33,6 +33,7 @@ aleatorios en el grafo, modelos lineales, factorización y GNN.
 
 ```bash
 pip install -r requirements.txt          # pandas, numpy, scipy, networkx (+ PySimpleGUI opcional)
+pip install -r requirements-dl.txt       # opcional: LightGCN con PyTorch (~5,2 GB en Linux, ver docs/DECISION_LIGHTGCN.md)
 
 # Interfaz gráfica (comportamiento histórico)
 python main.py
@@ -40,8 +41,9 @@ python main.py
 # Sin interfaz gráfica
 python main.py --input input/dataset.csv --output-dir output                    # EASE (por defecto)
 python main.py --input input/dataset.csv --algorithm original                   # algoritmo histórico (genera SimilarUsers.csv)
+python main.py --input input/dataset.csv --algorithm graphknn                   # el original corregido (genera SimilarUsers.csv)
 python main.py --input input/dataset.csv --algorithm itemknn --k 10             # catálogos de más de 10.000 productos
-python main.py --help                                                           # algoritmos: original, ease, rp3beta, itemknn, ials, userknn, mostpop
+python main.py --help                                                           # algoritmos: original, graphknn, ease, rp3beta, itemknn, ials, userknn, mostpop
 ```
 
 Desde Python:
@@ -52,6 +54,7 @@ from utils import Utils
 
 df = Utils()._read_data("input/dataset.csv")
 recs = RecomendationSystem().recommend(df, algorithm="ease", k=10)   # DataFrame indexado por usuario
+recs = RecomendationSystem().recommend(df, algorithm="ease", k=10, details=True)  # + puntuación y explicación
 ```
 
 ## Formato de entrada y salida
@@ -68,9 +71,20 @@ Cliente774;Producto5
 ```
 
 **Salida** (en `output/`):
-- `Recommendations.csv`: una fila por usuario, con la columna `usuario` y los productos recomendados en
-  orden (`0`, `1`, …).
-- `SimilarUsers.csv` (solo con el algoritmo original): el vecindario de cada usuario.
+- `Recommendations.csv`: una fila por usuario. Columnas, en este orden:
+  - `usuario` y los productos recomendados en orden (`0`, `1`, …; `0` es el más recomendado);
+  - `puntuacion_0`, `puntuacion_1`, …: la puntuación con la que el modelo ordenó cada producto. **Solo es
+    comparable dentro del mismo modelo y los mismos datos** (cada modelo tiene su escala; en EASE puede
+    ser negativa; en `original` es el nº de vecinos que tienen el producto). En `graphknn` y `userknn`,
+    `0` significa que el producto entra por el respaldo de popularidad (ningún vecino lo tiene);
+  - `porque_0`, `porque_1`, … (solo EASE, ItemKNN y RP3beta, los modelos producto–producto): el
+    producto ya comprado que más aporta a la recomendación y su parte de los aportes positivos, p. ej.
+    `Producto7 (62%)`; `NA` si ningún aporte es positivo.
+
+  Las columnas de puntuación y explicación se añaden al final: las columnas `usuario`, `0`, `1`, … no
+  cambian.
+- `SimilarUsers.csv` (solo con `original` y `graphknn`): el vecindario de cada usuario. Con `graphknn`,
+  ordenado de más a menos parecido.
 
 > **Cambio de comportamiento.** Desde esta versión, `python main.py` (CLI y GUI) usa **EASE** por
 > defecto en lugar del algoritmo original ([decisión](docs/DECISION_MODELO_POR_DEFECTO.md)). Con EASE
@@ -88,8 +102,8 @@ Cliente774;Producto5
 
 ```
 main.py            GUI (sin argumentos) o CLI headless
-RSystem.py         algoritmo original (motor vectorizado equivalente + motor de referencia NetworkX)
-                   + recommend(): cualquier modelo de graphinsight
+RSystem.py         algoritmo original (motor vectorizado equivalente + motor de referencia NetworkX),
+                   GraphKNN (original corregido) + recommend(): cualquier modelo de graphinsight
 utils.py           lectura y validación de CSV, escritura, mensajes (GUI opcional)
 graphinsight/      núcleo sin GUI: data, splits, metrics, evaluation, presets, models/
 experiments/       descarga verificada de datos, benchmarks, robustez, escalabilidad, figuras, tablas
@@ -122,11 +136,11 @@ candidatos empatan con puntuación 1, y el orden dentro del empate no contiene i
 | Familia | Modelo | Idea |
 |---|---|---|
 | No personalizado | MostPop, Random | baselines de control |
-| Vecindario | UserKNN, ItemKNN | coseno + top-k (Herlocker et al. 1999; Sarwar et al. 2001) |
+| Vecindario | GraphKNN, UserKNN, ItemKNN | coseno + top-k (Herlocker et al. 1999; Sarwar et al. 2001); GraphKNN añade respaldo de popularidad, IUF y amplificación (Breese et al. 1998): [docs/GRAPHKNN.md](docs/GRAPHKNN.md) |
 | Paseo aleatorio en el grafo | P3α, RP3β | probabilidad de un paseo u→i→v→j; RP3β penaliza la popularidad (Cooper et al. 2014; Paudel et al. 2017) |
 | Lineal ítem-ítem | EASE | regresión con solución cerrada `B = I − P·diagMat(1⊘diag(P))` (Steck 2019) |
 | Factorización | iALS, MF-BPR | factores latentes implícitos (Hu et al. 2008; Rendle et al. 2009) |
-| GNN | LightGCN | propagación lineal `D^-1/2 A D^-1/2` con K capas + BPR (He et al. 2020), en NumPy |
+| GNN | LightGCN | propagación lineal `D^-1/2 A D^-1/2` con K capas + BPR (He et al. 2020), en NumPy y en PyTorch (opcional): [docs/DECISION_LIGHTGCN.md](docs/DECISION_LIGHTGCN.md) |
 
 ## Metodología experimental
 

@@ -177,6 +177,36 @@ def corrections_table():
     return "\n".join(rows)
 
 
+def graphknn_table():
+    """GraphKNN en la ronda 2: posición, frente al mejor modelo (Holm del benchmark) y frente a UserKNN
+    (Wilcoxon pareado por usuario, Holm entre escenarios)."""
+    import scipy.stats as st
+    rows, pv = [], []
+    for short, title in SCENARIOS:
+        d = RES / f"{short}_v2"
+        if not (d / "test_summary.csv").exists():
+            continue
+        S = pd.read_csv(d / "test_summary.csv").reset_index(drop=True)
+        sig = pd.read_csv(d / "significance.csv")
+        best = S.iloc[0]["label"]
+        g = S[S.label == "GraphKNN"].iloc[0]
+        q = sig[(sig.reference == best) & (sig.model == "GraphKNN")]
+        pu = np.load(d / "per_user.npz")
+        pv.append(st.wilcoxon(pu["GraphKNN"], pu["UserKNN"]).pvalue)
+        rows.append([title, fmt(g["ndcg@10"]), f"{int(S.index[S.label == 'GraphKNN'][0]) + 1} / {len(S)}",
+                     f"{best} ({fmt(S.iloc[0]['ndcg@10'])})",
+                     f"{q['mean_diff_ndcg@10'].iloc[0]:+.4f}" if len(q) else "—",
+                     ("<0.001" if q.p_holm.iloc[0] < 1e-3 else f"{q.p_holm.iloc[0]:.3f}") if len(q) else "—",
+                     f"{float(np.mean(pu['GraphKNN'] - pu['UserKNN'])):+.4f}"])
+    if not rows:
+        return None
+    out = ["| Escenario | GraphKNN NDCG@10 | Puesto | Mejor modelo | Δ vs mejor | p vs mejor (Holm) | Δ vs UserKNN | p vs UserKNN (Holm) |",
+           "|---|---|---|---|---|---|---|---|"]
+    for r, q in zip(rows, holm(pv)):
+        out.append("| " + " | ".join(r + ["<0.001" if q < 1e-3 else f"{q:.3f}"]) + " |")
+    return "\n".join(out)
+
+
 def holm(pvals):
     p = np.asarray(pvals, float)
     adj, running = np.empty_like(p), 0.0
@@ -200,7 +230,8 @@ def csv_table(path, index, columns, value, d=4):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     out = {"compact_ndcg10.md": compact_table(), "ablation.md": ablation_table(),
-           "corrections.md": corrections_table(), "compact_ndcg10_v2.md": compact_table(SCENARIOS, "_v2")}
+           "corrections.md": corrections_table(), "compact_ndcg10_v2.md": compact_table(SCENARIOS, "_v2"),
+           "graphknn_v2.md": graphknn_table()}
     for short, _ in SCENARIOS:
         out[f"{short}_v2_main.md"] = main_table(f"{short}_v2")
         out[f"{short}_v2_vs_original.md"] = significance_vs_original(f"{short}_v2")
