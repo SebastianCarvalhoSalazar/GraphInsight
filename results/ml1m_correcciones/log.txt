@@ -198,3 +198,7 @@
     GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": true, "amplification": 1.0} ndcg@10=0.0944
     GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": true, "amplification": 1.5} ndcg@10=0.0944
     GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": true, "amplification": 2.0} ndcg@10=0.0945
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": true, "amplification": 2.5} ndcg@10=0.0943
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": false, "amplification": 0.0} ndcg@10=0.1015
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": false, "amplification": 1.0} ndcg@10=0.1021
+    GraphKNN               {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": false, "amplification": 1.5} ndcg@10=0.1023
