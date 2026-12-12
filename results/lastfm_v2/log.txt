@@ -117,3 +117,4 @@
 == LightGCN (reutilizado de results/lastfm, split idéntico) ndcg@10=0.2880
 == LightGCN (PyTorch)
     LightGCN (PyTorch)     {"dim": 64, "lr": 0.005, "batch_size": 4096, "threads": 1, "layers": 1, "reg": 0.0001, "epochs": 600} ndcg@10=0.1412
+    LightGCN (PyTorch)     {"dim": 64, "lr": 0.005, "batch_size": 4096, "threads": 1, "layers": 1, "reg": 0.001, "epochs": 600} ndcg@10=0.1943

@@ -94,3 +94,5 @@
     C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.5} ndcg@10=0.0975
     C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 1.5} ndcg@10=0.0981
     C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.0} ndcg@10=0.0983
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.5} ndcg@10=0.0984
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 1.5} ndcg@10=0.0989
