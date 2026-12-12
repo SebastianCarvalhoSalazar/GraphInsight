@@ -59,6 +59,67 @@ def ablation_models():
     ]
 
 
+KS2 = [20, 50, 100, 200, 400]
+SHRINK = [0, 10, 50]
+RHO = [1.5, 2.0, 2.5]  # Breese et al. (1998, §2.2.3): valor típico 2,5
+
+
+def corrections_models():
+    """Correcciones del algoritmo original, una a una y acumuladas (docs/ORIGINAL_CORREGIDO.md)."""
+    o = ORIGINAL
+    c1 = {**o, "allow_zero": False, "fallback": "popularity"}
+    c2 = {**c1, "similarity": "cosine"}
+    return [
+        {"label": "Original (repo)", "model": "user_neighborhood", "fixed": o},
+        {"label": "C1 +sin vecinos sin evidencia +respaldo popularidad", "model": "user_neighborhood", "fixed": c1},
+        {"label": "C2 +coseno con shrink", "model": "user_neighborhood", "fixed": c2, "grid": {"shrink": SHRINK}},
+        {"label": "C3 +k vecinos", "model": "user_neighborhood", "fixed": c2,
+         "grid": {"neighbors": KS2, "shrink": SHRINK}},
+        {"label": "C4 +peso=similitud", "model": "user_neighborhood", "fixed": {**c2, "weighting": "similarity"},
+         "grid": {"neighbors": KS2, "shrink": SHRINK}},
+        {"label": "C5 +IUF", "model": "user_neighborhood", "fixed": {**c2, "weighting": "similarity", "iuf": True},
+         "grid": {"neighbors": KS2, "shrink": SHRINK}},
+        {"label": "C6 +amplificacion", "model": "user_neighborhood",
+         "fixed": {**c2, "weighting": "similarity", "iuf": True},
+         "grid": {"neighbors": KS2, "shrink": SHRINK, "amplification": RHO}},
+        corrected_spec(),
+        {"label": "MostPop", "model": "mostpop"},
+    ]
+
+
+def corrected_spec():
+    """Original corregido: la rejilla contiene todas las variantes C2–C6, para que la validación elija la
+    combinación de correcciones: vecindario de empatados o k vecinos, IUF sí/no, y ρ = 0 (cada vecino
+    vale 1, como en el original), ρ = 1 (peso = similitud) o ρ > 1 (amplificación)."""
+    return {"label": "Original corregido", "model": "user_neighborhood",
+            "fixed": {"similarity": "cosine", "weighting": "similarity", "allow_zero": False,
+                      "fallback": "popularity"},
+            "grid": {"neighbors": ["max_ties"] + KS2, "shrink": SHRINK, "iuf": [False, True],
+                     "amplification": [0.0, 1.0] + RHO}}
+
+
+def v2_models(short, ds, with_numpy_lightgcn=True):
+    """Re-comparación (ronda 2): todos los modelos + Original corregido + LightGCN en PyTorch.
+
+    - Los modelos baratos se re-ejecutan (y deben reproducir la ronda 1: son deterministas o con semilla).
+    - Original corregido se reutiliza de <short>_correcciones (misma rejilla y mismo split).
+    - LightGCN y MF-BPR en NumPy se reutilizan de la ronda 1 (cientos de segundos por entrenamiento).
+    - LightGCN (PyTorch): rejilla más amplia que la de NumPy, posible por la velocidad: capas 1–3,
+      reg 1e-4/1e-3 y hasta 600 épocas (400 en ML-1M), porque en la ronda 1 el óptimo de Last.fm quedó en el
+      borde de la rejilla (300 épocas).
+    """
+    big = ds == "ml-1m"
+    base = [m for m in main_models(ds) if m["model"] != "lightgcn"]
+    out = base[:4] + [{"label": "Original corregido", "reuse_from": f"{short}_correcciones"}] + base[4:]
+    if with_numpy_lightgcn:
+        out += [{"label": "MF-BPR (LightGCN K=0)", "reuse_from": short}, {"label": "LightGCN", "reuse_from": short}]
+    out.append({"label": "LightGCN (PyTorch)", "model": "lightgcn_torch",
+                "fixed": {"dim": 64, "lr": 5e-3, "batch_size": 8192 if big else 4096, "threads": 4},
+                "grid": {"layers": [1, 2, 3], "reg": [1e-4, 1e-3]},
+                "checkpoint": {"param": "epochs", "values": list(range(25, (401 if big else 601), 25))}})
+    return out
+
+
 DATASETS = {"ml100k": ("ml-100k", "temporal_user_holdout"), "ml1m": ("ml-1m", "temporal_user_holdout"),
             "lastfm": ("lastfm-2k", "random_user_holdout")}
 
@@ -75,4 +136,23 @@ if __name__ == "__main__":
     gt.update(name="ml1m_global_temporal", protocol="global_temporal_split",
               models=[m for m in gt["models"] if m["model"] != "lightgcn"])
     (OUT / "ml1m_global_temporal.json").write_text(json.dumps(gt, indent=1))
+    # correcciones del algoritmo original (ronda 2) en los cuatro escenarios
+    for short, (ds, proto) in DATASETS.items():
+        base = {"dataset": ds, "protocol": proto, "test_frac": 0.2, "seed": 0, "ks": [5, 10, 20],
+                "selection_metric": "ndcg@10", "test_seeds": [0, 1, 2], "reference_label": "Original (repo)"}
+        (OUT / f"{short}_correcciones.json").write_text(
+            json.dumps({**base, "name": f"{short}_correcciones", "models": corrections_models()}, indent=1))
+    gtc = json.loads((OUT / "ml1m_correcciones.json").read_text())
+    gtc.update(name="ml1m_global_temporal_correcciones", protocol="global_temporal_split")
+    (OUT / "ml1m_global_temporal_correcciones.json").write_text(json.dumps(gtc, indent=1))
+    # ronda 2: re-comparación completa
+    for short, (ds, proto) in DATASETS.items():
+        base = {"dataset": ds, "protocol": proto, "test_frac": 0.2, "seed": 0, "ks": [5, 10, 20],
+                "selection_metric": "ndcg@10", "test_seeds": [0, 1, 2], "reference_label": "Original (repo)"}
+        (OUT / f"{short}_v2.json").write_text(
+            json.dumps({**base, "name": f"{short}_v2", "models": v2_models(short, ds)}, indent=1))
+    gt2 = json.loads((OUT / "ml1m_v2.json").read_text())
+    gt2.update(name="ml1m_global_temporal_v2", protocol="global_temporal_split",
+               models=v2_models("ml1m_global_temporal", "ml-1m", with_numpy_lightgcn=False))
+    (OUT / "ml1m_global_temporal_v2.json").write_text(json.dumps(gt2, indent=1))
     print(sorted(p.name for p in OUT.glob("*.json")))

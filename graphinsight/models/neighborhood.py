@@ -13,12 +13,21 @@ neighbors          'max_ties' (todos los empatados  entero k (k vecinos más sim
 weighting          'count' (cada vecino vale 1)    'similarity' (peso = similitud)
 allow_zero         True (si max=0, todos vecinos)  False (sin evidencia, sin vecinos)
 fallback           'none' (usuario omitido)        'popularity' (completa con populares)
+iuf                False                           True: cada producto compartido pesa
+                                                   log(|U|/|N(i)|) en la similitud (inverse user
+                                                   frequency; Breese, Heckerman & Kadie, UAI 1998,
+                                                   arXiv:1301.7363, §2.2.2)
+amplification      1 (sin efecto)                  ρ > 1: peso = similitud^ρ (case amplification;
+                                                   Breese et al. 1998, §2.2.3)
 =================  ==============================  ==========================================
 
 Equivalencia con el original: score(u, i) = nº de vecinos de u (empatados en el máximo de
 |N(u)∩N(v)|) que consumieron i, restringido a i ∉ N(u). Dividir por |P| es una constante que no
 cambia el ranking, por eso 'overlap' usa el conteo directamente. La equivalencia se verifica en
 ``tests/test_equivalence.py`` contra la implementación original basada en NetworkX.
+
+``corrected_repo_algorithm`` es el algoritmo original con sus defectos corregidos (hallazgos F02–F05 y
+F17 de docs/AUDITORIA.md): ver docs/ORIGINAL_CORREGIDO.md.
 """
 from __future__ import annotations
 
@@ -32,9 +41,10 @@ class UserNeighborhood(Recommender):
     name = "user_neighborhood"
 
     def __init__(self, similarity="overlap", neighbors="max_ties", weighting="count", allow_zero=True,
-                 fallback="none", shrink=0.0):
+                 fallback="none", shrink=0.0, iuf=False, amplification=1.0):
         super().__init__(similarity=similarity, neighbors=neighbors, weighting=weighting,
-                         allow_zero=allow_zero, fallback=fallback, shrink=shrink)
+                         allow_zero=allow_zero, fallback=fallback, shrink=shrink, iuf=iuf,
+                         amplification=amplification)
 
     def fit(self, X):
         self.X = sp.csr_matrix(X, dtype=np.float32)
@@ -42,16 +52,27 @@ class UserNeighborhood(Recommender):
         self.deg = np.asarray(self.X.sum(1)).ravel()
         pop = np.asarray(self.X.sum(0)).ravel()
         self.pop = pop / max(pop.max(), 1.0)
+        if self.params.get("iuf"):
+            if self.params["similarity"] == "jaccard":
+                raise ValueError("iuf solo está definido para similarity='overlap' o 'cosine'")
+            # voto transformado x_ui·f_i con f_i = log(|U|/|N(i)|) (Breese et al. 1998, §2.2.2)
+            f = np.log(self.X.shape[0] / np.maximum(pop, 1.0))
+            f[pop == 0] = 0.0
+            self.Xs = sp.csr_matrix(self.X.multiply(f[None, :].astype(np.float32)))
+        else:
+            self.Xs = self.X
+        self.XsT = sp.csr_matrix(self.Xs.T)
+        self.norm2 = np.asarray(self.Xs.multiply(self.Xs).sum(1)).ravel().astype(np.float64)  # ||x_u||²
         return self
 
     def similarity(self, users):
         p = self.params
-        C = (self.X[users] @ self.XT).toarray().astype(np.float64)  # |N(u) ∩ N(v)|
+        C = (self.Xs[users] @ self.XsT).toarray().astype(np.float64)  # |N(u) ∩ N(v)| (ponderado si iuf)
         if p["similarity"] == "jaccard":
             union = self.deg[users][:, None] + self.deg[None, :] - C
             C = np.divide(C, union, out=np.zeros_like(C), where=union > 0)
         elif p["similarity"] == "cosine":
-            den = np.sqrt(self.deg[users][:, None] * self.deg[None, :]) + p["shrink"]
+            den = np.sqrt(self.norm2[users][:, None] * self.norm2[None, :]) + p["shrink"]
             C = np.divide(C, den, out=np.zeros_like(C), where=den > 0)
         elif p["similarity"] != "overlap":
             raise ValueError(p["similarity"])
@@ -68,15 +89,17 @@ class UserNeighborhood(Recommender):
             if not p["allow_zero"]:
                 mask &= m > 0
         else:
-            k = int(p["neighbors"])
+            k = min(int(p["neighbors"]), S.shape[1])  # no más vecinos que usuarios
             idx = np.argpartition(-S, k - 1, axis=1)[:, :k]
             mask = np.zeros_like(S, dtype=bool)
             np.put_along_axis(mask, idx, True, 1)
             mask &= np.isfinite(S)
             if not p["allow_zero"]:
                 mask &= S > 0
-        W = mask.astype(np.float64) if p["weighting"] == "count" else np.where(mask, S, 0.0)
-        return W
+        if p["weighting"] == "count":
+            return mask.astype(np.float64)
+        rho = float(p.get("amplification", 1.0))
+        return np.where(mask, np.power(np.maximum(S, 0.0), rho) if rho != 1.0 else S, 0.0)
 
     def score(self, users):
         users = np.asarray(users)
@@ -117,3 +140,16 @@ class ItemKNN(Recommender):
 def original_repo_algorithm() -> UserNeighborhood:
     """Configuración que reproduce el algoritmo original de RSystem.py."""
     return UserNeighborhood("overlap", "max_ties", "count", allow_zero=True, fallback="none")
+
+
+def corrected_repo_algorithm(**overrides) -> UserNeighborhood:
+    """El algoritmo original con sus defectos corregidos (docs/ORIGINAL_CORREGIDO.md).
+
+    Mantiene la idea original (vecindario de usuarios en el grafo bipartito; cada vecino vota por los
+    productos que tiene y el usuario no) y corrige: similitud sin normalizar (F04) -> coseno con shrink
+    e IUF; vecindario de todos los empatados (F05, F17) -> k vecinos; vecinos sin evidencia (F03) -> no;
+    votos iguales -> peso = similitud^ρ; usuarios omitidos (F02) -> respaldo de popularidad.
+    Los valores por defecto son los de graphinsight/presets.py (preset 'original_corregido').
+    """
+    from ..presets import PRESETS
+    return UserNeighborhood(**{**PRESETS["original_corregido"][1], **overrides})

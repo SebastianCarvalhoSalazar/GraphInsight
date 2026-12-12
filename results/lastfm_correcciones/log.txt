@@ -1,0 +1,305 @@
+[lastfm_correcciones] {"dataset_stats": {"users": 1859, "items": 2823, "interactions": 71355, "density_pct": 1.3596719637756178, "user_deg_median": 41.0, "item_deg_median": 10.0, "share_of_interactions_top20pct_items": 0.6681241678929297}, "protocol": "random_user_holdout", "test_frac": 0.2, "seed": 0, "test_dropped_unseen_items": 0, "test_cold_start_users": 0, "validation": {"protocol": "random_user_holdout", "test_frac": 0.2, "seed": 1, "test_dropped_unseen_items": 17, "test_cold_start_users": 0}, "n_users": 1859, "n_items": 2823, "train_interactions": 56359, "test_interactions": 14996}
+== Original (repo)
+    Original (repo)        {"similarity": "overlap", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0880
+   TEST Original (repo): ndcg@10=0.1159±0.0000 recall@20=0.1926 coverage@10=0.721 fit=0.00s
+== C1 +sin vecinos sin evidencia +respaldo popularidad
+    C1 +sin vecinos sin evidencia +respaldo popularidad {"similarity": "overlap", "neighbors": "max_ties", "weighting": "count", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1241
+   TEST C1 +sin vecinos sin evidencia +respaldo popularidad: ndcg@10=0.1663±0.0000 recall@20=0.2208 coverage@10=0.380 fit=0.00s
+== C2 +coseno con shrink
+    C2 +coseno con shrink  {"similarity": "cosine", "neighbors": "max_ties", "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1177
+    C2 +coseno con shrink  {"similarity": "cosine", "neighbors": "max_ties", "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1176
+    C2 +coseno con shrink  {"similarity": "cosine", "neighbors": "max_ties", "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1168
+   TEST C2 +coseno con shrink: ndcg@10=0.1561±0.0000 recall@20=0.1968 coverage@10=0.457 fit=0.00s
+== C3 +k vecinos
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1715
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1705
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1706
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1745
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1750
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1740
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1709
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1704
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1702
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1607
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1611
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1607
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 400, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1491
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 400, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1491
+    C3 +k vecinos          {"similarity": "cosine", "neighbors": 400, "weighting": "count", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1492
+   TEST C3 +k vecinos: ndcg@10=0.2279±0.0000 recall@20=0.2892 coverage@10=0.150 fit=0.00s
+== C4 +peso=similitud
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1749
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1736
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1730
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1806
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1806
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1800
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1787
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1780
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1781
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1695
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1691
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1686
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 0} ndcg@10=0.1610
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 10} ndcg@10=0.1607
+    C4 +peso=similitud     {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "shrink": 50} ndcg@10=0.1602
+   TEST C4 +peso=similitud: ndcg@10=0.2377±0.0000 recall@20=0.3028 coverage@10=0.196 fit=0.00s
+== C5 +IUF
+    C5 +IUF                {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0} ndcg@10=0.1835
+    C5 +IUF                {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10} ndcg@10=0.1840
+    C5 +IUF                {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50} ndcg@10=0.1844
+    C5 +IUF                {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0} ndcg@10=0.1917
+    C5 +IUF                {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10} ndcg@10=0.1916
+    C5 +IUF                {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50} ndcg@10=0.1911
+    C5 +IUF                {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0} ndcg@10=0.1859
+    C5 +IUF                {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10} ndcg@10=0.1852
+    C5 +IUF                {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50} ndcg@10=0.1860
+    C5 +IUF                {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0} ndcg@10=0.1783
+    C5 +IUF                {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10} ndcg@10=0.1785
+    C5 +IUF                {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50} ndcg@10=0.1786
+    C5 +IUF                {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0} ndcg@10=0.1695
+    C5 +IUF                {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10} ndcg@10=0.1697
+    C5 +IUF                {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50} ndcg@10=0.1703
+   TEST C5 +IUF: ndcg@10=0.2517±0.0000 recall@20=0.3167 coverage@10=0.236 fit=0.00s
+== C6 +amplificacion
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 1.5} ndcg@10=0.1835
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.0} ndcg@10=0.1810
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.5} ndcg@10=0.1766
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 1.5} ndcg@10=0.1836
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.0} ndcg@10=0.1811
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.5} ndcg@10=0.1766
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 1.5} ndcg@10=0.1834
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.0} ndcg@10=0.1811
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.5} ndcg@10=0.1764
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 1.5} ndcg@10=0.1926
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.0} ndcg@10=0.1925
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.5} ndcg@10=0.1891
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 1.5} ndcg@10=0.1925
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.0} ndcg@10=0.1926
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.5} ndcg@10=0.1890
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 1.5} ndcg@10=0.1922
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.0} ndcg@10=0.1930
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.5} ndcg@10=0.1885
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 1.5} ndcg@10=0.1907
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.0} ndcg@10=0.1925
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.5} ndcg@10=0.1919
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 1.5} ndcg@10=0.1908
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.0} ndcg@10=0.1927
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.5} ndcg@10=0.1917
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 1.5} ndcg@10=0.1903
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.0} ndcg@10=0.1931
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.5} ndcg@10=0.1917
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 1.5} ndcg@10=0.1859
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.0} ndcg@10=0.1915
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.5} ndcg@10=0.1911
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 1.5} ndcg@10=0.1860
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.0} ndcg@10=0.1913
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.5} ndcg@10=0.1909
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 1.5} ndcg@10=0.1865
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.0} ndcg@10=0.1920
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.5} ndcg@10=0.1909
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 1.5} ndcg@10=0.1801
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.0} ndcg@10=0.1880
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 0, "amplification": 2.5} ndcg@10=0.1904
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 1.5} ndcg@10=0.1804
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.0} ndcg@10=0.1882
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 10, "amplification": 2.5} ndcg@10=0.1904
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 1.5} ndcg@10=0.1809
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.0} ndcg@10=0.1889
+    C6 +amplificacion      {"similarity": "cosine", "neighbors": 400, "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "iuf": true, "shrink": 50, "amplification": 2.5} ndcg@10=0.1904
+   TEST C6 +amplificacion: ndcg@10=0.2557±0.0000 recall@20=0.3229 coverage@10=0.277 fit=0.00s
+== Original corregido
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": false, "amplification": 0.0} ndcg@10=0.1177
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": false, "amplification": 1.0} ndcg@10=0.1177
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": false, "amplification": 1.5} ndcg@10=0.1177
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": false, "amplification": 2.0} ndcg@10=0.1177
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": false, "amplification": 2.5} ndcg@10=0.1177
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": true, "amplification": 0.0} ndcg@10=0.1132
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": true, "amplification": 1.0} ndcg@10=0.1132
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": true, "amplification": 1.5} ndcg@10=0.1132
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": true, "amplification": 2.0} ndcg@10=0.1132
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 0, "iuf": true, "amplification": 2.5} ndcg@10=0.1132
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": false, "amplification": 0.0} ndcg@10=0.1176
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": false, "amplification": 1.0} ndcg@10=0.1176
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": false, "amplification": 1.5} ndcg@10=0.1176
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": false, "amplification": 2.0} ndcg@10=0.1176
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": false, "amplification": 2.5} ndcg@10=0.1176
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": true, "amplification": 0.0} ndcg@10=0.1127
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": true, "amplification": 1.0} ndcg@10=0.1127
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": true, "amplification": 1.5} ndcg@10=0.1127
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": true, "amplification": 2.0} ndcg@10=0.1127
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 10, "iuf": true, "amplification": 2.5} ndcg@10=0.1127
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": false, "amplification": 0.0} ndcg@10=0.1168
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": false, "amplification": 1.0} ndcg@10=0.1168
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": false, "amplification": 1.5} ndcg@10=0.1168
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": false, "amplification": 2.0} ndcg@10=0.1168
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": false, "amplification": 2.5} ndcg@10=0.1168
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": true, "amplification": 0.0} ndcg@10=0.1137
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": true, "amplification": 1.0} ndcg@10=0.1137
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": true, "amplification": 1.5} ndcg@10=0.1137
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": true, "amplification": 2.0} ndcg@10=0.1137
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": "max_ties", "shrink": 50, "iuf": true, "amplification": 2.5} ndcg@10=0.1137
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": false, "amplification": 0.0} ndcg@10=0.1715
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": false, "amplification": 1.0} ndcg@10=0.1749
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": false, "amplification": 1.5} ndcg@10=0.1749
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": false, "amplification": 2.0} ndcg@10=0.1756
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": false, "amplification": 2.5} ndcg@10=0.1745
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": true, "amplification": 0.0} ndcg@10=0.1794
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": true, "amplification": 1.0} ndcg@10=0.1835
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": true, "amplification": 1.5} ndcg@10=0.1835
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": true, "amplification": 2.0} ndcg@10=0.1810
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 0, "iuf": true, "amplification": 2.5} ndcg@10=0.1766
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": false, "amplification": 0.0} ndcg@10=0.1705
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": false, "amplification": 1.0} ndcg@10=0.1736
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": false, "amplification": 1.5} ndcg@10=0.1736
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": false, "amplification": 2.0} ndcg@10=0.1741
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": false, "amplification": 2.5} ndcg@10=0.1733
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": true, "amplification": 0.0} ndcg@10=0.1802
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": true, "amplification": 1.0} ndcg@10=0.1840
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": true, "amplification": 1.5} ndcg@10=0.1836
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": true, "amplification": 2.0} ndcg@10=0.1811
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 10, "iuf": true, "amplification": 2.5} ndcg@10=0.1766
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": false, "amplification": 0.0} ndcg@10=0.1706
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": false, "amplification": 1.0} ndcg@10=0.1730
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": false, "amplification": 1.5} ndcg@10=0.1734
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": false, "amplification": 2.0} ndcg@10=0.1723
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": false, "amplification": 2.5} ndcg@10=0.1719
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": true, "amplification": 0.0} ndcg@10=0.1810
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": true, "amplification": 1.0} ndcg@10=0.1844
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": true, "amplification": 1.5} ndcg@10=0.1834
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": true, "amplification": 2.0} ndcg@10=0.1811
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 20, "shrink": 50, "iuf": true, "amplification": 2.5} ndcg@10=0.1764
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": false, "amplification": 0.0} ndcg@10=0.1745
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": false, "amplification": 1.0} ndcg@10=0.1806
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": false, "amplification": 1.5} ndcg@10=0.1816
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": false, "amplification": 2.0} ndcg@10=0.1833
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": false, "amplification": 2.5} ndcg@10=0.1843
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": true, "amplification": 0.0} ndcg@10=0.1815
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": true, "amplification": 1.0} ndcg@10=0.1917
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": true, "amplification": 1.5} ndcg@10=0.1926
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": true, "amplification": 2.0} ndcg@10=0.1925
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 0, "iuf": true, "amplification": 2.5} ndcg@10=0.1891
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": false, "amplification": 0.0} ndcg@10=0.1750
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": false, "amplification": 1.0} ndcg@10=0.1806
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": false, "amplification": 1.5} ndcg@10=0.1810
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": false, "amplification": 2.0} ndcg@10=0.1825
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": false, "amplification": 2.5} ndcg@10=0.1822
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": true, "amplification": 0.0} ndcg@10=0.1817
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": true, "amplification": 1.0} ndcg@10=0.1916
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": true, "amplification": 1.5} ndcg@10=0.1925
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": true, "amplification": 2.0} ndcg@10=0.1926
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 10, "iuf": true, "amplification": 2.5} ndcg@10=0.1890
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": false, "amplification": 0.0} ndcg@10=0.1740
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": false, "amplification": 1.0} ndcg@10=0.1800
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": false, "amplification": 1.5} ndcg@10=0.1804
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": false, "amplification": 2.0} ndcg@10=0.1819
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": false, "amplification": 2.5} ndcg@10=0.1811
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": true, "amplification": 0.0} ndcg@10=0.1821
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": true, "amplification": 1.0} ndcg@10=0.1911
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": true, "amplification": 1.5} ndcg@10=0.1922
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": true, "amplification": 2.0} ndcg@10=0.1930
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 50, "shrink": 50, "iuf": true, "amplification": 2.5} ndcg@10=0.1885
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": false, "amplification": 0.0} ndcg@10=0.1709
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": false, "amplification": 1.0} ndcg@10=0.1787
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": false, "amplification": 1.5} ndcg@10=0.1819
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": false, "amplification": 2.0} ndcg@10=0.1839
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": false, "amplification": 2.5} ndcg@10=0.1856
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": true, "amplification": 0.0} ndcg@10=0.1747
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": true, "amplification": 1.0} ndcg@10=0.1859
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": true, "amplification": 1.5} ndcg@10=0.1907
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": true, "amplification": 2.0} ndcg@10=0.1925
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 0, "iuf": true, "amplification": 2.5} ndcg@10=0.1919
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": false, "amplification": 0.0} ndcg@10=0.1704
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": false, "amplification": 1.0} ndcg@10=0.1780
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": false, "amplification": 1.5} ndcg@10=0.1809
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": false, "amplification": 2.0} ndcg@10=0.1829
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": false, "amplification": 2.5} ndcg@10=0.1841
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": true, "amplification": 0.0} ndcg@10=0.1748
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": true, "amplification": 1.0} ndcg@10=0.1852
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": true, "amplification": 1.5} ndcg@10=0.1908
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": true, "amplification": 2.0} ndcg@10=0.1927
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 10, "iuf": true, "amplification": 2.5} ndcg@10=0.1917
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": false, "amplification": 0.0} ndcg@10=0.1702
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": false, "amplification": 1.0} ndcg@10=0.1781
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": false, "amplification": 1.5} ndcg@10=0.1799
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": false, "amplification": 2.0} ndcg@10=0.1823
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": false, "amplification": 2.5} ndcg@10=0.1826
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": true, "amplification": 0.0} ndcg@10=0.1754
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": true, "amplification": 1.0} ndcg@10=0.1860
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": true, "amplification": 1.5} ndcg@10=0.1903
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": true, "amplification": 2.0} ndcg@10=0.1931
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 100, "shrink": 50, "iuf": true, "amplification": 2.5} ndcg@10=0.1917
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": false, "amplification": 0.0} ndcg@10=0.1607
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": false, "amplification": 1.0} ndcg@10=0.1695
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": false, "amplification": 1.5} ndcg@10=0.1748
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": false, "amplification": 2.0} ndcg@10=0.1790
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": false, "amplification": 2.5} ndcg@10=0.1826
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": true, "amplification": 0.0} ndcg@10=0.1633
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": true, "amplification": 1.0} ndcg@10=0.1783
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": true, "amplification": 1.5} ndcg@10=0.1859
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": true, "amplification": 2.0} ndcg@10=0.1915
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 0, "iuf": true, "amplification": 2.5} ndcg@10=0.1911
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": false, "amplification": 0.0} ndcg@10=0.1611
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": false, "amplification": 1.0} ndcg@10=0.1691
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": false, "amplification": 1.5} ndcg@10=0.1733
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": false, "amplification": 2.0} ndcg@10=0.1776
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": false, "amplification": 2.5} ndcg@10=0.1812
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 0.0} ndcg@10=0.1635
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 1.0} ndcg@10=0.1785
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 1.5} ndcg@10=0.1860
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 2.0} ndcg@10=0.1913
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 10, "iuf": true, "amplification": 2.5} ndcg@10=0.1909
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 0.0} ndcg@10=0.1607
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 1.0} ndcg@10=0.1686
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 1.5} ndcg@10=0.1722
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 2.0} ndcg@10=0.1767
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": false, "amplification": 2.5} ndcg@10=0.1793
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 0.0} ndcg@10=0.1637
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 1.0} ndcg@10=0.1786
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 1.5} ndcg@10=0.1865
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 2.0} ndcg@10=0.1920
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 200, "shrink": 50, "iuf": true, "amplification": 2.5} ndcg@10=0.1909
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 0.0} ndcg@10=0.1491
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 1.0} ndcg@10=0.1610
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 1.5} ndcg@10=0.1680
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 2.0} ndcg@10=0.1751
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": false, "amplification": 2.5} ndcg@10=0.1796
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 0.0} ndcg@10=0.1502
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 1.0} ndcg@10=0.1695
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 1.5} ndcg@10=0.1801
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 2.0} ndcg@10=0.1880
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 0, "iuf": true, "amplification": 2.5} ndcg@10=0.1904
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 0.0} ndcg@10=0.1491
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 1.0} ndcg@10=0.1607
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 1.5} ndcg@10=0.1669
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 2.0} ndcg@10=0.1737
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": false, "amplification": 2.5} ndcg@10=0.1787
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 0.0} ndcg@10=0.1500
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 1.0} ndcg@10=0.1697
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 1.5} ndcg@10=0.1804
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 2.0} ndcg@10=0.1882
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 10, "iuf": true, "amplification": 2.5} ndcg@10=0.1904
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 0.0} ndcg@10=0.1492
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 1.0} ndcg@10=0.1602
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 1.5} ndcg@10=0.1657
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 2.0} ndcg@10=0.1728
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": false, "amplification": 2.5} ndcg@10=0.1775
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 0.0} ndcg@10=0.1498
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 1.0} ndcg@10=0.1703
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 1.5} ndcg@10=0.1809
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 2.0} ndcg@10=0.1889
+    Original corregido     {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "popularity", "neighbors": 400, "shrink": 50, "iuf": true, "amplification": 2.5} ndcg@10=0.1904
+   TEST Original corregido: ndcg@10=0.2557±0.0000 recall@20=0.3229 coverage@10=0.277 fit=0.00s
+== MostPop
+    MostPop                {}                                                                                         ndcg@10=0.0756
+   TEST MostPop: ndcg@10=0.0877±0.0000 recall@20=0.1188 coverage@10=0.010 fit=0.00s
+                                              label  ndcg@10  ndcg@10_std  recall@20  precision@10   map@10   mrr@10  hit_rate@10  coverage@10  gini@10  novelty@10     arp@10  fit_seconds
+                                 Original corregido 0.255682          0.0   0.322875      0.189403 0.139420 0.528398     0.812265     0.277365 0.946904    3.695906 191.767288     0.001632
+                                  C6 +amplificacion 0.255682          0.0   0.322875      0.189403 0.139420 0.528398     0.812265     0.277365 0.946904    3.695906 191.767288     0.001655
+                                            C5 +IUF 0.251743          0.0   0.316697      0.187574 0.136425 0.520740     0.807423     0.235919 0.949509    3.681596 190.085373     0.001765
+                                 C4 +peso=similitud 0.237652          0.0   0.302785      0.177838 0.127827 0.497699     0.784293     0.195891 0.958017    3.577792 195.949173     0.001000
+                                      C3 +k vecinos 0.227896          0.0   0.289180      0.171651 0.121734 0.480439     0.766541     0.149841 0.965156    3.452206 205.383759     0.001031
+C1 +sin vecinos sin evidencia +respaldo popularidad 0.166286          0.0   0.220787      0.128564 0.080032 0.368329     0.689080     0.379738 0.920309    3.905981 168.279877     0.001071
+                              C2 +coseno con shrink 0.156050          0.0   0.196780      0.118289 0.075040 0.353790     0.654115     0.456606 0.887677    4.206643 149.225388     0.001088
+                                    Original (repo) 0.115894          0.0   0.192614      0.094567 0.050865 0.255954     0.583109     0.721219 0.758518    5.133786 101.670296     0.001200
+                                            MostPop 0.087722          0.0   0.118806      0.072458 0.038769 0.208360     0.419580     0.009564 0.995347    2.429121 349.905762     0.000221

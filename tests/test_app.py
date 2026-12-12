@@ -4,6 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -125,3 +126,25 @@ def test_catalog_size_warning():
     assert main.catalog_size_warning(main.EASE_MAX_ITEMS, "ease") is None
     assert "itemknn" in main.catalog_size_warning(main.EASE_MAX_ITEMS + 1, "ease")
     assert main.catalog_size_warning(10**6, "itemknn") is None
+
+
+def test_cli_original_corregido(tmp_path):
+    """original_corregido: todos los usuarios con k productos y SimilarUsers ordenado por similitud."""
+    import main
+    rec, sim = main.main(str(DATA), output_dir=str(tmp_path), algorithm="original_corregido", k=5, notify=False)
+    df = Utils()._read_data(str(DATA))
+    assert len(rec) == df["source"].nunique() and rec.shape[1] == 5  # F02: ningún usuario omitido
+    assert (tmp_path / "SimilarUsers.csv").exists()
+    seen = df.groupby("source")["target"].apply(set)
+    for u, row in rec.iterrows():
+        assert not set(row) & seen[u]
+    # orden de los vecinos = similitud descendente (comprobado con el modelo)
+    from graphinsight.data import Interactions
+    from graphinsight.models.neighborhood import corrected_repo_algorithm
+    d = df.rename(columns={"source": "user", "target": "item"})
+    enc = Interactions.from_frame(d)
+    m = corrected_repo_algorithm().fit(enc.matrix(d))
+    u0 = sim.index[0]
+    w = m.neighbours(np.array([enc.users.get_loc(u0)]))[0]
+    vals = [w[enc.users.get_loc(v)] for v in sim.loc[u0] if v != "NA"]
+    assert vals == sorted(vals, reverse=True) and min(vals) > 0

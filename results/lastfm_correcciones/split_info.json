@@ -1,0 +1,27 @@
+{
+ "dataset_stats": {
+  "users": 1859,
+  "items": 2823,
+  "interactions": 71355,
+  "density_pct": 1.3596719637756178,
+  "user_deg_median": 41.0,
+  "item_deg_median": 10.0,
+  "share_of_interactions_top20pct_items": 0.6681241678929297
+ },
+ "protocol": "random_user_holdout",
+ "test_frac": 0.2,
+ "seed": 0,
+ "test_dropped_unseen_items": 0,
+ "test_cold_start_users": 0,
+ "validation": {
+  "protocol": "random_user_holdout",
+  "test_frac": 0.2,
+  "seed": 1,
+  "test_dropped_unseen_items": 17,
+  "test_cold_start_users": 0
+ },
+ "n_users": 1859,
+ "n_items": 2823,
+ "train_interactions": 56359,
+ "test_interactions": 14996
+}

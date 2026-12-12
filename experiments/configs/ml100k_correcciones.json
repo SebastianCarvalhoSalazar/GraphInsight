@@ -1,0 +1,208 @@
+{
+ "dataset": "ml-100k",
+ "protocol": "temporal_user_holdout",
+ "test_frac": 0.2,
+ "seed": 0,
+ "ks": [
+  5,
+  10,
+  20
+ ],
+ "selection_metric": "ndcg@10",
+ "test_seeds": [
+  0,
+  1,
+  2
+ ],
+ "reference_label": "Original (repo)",
+ "name": "ml100k_correcciones",
+ "models": [
+  {
+   "label": "Original (repo)",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "overlap",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": true,
+    "fallback": "none"
+   }
+  },
+  {
+   "label": "C1 +sin vecinos sin evidencia +respaldo popularidad",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "overlap",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": false,
+    "fallback": "popularity"
+   }
+  },
+  {
+   "label": "C2 +coseno con shrink",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": false,
+    "fallback": "popularity"
+   },
+   "grid": {
+    "shrink": [
+     0,
+     10,
+     50
+    ]
+   }
+  },
+  {
+   "label": "C3 +k vecinos",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": false,
+    "fallback": "popularity"
+   },
+   "grid": {
+    "neighbors": [
+     20,
+     50,
+     100,
+     200,
+     400
+    ],
+    "shrink": [
+     0,
+     10,
+     50
+    ]
+   }
+  },
+  {
+   "label": "C4 +peso=similitud",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "neighbors": "max_ties",
+    "weighting": "similarity",
+    "allow_zero": false,
+    "fallback": "popularity"
+   },
+   "grid": {
+    "neighbors": [
+     20,
+     50,
+     100,
+     200,
+     400
+    ],
+    "shrink": [
+     0,
+     10,
+     50
+    ]
+   }
+  },
+  {
+   "label": "C5 +IUF",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "neighbors": "max_ties",
+    "weighting": "similarity",
+    "allow_zero": false,
+    "fallback": "popularity",
+    "iuf": true
+   },
+   "grid": {
+    "neighbors": [
+     20,
+     50,
+     100,
+     200,
+     400
+    ],
+    "shrink": [
+     0,
+     10,
+     50
+    ]
+   }
+  },
+  {
+   "label": "C6 +amplificacion",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "neighbors": "max_ties",
+    "weighting": "similarity",
+    "allow_zero": false,
+    "fallback": "popularity",
+    "iuf": true
+   },
+   "grid": {
+    "neighbors": [
+     20,
+     50,
+     100,
+     200,
+     400
+    ],
+    "shrink": [
+     0,
+     10,
+     50
+    ],
+    "amplification": [
+     1.5,
+     2.0,
+     2.5
+    ]
+   }
+  },
+  {
+   "label": "Original corregido",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "weighting": "similarity",
+    "allow_zero": false,
+    "fallback": "popularity"
+   },
+   "grid": {
+    "neighbors": [
+     "max_ties",
+     20,
+     50,
+     100,
+     200,
+     400
+    ],
+    "shrink": [
+     0,
+     10,
+     50
+    ],
+    "iuf": [
+     false,
+     true
+    ],
+    "amplification": [
+     0.0,
+     1.0,
+     1.5,
+     2.0,
+     2.5
+    ]
+   }
+  },
+  {
+   "label": "MostPop",
+   "model": "mostpop"
+  }
+ ]
+}

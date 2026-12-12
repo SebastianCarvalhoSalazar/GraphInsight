@@ -7,6 +7,9 @@ Algoritmo (sin cambios de lógica respecto al original, commit 90fead8):
     4. Recomendación(u) = productos de los vecinos que u no tiene, ordenados por nº de vecinos que
        los poseen.
 
+`_predict_corrected` es el mismo algoritmo con sus defectos corregidos (docs/ORIGINAL_CORREGIDO.md);
+`_predict` conserva el comportamiento histórico.
+
 Cambios de esta versión (ver docs/AUDITORIA.md):
     - `_predict` usa por defecto una implementación matricial equivalente (verificada en
       tests/test_equivalence.py) y mucho más rápida; `engine="reference"` conserva el bucle original.
@@ -142,6 +145,42 @@ class RecomendationSystem:
                 products[enc.users[u]] = enc.items[order].tolist()
                 users[enc.users[u]] = enc.users[np.where(W[r] > 0)[0]].tolist()
         return products, users
+
+    def _predict_corrected(self, df, k=10, **params):
+        """Algoritmo original corregido (docs/ORIGINAL_CORREGIDO.md): (recomendaciones, usuarios_similares).
+
+        Misma idea que `_predict` (vecinos en el grafo bipartito que votan por sus productos), con los
+        defectos F02–F05 y F17 corregidos. Todos los usuarios reciben k productos (respaldo de
+        popularidad). `usuarios_similares` lista los vecinos de mayor a menor similitud.
+        """
+        from graphinsight.data import Interactions
+        from graphinsight.models.neighborhood import corrected_repo_algorithm
+
+        self._validate(df)
+        d = df.rename(columns={'source': 'user', 'target': 'item'})[['user', 'item']]
+        enc = Interactions.from_frame(d)
+        X = enc.matrix(d)
+        model = corrected_repo_algorithm(**params).fit(X)
+        products, users = {}, {}
+        for start in range(0, enc.n_users, 512):
+            batch = np.arange(start, min(start + 512, enc.n_users))
+            recs = model.recommend(batch, k, X)
+            W = model.neighbours(batch)
+            for r, u in enumerate(batch):
+                row = [enc.items[i] for i in recs[r] if i >= 0]
+                if row:
+                    products[enc.users[u]] = row
+                nb = np.where(W[r] > 0)[0]
+                if len(nb):
+                    nb = nb[np.lexsort((nb, -W[r, nb]))]  # similitud descendente; empate: etiqueta
+                    users[enc.users[u]] = enc.users[nb].tolist()
+        if len(users) < enc.n_users:
+            logger.info("%d de %d usuarios sin vecinos con productos en común: reciben los productos más "
+                        "populares", enc.n_users - len(users), enc.n_users)
+        rec = pd.DataFrame.from_dict(products, orient='index').fillna('NA')
+        sim = pd.DataFrame.from_dict(users, orient='index').fillna('NA')
+        rec.index.name = sim.index.name = 'usuario'
+        return rec, sim
 
     # ------------------------------------------------------------------ otros algoritmos
     def recommend(self, df, algorithm='original', k=10, **params):

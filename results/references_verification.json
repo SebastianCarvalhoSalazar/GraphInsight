@@ -579,5 +579,55 @@
   "venue": "Proceedings of the 12th ACM Conference on Recommender Systems",
   "year": 2018,
   "url": "https://doi.org/10.1145/3240323.3240369"
+ },
+ "breese1998empirical": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1301.7363",
+  "title": "Empirical Analysis of Predictive Algorithms for Collaborative Filtering",
+  "authors": [
+   "John S. Breese",
+   "David Heckerman",
+   "Carl Kadie"
+  ],
+  "venue": "",
+  "comment": "Appears in Proceedings of the Fourteenth Conference on Uncertainty in Artificial Intelligence (UAI1998)",
+  "doi": "",
+  "year": 2013,
+  "url": "https://arxiv.org/abs/1301.7363"
+ },
+ "paszke2019pytorch": {
+  "status": "VERIFIED",
+  "source": "arxiv",
+  "id": "1912.01703",
+  "title": "PyTorch: An Imperative Style, High-Performance Deep Learning Library",
+  "authors": [
+   "Adam Paszke",
+   "Sam Gross",
+   "Francisco Massa",
+   "Adam Lerer",
+   "James Bradbury",
+   "Gregory Chanan",
+   "Trevor Killeen",
+   "Zeming Lin",
+   "Natalia Gimelshein",
+   "Luca Antiga",
+   "Alban Desmaison",
+   "Andreas Köpf",
+   "Edward Yang",
+   "Zach DeVito",
+   "Martin Raison",
+   "Alykhan Tejani",
+   "Sasank Chilamkurthy",
+   "Benoit Steiner",
+   "Lu Fang",
+   "Junjie Bai",
+   "Soumith Chintala"
+  ],
+  "venue": "",
+  "comment": "12 pages, 3 figures, NeurIPS 2019",
+  "doi": "",
+  "year": 2019,
+  "url": "https://arxiv.org/abs/1912.01703"
  }
 }

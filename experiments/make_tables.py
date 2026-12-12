@@ -49,11 +49,14 @@ def main_table(name):
     return "\n".join(rows)
 
 
-def compact_table():
+SCENARIOS = DATASETS + [("ml1m_global_temporal", "ML-1M corte temporal global")]
+
+
+def compact_table(datasets=DATASETS, suffix=""):
     """NDCG@10 de todos los modelos en todos los datasets (tabla del README)."""
     cols, data = [], {}
-    for short, title in DATASETS:
-        p = RES / short / "test_summary.csv"
+    for short, title in datasets:
+        p = RES / f"{short}{suffix}" / "test_summary.csv"
         if not p.exists():
             continue
         cols.append(title)
@@ -121,6 +124,68 @@ def ablation_table():
     return "\n".join(rows)
 
 
+def corrections_table():
+    """Correcciones del original, acumuladas (results/*_correcciones): NDCG@10 en test por escenario."""
+    cols, data = [], {}
+    for short, title in SCENARIOS:
+        p = RES / f"{short}_correcciones" / "test_summary.csv"
+        if not p.exists():
+            continue
+        cols.append(title)
+        for _, r in pd.read_csv(p).iterrows():
+            data.setdefault(r.label, {})[title] = r
+    if not cols:
+        return None
+    import scipy.stats as st
+    order = ["Original (repo)"] + sorted(l for l in data if l.startswith("C")) + ["Original corregido", "MostPop"]
+    # Wilcoxon pareado por usuario (NDCG@10) de cada paso frente al anterior; Original corregido frente
+    # al original. Corrección de Holm dentro de cada escenario.
+    pairs = [(order[k], order[k - 1]) for k in range(1, len(order) - 2)] + [("Original corregido", "Original (repo)")]
+    pcell = {}
+    for short, title in SCENARIOS:
+        f = RES / f"{short}_correcciones" / "per_user.npz"
+        if not f.exists():
+            continue
+        pu = np.load(f)
+        pv = [st.wilcoxon(pu[a], pu[b]).pvalue if not np.allclose(pu[a], pu[b]) else 1.0 for a, b in pairs]
+        for (a, _), q in zip(pairs, holm(pv)):
+            pcell[(a, title)] = "p<0.001" if q < 1e-3 else f"p={q:.3f}"
+    rows = ["| Paso | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
+    prev = {}
+    for l in order:
+        if l not in data:
+            continue
+        cells = []
+        for c in cols:
+            if c not in data[l]:
+                cells.append("–"); continue
+            v = data[l][c]["ndcg@10"]
+            ref = data["Original (repo)"][c]["ndcg@10"] if l == "Original corregido" else prev.get(c)
+            txt = fmt(v)
+            if (l, c) in pcell and ref is not None:
+                txt += f" ({v - ref:+.4f}; {pcell[(l, c)]})"
+            cells.append(txt)
+            if l.startswith(("Original (repo)", "C")):
+                prev[c] = v
+        rows.append(f"| {l} | " + " | ".join(cells) + " |")
+    rows += ["", "| Parámetros elegidos en validación (Original corregido) | " + " | ".join(cols) + " |",
+             "|---|" + "---|" * len(cols)]
+    keys = ["neighbors", "shrink", "iuf", "amplification"]
+    for k in keys:
+        rows.append(f"| {k} | " + " | ".join(str(json.loads(data["Original corregido"][c]["params"]).get(k, "–"))
+                                             for c in cols) + " |")
+    return "\n".join(rows)
+
+
+def holm(pvals):
+    p = np.asarray(pvals, float)
+    adj, running = np.empty_like(p), 0.0
+    for rank, idx in enumerate(np.argsort(p)):
+        running = max(running, (len(p) - rank) * p[idx])
+        adj[idx] = min(1.0, running)
+    return adj
+
+
 def csv_table(path, index, columns, value, d=4):
     if not path.exists():
         return None
@@ -134,7 +199,11 @@ def csv_table(path, index, columns, value, d=4):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    out = {"compact_ndcg10.md": compact_table(), "ablation.md": ablation_table()}
+    out = {"compact_ndcg10.md": compact_table(), "ablation.md": ablation_table(),
+           "corrections.md": corrections_table(), "compact_ndcg10_v2.md": compact_table(SCENARIOS, "_v2")}
+    for short, _ in SCENARIOS:
+        out[f"{short}_v2_main.md"] = main_table(f"{short}_v2")
+        out[f"{short}_v2_vs_original.md"] = significance_vs_original(f"{short}_v2")
     for short, _ in DATASETS + [("ml1m_global_temporal", "")]:
         out[f"{short}_main.md"] = main_table(short)
         out[f"{short}_vs_original.md"] = significance_vs_original(short)

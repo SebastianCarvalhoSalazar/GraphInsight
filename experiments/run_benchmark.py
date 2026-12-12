@@ -14,6 +14,10 @@ Protocolo:
 
 Salidas en results/<nombre>/ : config.json, environment.json, split_info.json, tuning.csv,
 test_summary.csv, significance.csv, per_user.npz, recs.npz, best_params.json
+
+Reutilización: un modelo con ``"reuse_from": "<resultado previo>"`` no se re-entrena; se copian su
+tuning, su resumen de test, sus métricas por usuario y sus recomendaciones del resultado previo. Solo
+se permite si el split es idéntico (mismo split_info.json y mismos usuarios de test); si no, error.
 """
 from __future__ import annotations
 
@@ -50,9 +54,33 @@ def environment() -> dict:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     except Exception:  # noqa: BLE001
         commit = "unknown"
-    return {"python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__,
-            "pandas": pd.__version__, "platform": platform.platform(), "processor": platform.processor(),
-            "git_commit": commit, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    env = {"python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__,
+           "pandas": pd.__version__, "platform": platform.platform(), "processor": platform.processor(),
+           "git_commit": commit, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    try:  # dependencia opcional (LightGCN con PyTorch)
+        import torch
+        env["torch"] = torch.__version__
+    except ImportError:
+        pass
+    return env
+
+
+def load_reused(prev_name, label, info, users):
+    """Resultados de `label` en results/<prev_name>, tras comprobar que el split es el mismo."""
+    prev = ROOT / "results" / prev_name
+    prev_info = json.loads((prev / "split_info.json").read_text())
+    if json.dumps(prev_info, sort_keys=True, default=float) != json.dumps(info, sort_keys=True, default=float):
+        raise ValueError(f"split distinto en {prev}: no se puede reutilizar {label}")
+    pu = np.load(prev / "per_user.npz")
+    if not np.array_equal(pu["users"], users):
+        raise ValueError(f"usuarios de test distintos en {prev}: no se puede reutilizar {label}")
+    S = pd.read_csv(prev / "test_summary.csv")
+    row = S[S.label == label].iloc[0].to_dict()
+    row["reused_from"] = prev_name
+    T = pd.read_csv(prev / "tuning.csv")
+    tuning = T[T.label == label].to_dict("records")
+    best = json.loads((prev / "best_params.json").read_text())[label]
+    return row, tuning, pu[label], np.load(prev / "recs.npz")[label], best
 
 
 def grid_iter(grid: dict):
@@ -127,6 +155,13 @@ def main(cfg_path):
     tuning, summary, per_user, recs, best_params = [], [], {}, {}, {}
     for spec in cfg["models"]:
         if only and spec["label"] not in only:
+            continue
+        if spec.get("reuse_from"):
+            row, rows, pu_l, rec_l, bp = load_reused(spec["reuse_from"], spec["label"], info, ev_test.users)
+            summary.append(row); tuning += rows; per_user[spec["label"]] = pu_l; recs[spec["label"]] = rec_l
+            best_params[spec["label"]] = bp
+            log(f"== {spec['label']} (reutilizado de results/{spec['reuse_from']}, split idéntico) "
+                f"ndcg@10={row['ndcg@10']:.4f}")
             continue
         log(f"== {spec['label']}")
         rows = tune(spec, P, ev_valid, sel, log)

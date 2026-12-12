@@ -1,0 +1,14 @@
+{
+ "medido_en": "venv con --system-site-packages, Linux x86_64, Python 3.13, pip install torch==2.15.0 desde PyPI",
+ "torch_y_dependencias_cuda_MB": 5232,
+ "desglose_MB": {
+  "nvidia (bibliotecas CUDA)": "~3000",
+  "torch": "~1200",
+  "triton": "~996",
+  "cuda (bindings)": "~33"
+ },
+ "torch_geometric_MB": 12,
+ "dependencias_base_MB (numpy, scipy, pandas, networkx)": 275,
+ "metodo": "du -sm sobre site-packages",
+ "nota": "La rueda solo-CPU de download.pytorch.org es más pequeña, pero ese host no era accesible desde este entorno: su tamaño no se midió."
+}

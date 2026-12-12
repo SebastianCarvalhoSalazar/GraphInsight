@@ -47,6 +47,8 @@ REFS = [  # (clave, tipo, identificador)
     ("ge2010serendipity", "doi", "10.1145/1864708.1864761"),
     ("hou2024amazon2023", "arxiv", "2403.03952"),
     ("wan2018goodreads", "doi", "10.1145/3240323.3240369"),
+    ("breese1998empirical", "arxiv", "1301.7363"),
+    ("paszke2019pytorch", "arxiv", "1912.01703"),
 ]
 UA = {"User-Agent": "graphinsight-reference-check/1.0"}
 
