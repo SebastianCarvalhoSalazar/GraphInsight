@@ -1,0 +1,120 @@
+[lastfm] {"dataset_stats": {"users": 1859, "items": 2823, "interactions": 71355, "density_pct": 1.3596719637756178, "user_deg_median": 41.0, "item_deg_median": 10.0, "share_of_interactions_top20pct_items": 0.6681241678929297}, "protocol": "random_user_holdout", "test_frac": 0.2, "seed": 0, "test_dropped_unseen_items": 0, "test_cold_start_users": 0, "validation": {"protocol": "random_user_holdout", "test_frac": 0.2, "seed": 1, "test_dropped_unseen_items": 17, "test_cold_start_users": 0}, "n_users": 1859, "n_items": 2823, "train_interactions": 56359, "test_interactions": 14996}
+== Random
+    Random                 {}                                                                                         ndcg@10=0.0032
+   TEST Random: ndcg@10=0.0033±0.0003 recall@20=0.0070 coverage@10=0.998 fit=0.00s
+== MostPop
+    MostPop                {}                                                                                         ndcg@10=0.0756
+   TEST MostPop: ndcg@10=0.0877±0.0000 recall@20=0.1188 coverage@10=0.010 fit=0.00s
+== Original (repo)
+    Original (repo)        {"similarity": "overlap", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0880
+   TEST Original (repo): ndcg@10=0.1159±0.0000 recall@20=0.1926 coverage@10=0.721 fit=0.00s
+== UserKNN
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 20, "shrink": 0} ndcg@10=0.1750
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 20, "shrink": 10} ndcg@10=0.1736
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 50, "shrink": 0} ndcg@10=0.1806
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 50, "shrink": 10} ndcg@10=0.1806
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 100, "shrink": 0} ndcg@10=0.1787
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 100, "shrink": 10} ndcg@10=0.1780
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 200, "shrink": 0} ndcg@10=0.1695
+    UserKNN                {"similarity": "cosine", "weighting": "similarity", "allow_zero": false, "fallback": "none", "neighbors": 200, "shrink": 10} ndcg@10=0.1691
+   TEST UserKNN: ndcg@10=0.2377±0.0000 recall@20=0.3028 coverage@10=0.196 fit=0.00s
+== ItemKNN
+    ItemKNN                {"k": 20, "shrink": 0}                                                                     ndcg@10=0.1689
+    ItemKNN                {"k": 20, "shrink": 10}                                                                    ndcg@10=0.1793
+    ItemKNN                {"k": 20, "shrink": 50}                                                                    ndcg@10=0.1736
+    ItemKNN                {"k": 50, "shrink": 0}                                                                     ndcg@10=0.1804
+    ItemKNN                {"k": 50, "shrink": 10}                                                                    ndcg@10=0.1897
+    ItemKNN                {"k": 50, "shrink": 50}                                                                    ndcg@10=0.1819
+    ItemKNN                {"k": 100, "shrink": 0}                                                                    ndcg@10=0.1868
+    ItemKNN                {"k": 100, "shrink": 10}                                                                   ndcg@10=0.1935
+    ItemKNN                {"k": 100, "shrink": 50}                                                                   ndcg@10=0.1817
+    ItemKNN                {"k": 200, "shrink": 0}                                                                    ndcg@10=0.1931
+    ItemKNN                {"k": 200, "shrink": 10}                                                                   ndcg@10=0.1956
+    ItemKNN                {"k": 200, "shrink": 50}                                                                   ndcg@10=0.1829
+    ItemKNN                {"k": 500, "shrink": 0}                                                                    ndcg@10=0.1974
+    ItemKNN                {"k": 500, "shrink": 10}                                                                   ndcg@10=0.1939
+    ItemKNN                {"k": 500, "shrink": 50}                                                                   ndcg@10=0.1799
+   TEST ItemKNN: ndcg@10=0.2630±0.0000 recall@20=0.3290 coverage@10=0.429 fit=0.16s
+== P3alpha
+    P3alpha                {"alpha": 0.4, "k": 50}                                                                    ndcg@10=0.1622
+    P3alpha                {"alpha": 0.4, "k": 100}                                                                   ndcg@10=0.1623
+    P3alpha                {"alpha": 0.4, "k": 200}                                                                   ndcg@10=0.1630
+    P3alpha                {"alpha": 0.4, "k": 500}                                                                   ndcg@10=0.1626
+    P3alpha                {"alpha": 0.7, "k": 50}                                                                    ndcg@10=0.1740
+    P3alpha                {"alpha": 0.7, "k": 100}                                                                   ndcg@10=0.1739
+    P3alpha                {"alpha": 0.7, "k": 200}                                                                   ndcg@10=0.1741
+    P3alpha                {"alpha": 0.7, "k": 500}                                                                   ndcg@10=0.1742
+    P3alpha                {"alpha": 1.0, "k": 50}                                                                    ndcg@10=0.1839
+    P3alpha                {"alpha": 1.0, "k": 100}                                                                   ndcg@10=0.1841
+    P3alpha                {"alpha": 1.0, "k": 200}                                                                   ndcg@10=0.1849
+    P3alpha                {"alpha": 1.0, "k": 500}                                                                   ndcg@10=0.1848
+    P3alpha                {"alpha": 1.3, "k": 50}                                                                    ndcg@10=0.1842
+    P3alpha                {"alpha": 1.3, "k": 100}                                                                   ndcg@10=0.1846
+    P3alpha                {"alpha": 1.3, "k": 200}                                                                   ndcg@10=0.1846
+    P3alpha                {"alpha": 1.3, "k": 500}                                                                   ndcg@10=0.1847
+   TEST P3alpha: ndcg@10=0.2280±0.0000 recall@20=0.2926 coverage@10=0.187 fit=0.10s
+== RP3beta
+    RP3beta                {"alpha": 0.4, "beta": 0.2, "k": 50}                                                       ndcg@10=0.1772
+    RP3beta                {"alpha": 0.4, "beta": 0.2, "k": 200}                                                      ndcg@10=0.1787
+    RP3beta                {"alpha": 0.4, "beta": 0.2, "k": 500}                                                      ndcg@10=0.1785
+    RP3beta                {"alpha": 0.4, "beta": 0.4, "k": 50}                                                       ndcg@10=0.1895
+    RP3beta                {"alpha": 0.4, "beta": 0.4, "k": 200}                                                      ndcg@10=0.1932
+    RP3beta                {"alpha": 0.4, "beta": 0.4, "k": 500}                                                      ndcg@10=0.1937
+    RP3beta                {"alpha": 0.4, "beta": 0.6, "k": 50}                                                       ndcg@10=0.1603
+    RP3beta                {"alpha": 0.4, "beta": 0.6, "k": 200}                                                      ndcg@10=0.1889
+    RP3beta                {"alpha": 0.4, "beta": 0.6, "k": 500}                                                      ndcg@10=0.1944
+    RP3beta                {"alpha": 0.7, "beta": 0.2, "k": 50}                                                       ndcg@10=0.1911
+    RP3beta                {"alpha": 0.7, "beta": 0.2, "k": 200}                                                      ndcg@10=0.1912
+    RP3beta                {"alpha": 0.7, "beta": 0.2, "k": 500}                                                      ndcg@10=0.1907
+    RP3beta                {"alpha": 0.7, "beta": 0.4, "k": 50}                                                       ndcg@10=0.1915
+    RP3beta                {"alpha": 0.7, "beta": 0.4, "k": 200}                                                      ndcg@10=0.2014
+    RP3beta                {"alpha": 0.7, "beta": 0.4, "k": 500}                                                      ndcg@10=0.2024
+    RP3beta                {"alpha": 0.7, "beta": 0.6, "k": 50}                                                       ndcg@10=0.1352
+    RP3beta                {"alpha": 0.7, "beta": 0.6, "k": 200}                                                      ndcg@10=0.1716
+    RP3beta                {"alpha": 0.7, "beta": 0.6, "k": 500}                                                      ndcg@10=0.1791
+    RP3beta                {"alpha": 1.0, "beta": 0.2, "k": 50}                                                       ndcg@10=0.1944
+    RP3beta                {"alpha": 1.0, "beta": 0.2, "k": 200}                                                      ndcg@10=0.1976
+    RP3beta                {"alpha": 1.0, "beta": 0.2, "k": 500}                                                      ndcg@10=0.1977
+    RP3beta                {"alpha": 1.0, "beta": 0.4, "k": 50}                                                       ndcg@10=0.1668
+    RP3beta                {"alpha": 1.0, "beta": 0.4, "k": 200}                                                      ndcg@10=0.1874
+    RP3beta                {"alpha": 1.0, "beta": 0.4, "k": 500}                                                      ndcg@10=0.1887
+    RP3beta                {"alpha": 1.0, "beta": 0.6, "k": 50}                                                       ndcg@10=0.0937
+    RP3beta                {"alpha": 1.0, "beta": 0.6, "k": 200}                                                      ndcg@10=0.1246
+    RP3beta                {"alpha": 1.0, "beta": 0.6, "k": 500}                                                      ndcg@10=0.1311
+   TEST RP3beta: ndcg@10=0.2632±0.0000 recall@20=0.3377 coverage@10=0.397 fit=0.15s
+== EASE
+    EASE                   {"reg": 10}                                                                                ndcg@10=0.1719
+    EASE                   {"reg": 50}                                                                                ndcg@10=0.1953
+    EASE                   {"reg": 100}                                                                               ndcg@10=0.1981
+    EASE                   {"reg": 250}                                                                               ndcg@10=0.1938
+    EASE                   {"reg": 500}                                                                               ndcg@10=0.1850
+    EASE                   {"reg": 1000}                                                                              ndcg@10=0.1756
+    EASE                   {"reg": 2000}                                                                              ndcg@10=0.1690
+    EASE                   {"reg": 5000}                                                                              ndcg@10=0.1598
+   TEST EASE: ndcg@10=0.2698±0.0000 recall@20=0.3394 coverage@10=0.293 fit=1.10s
+== iALS
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 1.0, "iterations": 20}                                ndcg@10=0.1518
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 5.0, "iterations": 20}                                ndcg@10=0.1725
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 20.0, "iterations": 20}                               ndcg@10=0.1658
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 1.0, "iterations": 20}                                ndcg@10=0.1536
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 5.0, "iterations": 20}                                ndcg@10=0.1738
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 20.0, "iterations": 20}                               ndcg@10=0.1665
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1773
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1837
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1776
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1287
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1433
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1439
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1307
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1448
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1431
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 1.0, "iterations": 20}                              ndcg@10=0.1790
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 5.0, "iterations": 20}                              ndcg@10=0.1676
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 20.0, "iterations": 20}                             ndcg@10=0.1627
+   TEST iALS: ndcg@10=0.2592±0.0010 recall@20=0.3353 coverage@10=0.315 fit=1.74s
+== MF-BPR (LightGCN K=0)
+    MF-BPR (LightGCN K=0)  {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 0, "reg": 0.0001, "epochs": 300}    ndcg@10=0.1216
+    MF-BPR (LightGCN K=0)  {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 0, "reg": 0.001, "epochs": 300}     ndcg@10=0.1503
+   TEST MF-BPR (LightGCN K=0): ndcg@10=0.2172±0.0035 recall@20=0.2862 coverage@10=0.518 fit=20.42s
+== LightGCN
+    LightGCN               {"dim": 64, "lr": 0.005, "batch_size": 4096, "layers": 1, "reg": 0.0001, "epochs": 300}    ndcg@10=0.1615
