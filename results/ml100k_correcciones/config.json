@@ -165,7 +165,7 @@
    }
   },
   {
-   "label": "Original corregido",
+   "label": "GraphKNN",
    "model": "user_neighborhood",
    "fixed": {
     "similarity": "cosine",
