@@ -344,9 +344,44 @@ def fig_example():
     save(fig, "fig_example_neighbourhood.png")
 
 
+# 10 ------------------------------------------------------------------------------------------
+def fig_embeddings():
+    """PCA 2D de los embeddings de ítems de LightGCN (mejores hiperparámetros, ML-100K), por género."""
+    from graphinsight.data import Interactions, load_movielens, load_movielens_items
+    from graphinsight.models import LightGCN
+    bp = RES / "ml100k" / "best_params.json"
+    if not bp.exists():
+        return
+    params = json.loads(bp.read_text())["LightGCN"]
+    df = load_movielens("ml-100k")
+    enc = Interactions.from_frame(df)
+    m = LightGCN(**{**params, "seed": 0}).fit(enc.matrix(df))
+    V = m.V - m.V.mean(0)
+    _, _, Wt = np.linalg.svd(V, full_matrices=False)
+    Z = V @ Wt[:2].T
+    meta = load_movielens_items("ml-100k").set_index("item").reindex(enc.items)
+    genres = {"Children's": BLUE, "Horror": ORANGE, "Documentary": AQUA}
+    fig, ax = plt.subplots(figsize=(6.4, 4.4))
+    lab = np.array(["Otro"] * len(Z), dtype=object)
+    for g in genres:
+        only = meta.genres.fillna("").apply(lambda s, g=g: s.split("|") == [g] or (g in s.split("|") and
+                                            not any(h in s.split("|") for h in genres if h != g)))
+        lab[only.to_numpy()] = g
+    ax.scatter(Z[lab == "Otro", 0], Z[lab == "Otro", 1], s=6, color="#d9d9d9", linewidth=0, label="Otros géneros")
+    for g, c in genres.items():
+        k = lab == g
+        ax.scatter(Z[k, 0], Z[k, 1], s=22, color=c, edgecolor="white", linewidth=0.8, label=f"{g} (n={k.sum()})")
+    ax.set_xlabel("componente principal 1"); ax.set_ylabel("componente principal 2")
+    ax.legend(loc="best", fontsize=8)
+    ax.set_title("Embeddings de películas aprendidos por LightGCN (PCA, MovieLens 100K)", loc="left")
+    ax.text(0, -0.16, "Sin usar géneros en el entrenamiento: la estructura proviene solo del grafo usuario-ítem.",
+            transform=ax.transAxes, fontsize=7.5, color=TEXT2)
+    save(fig, "fig_embeddings_pca.png")
+
+
 if __name__ == "__main__":
     for f in (fig_degrees, fig_benchmark, fig_accuracy_vs_coverage, fig_ablation, fig_sparsity, fig_cold_start,
-              fig_scalability, fig_lightgcn_training, fig_pr_at_k, fig_example):
+              fig_scalability, fig_lightgcn_training, fig_pr_at_k, fig_example, fig_embeddings):
         try:
             f()
         except Exception as e:  # noqa: BLE001 - una figura que falla no bloquea al resto
