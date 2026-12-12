@@ -110,3 +110,9 @@
     iALS                   {"factors": 128, "reg": 1.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1386
     iALS                   {"factors": 128, "reg": 1.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1320
     iALS                   {"factors": 128, "reg": 10.0, "alpha": 1.0, "iterations": 20}                              ndcg@10=0.1389
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 5.0, "iterations": 20}                              ndcg@10=0.1415
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 20.0, "iterations": 20}                             ndcg@10=0.1295
+   TEST iALS: ndcg@10=0.1695±0.0024 recall@20=0.0853 coverage@10=0.244 fit=7.77s
+== LightGCN (PyTorch)
+    LightGCN (PyTorch)     {"dim": 64, "lr": 0.005, "batch_size": 8192, "threads": 2, "layers": 1, "reg": 0.0001, "epochs": 400} ndcg@10=0.1308
+    LightGCN (PyTorch)     {"dim": 64, "lr": 0.005, "batch_size": 8192, "threads": 2, "layers": 1, "reg": 0.001, "epochs": 400} ndcg@10=0.1501
