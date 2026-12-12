@@ -53,7 +53,7 @@ código actual.
 | F07 | Una etiqueta que es usuario **y** producto fusiona nodos y **aborta** | NetworkX usa la etiqueta como clave de nodo; `_setPartitions` asigna "Product" y luego el `assert` falla | bug confirmado | `AssertionError` sin mensaje | `ValueError` explicativo ✅ |
 | F08 | Cerrar la ventana o pulsar "Salir" lanza una **excepción no controlada** | `_dirfile` devuelve `None` y `main(None)` llama a `read_csv(None)` | bug confirmado | `ValueError: Invalid file path…` | `run()` termina con código 0 ✅ |
 | F09 | `except:` genérico + `exit()` **oculta errores** y da mensajes engañosos | un CSV con `,` se lee como una sola columna y el mensaje culpa a los nombres de columna | deuda técnica / riesgo | `SystemExit` con "Column names must be…" | `ValueError` que detecta el delimitador ✅ |
-| F10 | **Complejidad cuadrática** en la construcción del grafo y en la predicción | `n in df['target'].values` es O(|E|) por nodo; bucle Python de intersecciones O(U²·d̄) | limitación de escalabilidad | exponentes empíricos ≈ 1,8 (construcción) y ≈ 2,1 (predicción); con 4.000 usuarios, 6,1 s + 22,3 s | construcción O(|V|) (exponente ≈ 1,0) y predicción vectorizada **equivalente** (`tests/test_equivalence.py`); ver escalabilidad en `docs/EXPERIMENTOS.md` ✅ |
+| F10 | **Complejidad cuadrática** en la construcción del grafo y en la predicción | `n in df['target'].values` es O(|E|) por nodo; bucle Python de intersecciones O(U²·d̄) | limitación de escalabilidad | exponentes empíricos ≈ 1,8 (construcción) y ≈ 2,1 (predicción); con 4.000 usuarios, 5,5 s + 18,7 s | con 4.000 usuarios, 0,04 s + 0,46 s; exponentes ≈ 1,1 y ≈ 1,3; predicción vectorizada **equivalente** (`tests/test_equivalence.py`); ver escalabilidad en `docs/EXPERIMENTOS.md` ✅ |
 | F11 | El núcleo **depende de PySimpleGUI/tkinter al importarse** | `from PySimpleGUI import Popup` a nivel de módulo en `utils.py` | deuda técnica / riesgo de despliegue | no importable sin tkinter (confirmado en este contenedor) | import diferido con *fallback* a log ✅ |
 | F12 | **Repeticiones e intensidad descartadas** | `from_pandas_edgelist` sin peso | limitación algorítmica | 575 filas duplicadas → 4.425 aristas de 5.000 filas | se conserva (binario); la señal se recoge en el roadmap (A3) |
 | F13 | `main()` depende de **variables globales** creadas en `__main__` | `utils` y `recomendationsystem` solo existen al ejecutar el script | deuda técnica | `NameError` al invocarlo importado | `main()` reutilizable + CLI ✅ |
@@ -63,6 +63,11 @@ código actual.
 | F17 | **Empates masivos en la frontera del top-10** del algoritmo original | puntuaciones enteras (nº de vecinos) con vecindarios de 1–2 usuarios: el orden dentro del empate es arbitrario | limitación algorítmica | ver `results/*/ties.json` | top-k + similitud continua eliminan los empates |
 | F18 | Código muerto y duplicado | `import numpy`, `statistics.mode` y `defaultdict mydict` sin usar; `assert` duplicado | deuda técnica | presente | eliminado ✅ |
 | F19 | El README no explica cómo ejecutar y lista dependencias erróneas | — | deuda técnica (documentación) | presente | README reescrito + `requirements*.txt` ✅ |
+
+> **Variabilidad de F10.** Los tiempos absolutos cambian entre ejecuciones según la carga de la
+> máquina (una ejecución anterior midió 6,1 s + 22,3 s con 4.000 usuarios). Los exponentes son
+> estables (≈ 1,8 y ≈ 2,1 en el original). Las cifras de la tabla son las de
+> `results/audit_findings_*.json`.
 
 > **Por qué F02–F05 y F12 siguen apareciendo en `audit_findings_current.json`.** Son propiedades del
 > algoritmo original, no fallos de implementación. Se preservan para no romper la interfaz ni el

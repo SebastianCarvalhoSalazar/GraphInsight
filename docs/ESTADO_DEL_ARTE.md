@@ -38,11 +38,12 @@ más probabilidad de compartir ítems con cualquiera.
 ### 1.2 Complejidad
 
 - Construcción del grafo: `O(|V|·|E|)` en el original, porque cada nodo se buscaba en `df[...].values`.
-  Medido: exponente empírico 1,85 (F10).
-- Predicción: `O(|U|²·d̄)` intersecciones de conjuntos en Python. Medido: exponente 2,12. La versión
-  vectorizada (`C = X·Xᵀ` por lotes) da resultados idénticos y es ~3 órdenes de magnitud más rápida
-  (`docs/EXPERIMENTOS.md`, escalabilidad). Sigue siendo `O(|U|²)` en el peor caso; para pasar de
-  ~10⁵ usuarios hay que usar índices de vecinos aproximados (§3.10).
+  Medido: exponente empírico ≈ 1,8 (F10).
+- Predicción: `O(|U|²·d̄)` intersecciones de conjuntos en Python. Medido: exponente ≈ 2,1. La versión
+  vectorizada (`C = X·Xᵀ` por lotes) da resultados idénticos y es entre 30 y 70 veces más rápida en
+  datos sintéticos de 1.000 a 16.000 usuarios (`docs/EXPERIMENTOS.md`, escalabilidad). Sigue siendo
+  `O(|U|²)`: con 64.000 usuarios tarda 136 s. Para pasar de ~10⁵ usuarios hay que usar índices de
+  vecinos aproximados (§3.10) o modelos ítem-ítem.
 
 ## 2. Enfoques candidatos
 
