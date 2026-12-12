@@ -26,6 +26,8 @@ RES, FIG = ROOT / "results", ROOT / "docs" / "figures"
 
 BLUE, ORANGE, AQUA, GRAY = "#257de0", "#f47230", "#00b894", "#b4b4b4"
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
+# línea guía fina entre etiqueta y punto (visible solo cuando la etiqueta se desplaza)
+LEADER = dict(arrowstyle="-", color="#999999", lw=0.6, shrinkA=1, shrinkB=3)
 BLUE_RAMP = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]  # ordinal (K = 0..3)
 DATASETS = [("ml100k", "MovieLens 100K"), ("ml1m", "MovieLens 1M"), ("lastfm", "Last.fm 2K")]
 ORIG, POP = "Original (repo)", "MostPop"
@@ -54,6 +56,70 @@ def summary(name):
 
 def color_for(label, best):
     return ORANGE if label == ORIG else BLUE if label == best else AQUA if label == POP else GRAY
+
+
+def _spread_end_labels(fig, ax, anns, gap_pt=9.0):
+    """Separa verticalmente etiquetas de final de línea para que no se solapen (en puntos)."""
+    if not anns:
+        return
+    fig.canvas.draw()
+    to_pt = 72.0 / fig.dpi
+    ys = [ax.transData.transform(a.xy)[1] * to_pt for a in anns]
+    order = np.argsort(ys)
+    new = {}
+    prev = -np.inf
+    for i in order:
+        y = max(ys[i], prev + gap_pt)
+        new[i] = y
+        prev = y
+    for i, a in enumerate(anns):
+        a.xyann = (a.xyann[0], new[i] - ys[i])
+
+
+def _place_scatter_labels(fig, ax, anns, keep=None):
+    """Coloca cada etiqueta en la posición candidata con menos choques con otras etiquetas y puntos."""
+    from matplotlib.text import Text
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+
+    def text_bbox(a):  # solo el texto, sin la línea guía
+        a.update_positions(r)
+        return Text.get_window_extent(a, r)
+
+    pts = [ax.transData.transform(a.xy) for a in anns]
+    # la primera posición va pegada al punto; las demás, alejadas para que la línea guía sea visible
+    cands = [(4, 3, "left"), (-4, 3, "right"), (12, -16, "left"), (-12, -16, "right"), (12, 14, "left"),
+             (-12, 14, "right"), (16, -28, "left"), (-16, -28, "right"), (16, 26, "left"),
+             (-16, 26, "right"), (20, -40, "left"), (-20, -40, "right")]
+    placed = []
+    # primero las etiquetas resaltadas (mejor, original, MostPop); una gris que no cabe sin chocar se
+    # oculta (sus valores están en las tablas de docs/EXPERIMENTOS.md)
+    keep = keep or set()
+    order = sorted(range(len(anns)), key=lambda j: (anns[j].get_text() not in keep, -pts[j][1]))
+    for j in order:
+        a = anns[j]
+        scores = []
+        for n, (dx, dy, ha) in enumerate(cands):
+            a.xyann = (dx, dy)
+            a.set_ha(ha)
+            bb = text_bbox(a).expanded(1.04, 1.15)
+            hits = sum(bb.overlaps(q) for q in placed)
+            # un punto ajeno muy cerca de la etiqueta la vuelve ambigua: margen de ~9 pt
+            m = 9 * fig.dpi / 72
+            near = bb.padded(m) if hasattr(bb, "padded") else bb.expanded(1, 1)
+            hits += sum(near.contains(*pts[k]) for k in range(len(anns)) if k != j)
+            if hits == 0:
+                break
+            scores.append((hits, n))
+        else:
+            if a.get_text() not in keep:
+                a.set_visible(False)
+                continue
+            _, n = min(scores)
+            dx, dy, ha = cands[n]
+            a.xyann = (dx, dy)
+            a.set_ha(ha)
+        placed.append(text_bbox(a))
 
 
 # 1 -------------------------------------------------------------------------------------------
@@ -108,22 +174,28 @@ def fig_accuracy_vs_coverage():
     avail = [(s, t) for s, t in DATASETS if summary(s) is not None]
     fig, axes = plt.subplots(1, len(avail), figsize=(4.4 * len(avail), 3.8))
     axes = np.atleast_1d(axes)
+    per_ax = []
     for ax, (short, title) in zip(axes, avail):
         S = summary(short)
         S = S[S.label != "Random"]
         best = S.sort_values("ndcg@10").iloc[-1]["label"]
+        anns = []
         for _, r in S.iterrows():
             c = color_for(r.label, best)
             ax.scatter(r["coverage@10"], r["ndcg@10"], s=46, color=c, edgecolor="white", linewidth=1.5,
                        zorder=3)
-            ax.annotate(r.label.replace(" (LightGCN K=0)", ""), (r["coverage@10"], r["ndcg@10"]),
-                        xytext=(4, 3), textcoords="offset points", fontsize=7.5, color=TEXT2)
+            anns.append(ax.annotate(r.label.replace(" (LightGCN K=0)", ""), (r["coverage@10"], r["ndcg@10"]),
+                                    xytext=(4, 3), textcoords="offset points", fontsize=7.5, color=TEXT2, arrowprops=LEADER))
         ax.set_title(title)
         ax.set_xlabel("Cobertura del catálogo @10")
+        ax.margins(x=0.18, y=0.18)
+        per_ax.append((ax, anns, {best, ORIG, POP}))
     axes[0].set_ylabel("NDCG@10 (test)")
     fig.suptitle("Precisión frente a cobertura: el original cubre mucho catálogo pero acierta poco",
                  x=0.01, ha="left", fontweight="bold")
     fig.tight_layout()
+    for ax, anns, keep in per_ax:
+        _place_scatter_labels(fig, ax, anns, keep)
     save(fig, "fig_accuracy_vs_coverage.png")
 
 
@@ -160,6 +232,7 @@ def fig_ablation():
 
 # 5 -------------------------------------------------------------------------------------------
 def _lines(ax, df, x, y, labels, best):
+    anns = []
     for l in labels:
         d = df[df.model == l].sort_values(x)
         if d.empty:
@@ -168,8 +241,9 @@ def _lines(ax, df, x, y, labels, best):
         lw, z = (2.2, 3) if c != GRAY else (1.2, 2)
         ax.plot(d[x], d[y], color=c, lw=lw, zorder=z, marker="o", ms=4.5, mec="white", mew=1.2)
         if c != GRAY:
-            ax.annotate(l, (d[x].iloc[-1], d[y].iloc[-1]), xytext=(5, 0), textcoords="offset points",
-                        va="center", fontsize=8, color=TEXT)
+            anns.append(ax.annotate(l, (d[x].iloc[-1], d[y].iloc[-1]), xytext=(5, 0), textcoords="offset points",
+                                    va="center", fontsize=8, color=TEXT, arrowprops=LEADER))
+    return anns
 
 
 def fig_sparsity():
@@ -178,16 +252,20 @@ def fig_sparsity():
         return
     fig, axes = plt.subplots(1, len(avail), figsize=(4.6 * len(avail), 3.6))
     axes = np.atleast_1d(axes)
+    per_ax = []
     for ax, (short, title) in zip(axes, avail):
         df = pd.read_csv(RES / short / "sparsity.csv")
         best = df[df.train_fraction == 1.0].sort_values("ndcg@10").iloc[-1]["model"]
-        _lines(ax, df, "train_fraction", "ndcg@10", df.model.unique(), best)
+        per_ax.append((ax, _lines(ax, df, "train_fraction", "ndcg@10", df.model.unique(), best)))
         ax.set_title(title)
         ax.set_xlabel("fracción de interacciones de train conservadas")
         ax.set_xlim(0.05, 1.32)
     axes[0].set_ylabel("NDCG@10 (test)")
-    fig.suptitle("Robustez a la sparsity (gris: resto de baselines)", x=0.01, ha="left", fontweight="bold")
+    fig.suptitle("Robustez a la sparsity. Azul: mejor de los 7 modelos evaluados aquí (sin LightGCN ni MF-BPR); "
+                 "gris: UserKNN, ItemKNN, RP3β, EASE o iALS", x=0.01, ha="left", fontweight="bold")
     fig.tight_layout()
+    for ax, anns in per_ax:
+        _spread_end_labels(fig, ax, anns)
     save(fig, "fig_sparsity.png")
 
 
@@ -197,6 +275,7 @@ def fig_cold_start():
         return
     fig, axes = plt.subplots(1, len(avail), figsize=(4.6 * len(avail), 3.6))
     axes = np.atleast_1d(axes)
+    per_ax = []
     for ax, (short, title) in zip(axes, avail):
         df = pd.read_csv(RES / short / "cold_start.csv")
         S = summary(short)
@@ -204,7 +283,7 @@ def fig_cold_start():
         buckets = list(dict.fromkeys(df.bucket))
         df["x"] = df.bucket.map({b: i for i, b in enumerate(buckets)})
         keep = [ORIG, POP, best] + [l for l in df.model.unique() if l not in (ORIG, POP, best, "Random")]
-        _lines(ax, df, "x", "ndcg@10", keep, best)
+        per_ax.append((ax, _lines(ax, df, "x", "ndcg@10", keep, best)))
         n = df.drop_duplicates("bucket").set_index("bucket").users
         ax.set_xticks(range(len(buckets)), [f"{b}\n(n={n[b]})" for b in buckets], fontsize=7.5)
         ax.set_xlim(-0.3, len(buckets) - 0.3 + 0.9)
@@ -213,27 +292,45 @@ def fig_cold_start():
     axes[0].set_ylabel("NDCG@10 (test)")
     fig.suptitle("Usuarios con poca historia (cold-start parcial)", x=0.01, ha="left", fontweight="bold")
     fig.tight_layout()
+    for ax, anns in per_ax:
+        _spread_end_labels(fig, ax, anns)
     save(fig, "fig_cold_start.png")
 
 
 # 6 -------------------------------------------------------------------------------------------
 def fig_scalability():
-    p = RES / "scalability" / "users.csv"
-    if not p.exists():
+    pu, pi = RES / "scalability" / "users.csv", RES / "scalability" / "items.csv"
+    if not pu.exists():
         return
-    df = pd.read_csv(p)
-    show = {"Original (NetworkX, bucle)": ORANGE, "Original (vectorizado)": BLUE, "EASE": AQUA}
-    fig, ax = plt.subplots(figsize=(6.4, 3.8))
-    for m, d in df.groupby("model"):
-        c = show.get(m, GRAY)
-        ax.loglog(d.users, d.total_s, color=c, lw=2.2 if c != GRAY else 1.2, marker="o", ms=4.5, mec="white",
-                  mew=1.2, zorder=3 if c != GRAY else 2)
-        ax.annotate(m, (d.users.iloc[-1], d.total_s.iloc[-1]), xytext=(5, 0), textcoords="offset points",
-                    va="center", fontsize=7.5, color=TEXT if c != GRAY else TEXT2)
-    ax.set_xlim(df.users.min() * 0.8, df.users.max() * 5)
-    ax.set_xlabel("usuarios (2.000 ítems, ~20 interacciones/usuario, popularidad Zipf)")
-    ax.set_ylabel("segundos (entrenar + top-10 para todos)")
-    ax.set_title("Escalabilidad (1 hilo de CPU)", loc="left")
+    panels = [(pd.read_csv(pu), "users", "usuarios (2.000 ítems)")]
+    if pi.exists():
+        panels.append((pd.read_csv(pi), "items", "ítems (8.000 usuarios)"))
+    # naranja: algoritmo original (continuo = NetworkX, discontinuo = vectorizado); azul: EASE
+    style = {"Original (NetworkX, bucle)": (ORANGE, "-"), "Original (vectorizado)": (ORANGE, "--"),
+             "EASE": (BLUE, "-")}
+    fig, axes = plt.subplots(1, len(panels), figsize=(5.2 * len(panels), 3.9))
+    axes = np.atleast_1d(axes)
+    for ax, (df, x, xlabel) in zip(axes, panels):
+        anns = []
+        for m, d in df.groupby("model"):
+            c, ls = style.get(m, (GRAY, "-"))
+            d = d.sort_values(x)
+            ax.loglog(d[x], d.total_s, color=c, ls=ls, lw=2.2 if c != GRAY else 1.2, marker="o", ms=4.5,
+                      mec="white", mew=1.2, zorder=3 if c != GRAY else 2)
+            anns.append(ax.annotate(m, (d[x].iloc[-1], d.total_s.iloc[-1]), xytext=(5, 0),
+                                    textcoords="offset points", va="center", fontsize=7.5,
+                                    color=TEXT if c != GRAY else TEXT2, arrowprops=LEADER))
+        ax.set_xlim(df[x].min() * 0.8, df[x].max() * 6)
+        ax.set_xlabel(f"{xlabel}, ~20 interacciones/usuario, popularidad Zipf", fontsize=8.5)
+        ax.set_ylabel("segundos (entrenar + top-10 para todos)")
+        ax.set_title(f"Crecimiento con el nº de {x if x == 'items' else 'usuarios'}".replace("items", "ítems"),
+                     loc="left")
+        ax._gi_anns = anns
+    fig.suptitle("Escalabilidad (1 hilo de CPU; corte a 150 s por tamaño)", x=0.01, ha="left",
+                 fontweight="bold")
+    fig.tight_layout()
+    for ax in axes:
+        _spread_end_labels(fig, ax, ax._gi_anns, gap_pt=8.5)
     save(fig, "fig_scalability.png")
 
 
@@ -249,17 +346,20 @@ def fig_lightgcn_training():
     P = T.params.apply(json.loads)
     T["layers"], T["reg"], T["epochs"] = [p["layers"] for p in P], [p["reg"] for p in P], [p["epochs"] for p in P]
     fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    k_anns = []
     for K in sorted(T.layers.unique()):
         d = T[T.layers == K]
         reg = d.groupby("reg")["ndcg@10"].max().idxmax()  # mejor regularización por K
         d = d[d.reg == reg].sort_values("epochs")
         ax.plot(d.epochs, d["ndcg@10"], color=BLUE_RAMP[int(K)], marker="o", ms=4, mec="white", mew=1)
-        ax.annotate(f"K={K}" + (" (MF-BPR)" if K == 0 else ""), (d.epochs.iloc[-1], d["ndcg@10"].iloc[-1]),
-                    xytext=(5, 0), textcoords="offset points", va="center", fontsize=8)
+        k_anns.append(ax.annotate(f"K={K}" + (" (MF-BPR)" if K == 0 else ""),
+                                  (d.epochs.iloc[-1], d["ndcg@10"].iloc[-1]),
+                                  xytext=(5, 0), textcoords="offset points", va="center", fontsize=8, arrowprops=LEADER))
     ax.set_xlim(T.epochs.min() - 5, T.epochs.max() * 1.25)
     ax.set_xlabel("épocas")
     ax.set_ylabel("NDCG@10 (validación)")
     ax.set_title("LightGCN en MovieLens 100K: efecto del nº de capas de propagación K", loc="left")
+    _spread_end_labels(fig, ax, k_anns)
     save(fig, "fig_lightgcn_layers.png")
 
 
@@ -270,6 +370,7 @@ def fig_pr_at_k():
         return
     best = S.sort_values("ndcg@10").iloc[-1]["label"]
     fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.8))
+    pr_anns = []
     for _, r in S[S.label != "Random"].iterrows():
         c = color_for(r.label, best)
         kw = dict(color=c, lw=2.2 if c != GRAY else 1.1, marker="o", ms=4.5, mec="white", mew=1.1,
@@ -277,8 +378,8 @@ def fig_pr_at_k():
         axes[0].plot([r[f"recall@{k}"] for k in (5, 10, 20)], [r[f"precision@{k}"] for k in (5, 10, 20)], **kw)
         axes[1].plot([5, 10, 20], [r[f"ndcg@{k}"] for k in (5, 10, 20)], **kw)
         if c != GRAY:
-            axes[1].annotate(r.label, (20, r["ndcg@20"]), xytext=(5, 0), textcoords="offset points",
-                             va="center", fontsize=8)
+            pr_anns.append(axes[1].annotate(r.label, (20, r["ndcg@20"]), xytext=(5, 0),
+                                            textcoords="offset points", va="center", fontsize=8, arrowprops=LEADER))
     axes[0].set_xlabel("Recall@K"); axes[0].set_ylabel("Precision@K")
     axes[0].set_title("Precision–Recall para K = 5, 10, 20", loc="left")
     axes[1].set_xlabel("K"); axes[1].set_ylabel("NDCG@K"); axes[1].set_xticks([5, 10, 20])
@@ -287,6 +388,7 @@ def fig_pr_at_k():
     fig.suptitle("MovieLens 1M (test). Naranja: original · azul: mejor · aqua: MostPop · gris: resto",
                  x=0.01, ha="left", fontweight="bold")
     fig.tight_layout()
+    _spread_end_labels(fig, axes[1], pr_anns)
     save(fig, "fig_precision_recall_ndcg_at_k.png")
 
 
@@ -340,7 +442,7 @@ def fig_example():
         ax.set_xlim(-0.4, 2.8)
         ax.axis("off")
     fig.suptitle("Ejemplo real (MovieLens 100K): el original elige como vecinos a usuarios muy activos; "
-                 "cuadrados = películas compartidas", x=0.01, ha="left", fontweight="bold", fontsize=10)
+                 "cuadrados = películas compartidas", x=0.01, y=1.04, ha="left", fontweight="bold", fontsize=10)
     save(fig, "fig_example_neighbourhood.png")
 
 
@@ -374,7 +476,8 @@ def fig_embeddings():
     ax.set_xlabel("componente principal 1"); ax.set_ylabel("componente principal 2")
     ax.legend(loc="best", fontsize=8)
     ax.set_title("Embeddings de películas aprendidos por LightGCN (PCA, MovieLens 100K)", loc="left")
-    ax.text(0, -0.16, "Sin usar géneros en el entrenamiento: la estructura proviene solo del grafo usuario-ítem.",
+    ax.text(0, -0.21, "Los géneros no se usan al entrenar: cualquier agrupamiento por género procede solo del "
+            "grafo usuario-ítem.",
             transform=ax.transAxes, fontsize=7.5, color=TEXT2)
     save(fig, "fig_embeddings_pca.png")
 

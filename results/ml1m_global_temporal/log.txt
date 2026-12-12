@@ -93,3 +93,32 @@
     EASE                   {"reg": 5000}                                                                              ndcg@10=0.1938
    TEST EASE: ndcg@10=0.2071±0.0000 recall@20=0.0968 coverage@10=0.087 fit=2.10s
 == iALS
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 1.0, "iterations": 20}                                ndcg@10=0.1560
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 5.0, "iterations": 20}                                ndcg@10=0.1575
+    iALS                   {"factors": 64, "reg": 0.1, "alpha": 20.0, "iterations": 20}                               ndcg@10=0.1342
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 1.0, "iterations": 20}                                ndcg@10=0.1568
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 5.0, "iterations": 20}                                ndcg@10=0.1571
+    iALS                   {"factors": 64, "reg": 1.0, "alpha": 20.0, "iterations": 20}                               ndcg@10=0.1345
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1590
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1596
+    iALS                   {"factors": 64, "reg": 10.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1394
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1269
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1374
+    iALS                   {"factors": 128, "reg": 0.1, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1342
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 1.0, "iterations": 20}                               ndcg@10=0.1268
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 5.0, "iterations": 20}                               ndcg@10=0.1386
+    iALS                   {"factors": 128, "reg": 1.0, "alpha": 20.0, "iterations": 20}                              ndcg@10=0.1320
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 1.0, "iterations": 20}                              ndcg@10=0.1389
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 5.0, "iterations": 20}                              ndcg@10=0.1415
+    iALS                   {"factors": 128, "reg": 10.0, "alpha": 20.0, "iterations": 20}                             ndcg@10=0.1295
+   TEST iALS: ndcg@10=0.1695±0.0024 recall@20=0.0853 coverage@10=0.244 fit=7.67s
+          label  ndcg@10  ndcg@10_std  recall@20  precision@10   map@10   mrr@10  hit_rate@10  coverage@10  gini@10  novelty@10      arp@10  fit_seconds
+        ItemKNN 0.210683     0.000000   0.087265      0.195730 0.125666 0.360739     0.626335     0.085352 0.980468    2.034339 1399.894165     0.421216
+        RP3beta 0.207644     0.000000   0.087707      0.192705 0.125340 0.351970     0.622776     0.029988 0.991604    1.695507 1693.099976     0.376432
+           EASE 0.207084     0.000000   0.096824      0.193149 0.119366 0.354704     0.646797     0.087082 0.977209    2.063013 1377.496704     2.103687
+        P3alpha 0.206482     0.000000   0.086588      0.191815 0.124749 0.350056     0.620996     0.027970 0.992231    1.671909 1716.266602     0.355051
+        UserKNN 0.204445     0.000000   0.089551      0.190036 0.120509 0.349417     0.622776     0.074683 0.981551    1.973107 1451.457520     0.002832
+        MostPop 0.192875     0.000000   0.077842      0.179448 0.115700 0.331576     0.588968     0.026240 0.993271    1.637914 1752.162231     0.000571
+           iALS 0.169527     0.002412   0.085258      0.155279 0.091597 0.314492     0.600830     0.244137 0.908699    2.897242  877.526611     7.665219
+Original (repo) 0.050825     0.000000   0.016531      0.051868 0.023934 0.097837     0.255338     0.264706 0.919575    5.015918  335.960663     0.002820
+         Random 0.014764     0.000896   0.006253      0.014235 0.004905 0.039127     0.120107     0.959439 0.307688    7.299779  116.241132     0.000060
