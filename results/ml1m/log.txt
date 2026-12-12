@@ -85,3 +85,6 @@
 == EASE
     EASE                   {"reg": 10}                                                                                ndcg@10=0.0905
     EASE                   {"reg": 50}                                                                                ndcg@10=0.0973
+    EASE                   {"reg": 100}                                                                               ndcg@10=0.0998
+    EASE                   {"reg": 250}                                                                               ndcg@10=0.1021
+    EASE                   {"reg": 500}                                                                               ndcg@10=0.1038
