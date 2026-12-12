@@ -1,12 +1,13 @@
 """GraphInsight: punto de entrada.
 
-Sin argumentos abre la interfaz gráfica (comportamiento original). Con --input se ejecuta sin GUI:
+Sin argumentos abre la interfaz gráfica. Con --input se ejecuta sin GUI:
 
-    python main.py --input input/dataset.csv --output-dir output
-    python main.py --input input/dataset.csv --algorithm ease --k 10
+    python main.py --input input/dataset.csv --output-dir output              # EASE (por defecto)
+    python main.py --input input/dataset.csv --algorithm original             # algoritmo histórico
+    python main.py --input input/dataset.csv --algorithm itemknn --k 10       # catálogos > 10^4 ítems
 
-Algoritmos: original (por defecto, algoritmo histórico del repositorio) y los presets definidos en
-graphinsight/presets.py (ver resultados en docs/EXPERIMENTOS.md antes de elegir).
+Algoritmos: ease (por defecto; ver docs/DECISION_MODELO_POR_DEFECTO.md), original (algoritmo histórico
+del repositorio, el único que genera SimilarUsers.csv) y el resto de presets de graphinsight/presets.py.
 """
 import argparse
 import logging
@@ -19,8 +20,21 @@ from utils import Utils
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+DEFAULT_ALGORITHM = 'ease'
+# EASE invierte una matriz densa |I|x|I|: por encima de este tamaño de catálogo el coste en tiempo
+# (O(|I|^3)) y memoria (O(|I|^2)) desaconseja usarlo (docs/DECISION_MODELO_POR_DEFECTO.md, §2.4)
+EASE_MAX_ITEMS = 10_000
 
-def main(filename, output_dir='output', algorithm='original', k=None, sep=';', notify=True):
+
+def catalog_size_warning(n_items, algorithm):
+    """Mensaje de aviso si el algoritmo elegido no es adecuado para el tamaño del catálogo (o None)."""
+    if algorithm == 'ease' and n_items > EASE_MAX_ITEMS:
+        return (f'El catálogo tiene {n_items} productos (> {EASE_MAX_ITEMS}): EASE puede ser lento y usar '
+                'mucha memoria. Considere --algorithm itemknn.')
+    return None
+
+
+def main(filename, output_dir='output', algorithm=DEFAULT_ALGORITHM, k=None, sep=';', notify=True):
     """Ejecuta el pipeline completo y devuelve (recomendaciones, usuarios_similares | None)."""
     utils = Utils()
     recomendationsystem = RecomendationSystem()
@@ -34,6 +48,12 @@ def main(filename, output_dir='output', algorithm='original', k=None, sep=';', n
             rec = rec.iloc[:, :k]
         utils._save_data(sim, os.path.join(output_dir, 'SimilarUsers'), index=True, index_label='usuario')
     else:
+        warning = catalog_size_warning(df['target'].nunique(), algorithm)
+        if warning:
+            logger.warning(warning)
+        stale = os.path.join(output_dir, 'SimilarUsers.csv')
+        if os.path.exists(stale):  # no se borra: solo se avisa de que no corresponde a esta ejecución
+            logger.info('%s es de una ejecución anterior con --algorithm original y no se actualiza.', stale)
         rec = recomendationsystem.recommend(df, algorithm=algorithm, k=k or 10)
     utils._save_data(rec, os.path.join(output_dir, 'Recommendations'), index=True, index_label='usuario')
     if notify:
@@ -48,7 +68,8 @@ def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--input', help='CSV con columnas source;target (si se omite, se abre la GUI)')
     ap.add_argument('--output-dir', default='output')
-    ap.add_argument('--algorithm', default='original', choices=['original'] + sorted(PRESETS))
+    ap.add_argument('--algorithm', default=DEFAULT_ALGORITHM, choices=['original'] + sorted(PRESETS),
+                    help=f'por defecto: {DEFAULT_ALGORITHM}')
     ap.add_argument('--k', type=int, default=None, help='nº de recomendaciones por usuario')
     ap.add_argument('--sep', default=';', help="delimitador del CSV (por defecto ';')")
     return ap.parse_args(argv)

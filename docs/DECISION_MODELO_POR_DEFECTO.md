@@ -1,8 +1,11 @@
 # Decisión: modelo por defecto
 
-**Estado:** propuesta. El código sigue usando `--algorithm original` por defecto; el cambio está
-pendiente de la aprobación del mantenedor (roadmap A1).
-**Decisión propuesta:** **EASE** (`--algorithm ease`, λ = 500), con dos salvaguardas:
+**Estado:** aceptada por el mantenedor e implementada (roadmap A1). En `main.py`,
+`DEFAULT_ALGORITHM = 'ease'` para la CLI y la GUI; si el catálogo supera `EASE_MAX_ITEMS = 10_000`
+productos, el log sugiere `--algorithm itemknn` (no cambia de modelo automáticamente). La API de Python
+`RSystem.recommend(df, algorithm='original', ...)` conserva su valor por defecto para no romper la
+interfaz. Pendiente: validar con los datos reales (riesgo 1, roadmap R1).
+**Decisión:** **EASE** (`--algorithm ease`, λ = 500), con dos salvaguardas:
 - **Catálogo grande:** si tiene más de ~10⁴ productos, usar **ItemKNN** (`--algorithm itemknn`).
 - **Respaldo:** popularidad para los usuarios sin historia.
 
@@ -159,16 +162,18 @@ su punto débil. Si la diversidad es un objetivo de negocio, puede compensarse c
 
 ### Riesgos y cómo mitigarlos
 
-1. **Los datasets son proxies.** MovieLens y Last.fm no son compras. *Mitigación:* antes de cambiar el
-   valor por defecto en producción, repetir el benchmark con los datos reales (roadmap R1). El criterio
+1. **Los datasets son proxies.** MovieLens y Last.fm no son compras. *Mitigación:* repetir el benchmark con
+   los datos reales antes de usarlo en producción (roadmap R1, pendiente). El criterio
    de aceptación es que EASE supere a MostPop y al original con p < 0,05 en un split temporal.
 2. **λ fijo:** puede costar hasta un 6,6 % (§2.3). *Mitigación:* ajustarlo con los datos reales.
 3. **Catálogos grandes:** el coste crece con |I|³ y la memoria con |I|². *Mitigación:* usar ItemKNN a
-   partir de ~10⁴ ítems.
+   partir de ~10⁴ ítems; `main.py` lo sugiere en el log por encima de 10.000 productos.
 4. **Sesgo de popularidad:** cobertura baja (§2.6). *Mitigación:* re-ranking opcional (roadmap A4).
 5. **Interfaz.** Cambiar el valor por defecto cambia la salida de `python main.py`. Con EASE no se
-   genera `SimilarUsers.csv`, que es propio del algoritmo original. *Mitigación:* mantener
-   `--algorithm original` disponible y anunciarlo en el changelog.
+   genera `SimilarUsers.csv`, que es propio del algoritmo original. *Mitigación (aplicada):*
+   `--algorithm original` sigue disponible; el cambio se anuncia en el README (sección de salida); un
+   `SimilarUsers.csv` previo no se borra y el log avisa de que no se actualiza; la API de Python no
+   cambia su valor por defecto.
 
 ## 4. Cómo verificarlo
 

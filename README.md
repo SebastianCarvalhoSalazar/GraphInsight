@@ -38,8 +38,9 @@ pip install -r requirements.txt          # pandas, numpy, scipy, networkx (+ PyS
 python main.py
 
 # Sin interfaz gráfica
-python main.py --input input/dataset.csv --output-dir output                    # algoritmo original
-python main.py --input input/dataset.csv --algorithm ease --k 10                # recomendado (ver resultados)
+python main.py --input input/dataset.csv --output-dir output                    # EASE (por defecto)
+python main.py --input input/dataset.csv --algorithm original                   # algoritmo histórico (genera SimilarUsers.csv)
+python main.py --input input/dataset.csv --algorithm itemknn --k 10             # catálogos de más de 10.000 productos
 python main.py --help                                                           # algoritmos: original, ease, rp3beta, itemknn, ials, userknn, mostpop
 ```
 
@@ -71,8 +72,15 @@ Cliente774;Producto5
   orden (`0`, `1`, …).
 - `SimilarUsers.csv` (solo con el algoritmo original): el vecindario de cada usuario.
 
-> Los CSV de ejemplo de `output/` se regeneraron con
-> `python main.py --input input/dataset.csv --output-dir output` (algoritmo original). Contienen
+> **Cambio de comportamiento.** Desde esta versión, `python main.py` (CLI y GUI) usa **EASE** por
+> defecto en lugar del algoritmo original ([decisión](docs/DECISION_MODELO_POR_DEFECTO.md)). Con EASE
+> no se genera `SimilarUsers.csv`; si ya existe uno en la carpeta de salida, no se borra ni se
+> actualiza, y el log lo indica. Si el catálogo tiene más de 10.000 productos, el log sugiere
+> `--algorithm itemknn`. Para el comportamiento anterior: `--algorithm original`. La API de Python
+> (`RSystem.recommend`) no cambia: su valor por defecto sigue siendo `'original'`.
+
+> Los CSV de ejemplo de `output/` se generaron con el algoritmo original:
+> `python main.py --input input/dataset.csv --output-dir output --algorithm original`. Contienen
 > exactamente los mismos conjuntos de productos y de vecinos por usuario que la versión anterior, pero
 > ahora incluyen la columna `usuario` (F01) y tienen un orden reproducible (F06).
 
@@ -85,7 +93,7 @@ RSystem.py         algoritmo original (motor vectorizado equivalente + motor de 
 utils.py           lectura y validación de CSV, escritura, mensajes (GUI opcional)
 graphinsight/      núcleo sin GUI: data, splits, metrics, evaluation, presets, models/
 experiments/       descarga verificada de datos, benchmarks, robustez, escalabilidad, figuras, tablas
-tests/             35 pruebas: equivalencia con el original, métricas, splits, gradientes, regresiones
+tests/             38 pruebas: equivalencia con el original, métricas, splits, gradientes, regresiones
 results/           evidencia experimental (CSV/JSON/NPZ) con configuración, semillas y entorno
 docs/              auditoría, estado del arte, datasets, experimentos, arquitectura objetivo, roadmap
 ```
@@ -197,8 +205,8 @@ está en [`docs/EXPERIMENTOS.md`](docs/EXPERIMENTOS.md). Todas las cifras son de
   - EASE, ItemKNN y RP3beta tardan unos 2 s.
 - **Con 8.000 ítems, EASE tarda 17,7 s** (O(|I|³)), frente a 1–2 s de ItemKNN y RP3beta.
 
-**Recomendación.** Usa un modelo ítem-ítem por defecto: `--algorithm ease` si el catálogo tiene menos
-de ~10⁴ ítems; `itemknn` si es mayor. El análisis completo de candidatos está en
+**Recomendación (implementada).** EASE es el modelo por defecto de `main.py` desde esta versión; con
+catálogos de más de ~10⁴ ítems conviene `--algorithm itemknn`. El análisis completo de candidatos está en
 [`docs/DECISION_MODELO_POR_DEFECTO.md`](docs/DECISION_MODELO_POR_DEFECTO.md). Añade siempre un respaldo de popularidad para
 usuarios sin historia. Si importan la cola larga o los datos son muy dispersos, evalúa también iALS y
 LightGCN con los datos reales. `--algorithm original` se mantiene por compatibilidad.
@@ -222,7 +230,7 @@ LightGCN con los datos reales. `--algorithm original` se mantiene por compatibil
 ```bash
 pip install -r requirements-dev.txt
 python experiments/download_data.py                 # MovieLens 100K/1M + Last.fm 2K (verificación MD5/SHA-256)
-python -m pytest -q                                 # 35 pruebas
+python -m pytest -q                                 # 38 pruebas
 python experiments/audit_findings.py --target original && python experiments/audit_findings.py --target current
 python experiments/make_configs.py
 for c in ml100k ml1m lastfm ml100k_ablation ml1m_ablation lastfm_ablation ml1m_global_temporal; do

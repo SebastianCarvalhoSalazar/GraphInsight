@@ -23,7 +23,7 @@ Leyenda:
 
 | ID | Iniciativa | Evidencia | Impacto | Esfuerzo | Riesgo | Depende de | Prioridad | Criterio de aceptación | Estado |
 |---|---|---|---|---|---|---|---|---|---|
-| Q1 | Suite de pruebas (equivalencia, métricas, splits, gradientes, regresiones) | F14 | A | M | B | — | P0 | 35 tests en verde (`pytest -q`) | ✅ |
+| Q1 | Suite de pruebas (equivalencia, métricas, splits, gradientes, regresiones) | F14 | A | M | B | — | P0 | 38 tests en verde (`pytest -q`) | ✅ |
 | Q2 | `requirements.txt` y `requirements-dev.txt`; README con instrucciones de ejecución | README original sin PySimpleGUI y con dependencias no usadas | M | S | B | — | P1 | Instalación limpia + `pytest` en un entorno nuevo | ✅ |
 | Q3 | Integración continua (pytest en cada PR, Python 3.10–3.13) | — | M | S | B | Q1 | P1 | workflow en verde | ⏳ |
 | Q4 | Avisar de los usuarios omitidos (y su número) en lugar de omitirlos en silencio | F02 | M | S | B | — | P1 | aviso en el log (hecho); opción `--fallback popularity` en la CLI (⏳) | ✅ / ⏳ |
@@ -35,7 +35,7 @@ Leyenda:
 
 | ID | Iniciativa | Evidencia | Impacto | Esfuerzo | Riesgo | Depende de | Prioridad | Criterio de aceptación | Estado |
 |---|---|---|---|---|---|---|---|---|---|
-| A1 | Sustituir el modelo por defecto por uno ítem-ítem (EASE / RP3β / ItemKNN) con MostPop como fallback | El original queda por debajo de MostPop en ML-100K y ML-1M, y todos los modelos no triviales lo superan con p < 0,001 en los 3 datasets; ver `docs/EXPERIMENTOS.md` | A | S | B | C8 | **P0** | NDCG@10 ≥ mejor baseline con p < 0,05 (Wilcoxon + Holm) en el split temporal | ✅ disponible en la CLI (`--algorithm`); candidato analizado: EASE, con ItemKNN para catálogos de más de ~10⁴ ítems (`docs/DECISION_MODELO_POR_DEFECTO.md`); ⏳ cambiar el valor por defecto (decisión del mantenedor) |
+| A1 | Sustituir el modelo por defecto por uno ítem-ítem (EASE / RP3β / ItemKNN) con MostPop como fallback | El original queda por debajo de MostPop en ML-100K y ML-1M, y todos los modelos no triviales lo superan con p < 0,001 en los 3 datasets; ver `docs/EXPERIMENTOS.md` | A | S | B | C8 | **P0** | NDCG@10 ≥ mejor baseline con p < 0,05 (Wilcoxon + Holm) en el split temporal | ✅ EASE es el valor por defecto de `main.py` (CLI y GUI), con aviso que sugiere ItemKNN por encima de 10.000 productos (`docs/DECISION_MODELO_POR_DEFECTO.md`); ⏳ validar con los datos reales (R1) |
 | A2 | Si se mantiene el enfoque user-based: top-k + coseno + peso por similitud (UserKNN) | ablation A1–A8 (`fig_ablation.png`) | A | S | B | — | P1 | mejora significativa sobre el original | ✅ (`--algorithm userknn`) |
 | A3 | Usar la intensidad de la interacción (repeticiones, nº de compras) como confianza en iALS / ponderación | F12: 575 duplicados descartados; Last.fm tiene recuentos | M | M | M | — | P2 | experimento con confianza `1 + α·log(1 + w)` frente a binario | ⏳ |
 | A4 | Control del sesgo de popularidad (β de RP3β o re-ranking) según el objetivo de negocio | métricas ARP, cobertura y cola larga (`long_tail.csv`) | M | S | B | A1 | P2 | frontera precisión–cobertura documentada | ⏳ |
@@ -79,7 +79,7 @@ Ver `docs/ARQUITECTURA.md` §2.
 | Fase | Contenido | Tipo |
 |---|---|---|
 | **0. Hecho (esta auditoría)** | C1–C8, Q1–Q2, A2, D1–D3, framework experimental y benchmarks | quick wins + base científica |
-| **1. Quick wins (≤ 1 semana)** | A1 (cambiar el modelo por defecto tras validar con los datos reales, R1), Q3 CI, Q4 fallback en la CLI, Q5–Q6 | quick wins |
+| **1. Quick wins (≤ 1 semana)** | A1 ✅ (modelo por defecto cambiado a EASE; falta validarlo con los datos reales, R1), Q3 CI, Q4 fallback en la CLI, Q5–Q6 | quick wins |
 | **2. MVP productivo (2–4 semanas)** | P1–P3, A3, A4, D4 | estructural |
 | **3. Mejora continua (1–3 meses)** | R2, R3, R6, D5 | investigación aplicada |
 | **4. Exploratorio** | R4, R5, P4–P6, solo con evidencia previa | investigación |

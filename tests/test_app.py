@@ -16,7 +16,7 @@ DATA = ROOT / "input" / "dataset.csv"
 
 def test_f01_output_contains_user(tmp_path):
     import main
-    rec, sim = main.main(str(DATA), output_dir=str(tmp_path), notify=False)
+    rec, sim = main.main(str(DATA), output_dir=str(tmp_path), algorithm="original", notify=False)
     out = pd.read_csv(tmp_path / "Recommendations.csv", sep=";", encoding="utf-8-sig")
     assert out.columns[0] == "usuario"
     assert set(out.usuario) == set(rec.index)
@@ -25,7 +25,7 @@ def test_f01_output_contains_user(tmp_path):
 
 def test_f06_deterministic_across_hash_seeds():
     code = ("import sys; sys.path.insert(0, %r); import tests.conftest; import main;"
-            "r,_=main.main(%r, output_dir=%r, notify=False); print(r.head(50).to_json())")
+            "r,_=main.main(%r, output_dir=%r, algorithm='original', notify=False); print(r.head(50).to_json())")
     outs = []
     for seed in ("1", "2"):
         env = dict(os.environ, PYTHONHASHSEED=seed)
@@ -92,3 +92,36 @@ def test_f15_ids_with_leading_zeros_are_kept(tmp_path):
     f = tmp_path / "ids.csv"
     f.write_text("source;target\n001;P1\n1;P2\n002;P1\n")
     assert Utils()._read_data(str(f))["source"].nunique() == 3
+
+
+def test_default_algorithm_is_ease(tmp_path):
+    """Valor por defecto (docs/DECISION_MODELO_POR_DEFECTO.md): EASE, top-10, sin SimilarUsers.csv."""
+    import main
+    assert main.parse_args(["--input", "x.csv"]).algorithm == "ease"
+    rec, sim = main.main(str(DATA), output_dir=str(tmp_path), notify=False)
+    assert sim is None and not (tmp_path / "SimilarUsers.csv").exists()
+    out = pd.read_csv(tmp_path / "Recommendations.csv", sep=";", encoding="utf-8-sig", dtype=str)
+    assert out.columns[0] == "usuario" and len(out.columns) == 11
+    assert len(out) == Utils()._read_data(str(DATA))["source"].nunique()  # ningún usuario omitido
+    seen = Utils()._read_data(str(DATA)).groupby("source")["target"].apply(set)
+    for _, row in out.iterrows():  # nunca recomienda algo que el usuario ya tiene
+        assert not (set(row.iloc[1:].dropna()) - {"NA"}) & seen[row.usuario]
+
+
+def test_default_algorithm_deterministic_across_hash_seeds():
+    code = ("import sys; sys.path.insert(0, %r); import tests.conftest; import main;"
+            "r,_=main.main(%r, output_dir=%r, notify=False); print(r.to_json())")
+    outs = []
+    for seed in ("1", "2"):
+        env = dict(os.environ, PYTHONHASHSEED=seed)
+        p = subprocess.run([sys.executable, "-c", code % (str(ROOT), str(DATA), "/tmp/gi_det_ease_" + seed)],
+                           env=env, capture_output=True, text=True, cwd=ROOT, check=True)
+        outs.append(p.stdout.strip().splitlines()[-1])
+    assert outs[0] == outs[1]
+
+
+def test_catalog_size_warning():
+    import main
+    assert main.catalog_size_warning(main.EASE_MAX_ITEMS, "ease") is None
+    assert "itemknn" in main.catalog_size_warning(main.EASE_MAX_ITEMS + 1, "ease")
+    assert main.catalog_size_warning(10**6, "itemknn") is None

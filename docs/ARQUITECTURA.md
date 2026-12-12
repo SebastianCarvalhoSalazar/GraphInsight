@@ -4,7 +4,7 @@
 
 ```
 GraphInsight/
-├── main.py            # entrada: GUI (sin argumentos) o CLI headless (--input ... --algorithm ...)
+├── main.py            # entrada: GUI (sin argumentos) o CLI headless (--input ... --algorithm ..., por defecto ease)
 ├── simplegui.py       # diálogo PySimpleGUI (opcional)
 ├── RSystem.py         # motor histórico (algoritmo original) + recommend() con cualquier modelo
 ├── utils.py           # E/S de CSV con validación; popups con import diferido
