@@ -27,3 +27,7 @@
     A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.0959
     A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1001
     A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1014
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1010
+   TEST A6 top-k + coseno (count): ndcg@10=0.1047±0.0000 recall@20=0.1255 coverage@10=0.135 fit=0.00s
+== A7 UserKNN (coseno, top-k, peso)
+    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.0960
