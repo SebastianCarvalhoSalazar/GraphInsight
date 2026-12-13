@@ -73,7 +73,10 @@ class EncodedInteractions:
 
 def _wide(rows: dict[Any, list[Any]]) -> pd.DataFrame:
     """{usuario: [valores]} -> DataFrame ancho con índice ``usuario`` y ``"NA"`` en los huecos."""
-    out = pd.DataFrame.from_dict(rows, orient="index").fillna("NA")
+    # Se rellenan las filas a la misma longitud: pandas >= 3.1 depreca construir con longitudes distintas.
+    width = max(map(len, rows.values()), default=0)
+    padded = {u: [*v, *[None] * (width - len(v))] for u, v in rows.items()}
+    out = pd.DataFrame.from_dict(padded, orient="index").fillna("NA")
     out.index.name = INDEX_NAME
     return out
 
