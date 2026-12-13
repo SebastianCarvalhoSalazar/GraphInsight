@@ -1,4 +1,8 @@
+import os
+
 from PySimpleGUI import Popup, SetOptions, PopupGetFile, theme, Text, Button, Window
+
+ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo.ico')
 
 class Simplegui:
     def _dirfile(self, valid_format, title, file_type, file_format):
@@ -11,7 +15,7 @@ class Simplegui:
         theme('DarkTeal4')  # Puedes elegir un tema que te guste
 
         SetOptions(
-            icon='logo.ico',  # Cambiar 'icono.png' al nombre de tu archivo de icono
+            icon=ICON,  # ruta absoluta: funciona desde cualquier directorio
             button_color=('#ffffff', '#108F5C'),  # Color del texto y color del fondo del botón
             background_color='#162022',  # Color de fondo de la ventana
             text_element_background_color='#162022',  # Color de fondo del texto
@@ -47,3 +51,4 @@ class Simplegui:
                     Popup(f'Algo salió mal: {str(e)}', keep_on_top=True)
 
         window.close()
+        return None  # ventana cerrada o 'Salir'

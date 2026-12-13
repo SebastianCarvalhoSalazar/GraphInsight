@@ -1,0 +1,66 @@
+{
+ "Original (repo)": {
+  "similarity": "overlap",
+  "neighbors": "max_ties",
+  "weighting": "count",
+  "allow_zero": true,
+  "fallback": "none"
+ },
+ "A1 +fallback popularidad": {
+  "similarity": "overlap",
+  "neighbors": "max_ties",
+  "weighting": "count",
+  "allow_zero": true,
+  "fallback": "popularity"
+ },
+ "A2 similitud Jaccard": {
+  "similarity": "jaccard",
+  "neighbors": "max_ties",
+  "weighting": "count",
+  "allow_zero": true,
+  "fallback": "none"
+ },
+ "A3 similitud coseno": {
+  "similarity": "cosine",
+  "neighbors": "max_ties",
+  "weighting": "count",
+  "allow_zero": true,
+  "fallback": "none"
+ },
+ "A4 top-k vecinos (overlap, count)": {
+  "similarity": "overlap",
+  "neighbors": 100,
+  "weighting": "count",
+  "allow_zero": false,
+  "fallback": "none"
+ },
+ "A5 top-k + peso=similitud (overlap)": {
+  "similarity": "overlap",
+  "neighbors": 100,
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "none"
+ },
+ "A6 top-k + coseno (count)": {
+  "similarity": "cosine",
+  "neighbors": 100,
+  "weighting": "count",
+  "allow_zero": false,
+  "fallback": "none"
+ },
+ "A7 UserKNN (coseno, top-k, peso)": {
+  "similarity": "cosine",
+  "neighbors": 100,
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "none"
+ },
+ "A8 UserKNN + fallback": {
+  "similarity": "cosine",
+  "neighbors": 100,
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "popularity"
+ },
+ "MostPop": {}
+}

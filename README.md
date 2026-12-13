@@ -1,73 +1,312 @@
 # GraphInsight
 
-## Tabla de Contenidos
-- [Creación de un Dataset Sintético](#Creación-de-un-Dataset-Sintético)
-- [Descripción del Problema](#descripción-del-problema)
-- [Componentes Clave](#componentes-clave)
-  - [Grafo Bipartito](#grafo-bipartito)
-  - [Clase: RecomendationSystem](#clase-recomendationsystem)
-- [Dependencias](#Dependencias)
+Sistema de recomendación top-N sobre un **grafo bipartito usuario–producto**. Recibe un CSV de
+interacciones (`source;target` = "el usuario compró, vio o consumió el producto") y genera, para cada
+usuario, una lista ordenada de productos recomendados.
 
-## Creación de un Dataset Sintético
+El repositorio incluye el **algoritmo original** (filtrado colaborativo basado en usuarios), una
+**auditoría técnica y científica** completa y un **framework experimental reproducible**. Ese framework
+compara el algoritmo con baselines de la literatura sobre datasets públicos: vecindarios, paseos
+aleatorios en el grafo, modelos lineales, factorización y GNN.
 
-En esta sección, se explica cómo crear un dataset sintético utilizando Python y Pandas. Este dataset se puede utilizar para pruebas y experimentación en proyectos de recomendación u otros escenarios donde se requiera un conjunto de datos ficticio.
+> **Resumen de la auditoría.** El algoritmo original funciona como fue escrito: una versión vectorizada
+> reproduce exactamente sus resultados y es entre 30 y 70 veces más rápida. Sin embargo, su precisión es
+> baja: queda **por debajo de recomendar lo más popular en MovieLens 100K y 1M** y ligeramente por
+> encima en Last.fm. La ablation localiza la causa: el vecindario "todos los empatados en la
+> co-ocurrencia máxima", que en datos reales suele ser **un único usuario**, con empates masivos en el
+> top-10. Limitar el vecindario a los k más similares multiplica su NDCG@10 por 1,9–5,3. Modelos
+> ítem-ítem simples (EASE, RP3β, ItemKNN), iALS y LightGCN lo superan en los tres datasets con
+> significancia estadística (p < 0,001). Ver [Resultados](#resultados).
 
-## Creación de un Dataset Sintético
+## Tabla de contenidos
+- [Inicio rápido](#inicio-rápido)
+- [Formato de entrada y salida](#formato-de-entrada-y-salida)
+- [Arquitectura](#arquitectura)
+- [Fundamento algorítmico](#fundamento-algorítmico)
+- [Metodología experimental](#metodología-experimental)
+- [Resultados](#resultados)
+- [Limitaciones conocidas](#limitaciones-conocidas)
+- [Reproducir todo](#reproducir-todo)
+- [Documentación](#documentación)
 
-```python
-import pandas as pd
-import random
+## Inicio rápido
 
-# Crear una lista de clientes y productos aleatorios
-clientes = [f'Cliente{i}' for i in range(1, 1001)]  # Generar 1000 clientes
-productos = [f'Producto{i}' for i in range(1, 21)]  # Generar 20 productos
+```bash
+pip install -r requirements.txt          # pandas, numpy, scipy, networkx (+ PySimpleGUI opcional)
+pip install -r requirements-dl.txt       # opcional: LightGCN con PyTorch (~5,2 GB en Linux, ver docs/DECISION_LIGHTGCN.md)
 
-# Generar relaciones aleatorias
-relaciones = []
-for _ in range(5000):
-    cliente = random.choice(clientes)
-    producto = random.choice(productos)
-    relaciones.append((cliente, producto))
+# Interfaz gráfica (comportamiento histórico)
+python main.py
 
-# Crear un DataFrame de pandas
-df = pd.DataFrame(relaciones, columns=['source', 'target'])
-
-# Guardar el DataFrame en un archivo CSV
-df.to_csv('dataset.csv', index=False, sep=';')
+# Sin interfaz gráfica
+python main.py --input input/dataset.csv --output-dir output                    # EASE (por defecto)
+python main.py --input input/dataset.csv --algorithm original                   # algoritmo histórico (genera SimilarUsers.csv)
+python main.py --input input/dataset.csv --algorithm graphknn                   # el original corregido (genera SimilarUsers.csv)
+python main.py --input input/dataset.csv --algorithm itemknn --k 10             # catálogos de más de 10.000 productos
+python main.py --help                                                           # algoritmos: original, graphknn, ease, rp3beta, itemknn, ials, userknn, mostpop
 ```
 
-## Descripción del Problema
+Desde Python:
 
-El problema que se busca resolver con este sistema de recomendación es proporcionar a los usuarios una lista de productos recomendados en función de su similitud con otros usuarios. El sistema se basa en un grafo bipartito en el que los nodos se dividen en dos particiones: usuarios y productos. La similitud entre usuarios se calcula mediante la cantidad de productos que comparten en común. Luego, se recomiendan productos a un usuario en función de la similitud con otros usuarios que tienen productos que el usuario aún no ha utilizado.
+```python
+from RSystem import RecomendationSystem
+from utils import Utils
 
-## Componentes Clave
+df = Utils()._read_data("input/dataset.csv")
+recs = RecomendationSystem().recommend(df, algorithm="ease", k=10)   # DataFrame indexado por usuario
+recs = RecomendationSystem().recommend(df, algorithm="ease", k=10, details=True)  # + puntuación y explicación
+```
 
-### Grafo Bipartito
-El sistema utiliza la biblioteca NetworkX para crear y manipular un grafo bipartito. En este grafo, los nodos se dividen en dos particiones: usuarios y productos. Cada nodo en el grafo representa un usuario o un producto, y las aristas conectan usuarios con los productos que han interactuado.
+## Formato de entrada y salida
 
-### Clase `RecomendationSystem`
-La clase `RecomendationSystem` contiene los principales métodos para construir el grafo bipartito, calcular la similitud entre usuarios y generar recomendaciones de productos. Estos métodos incluyen:
+**Entrada:** CSV UTF-8 delimitado por `;` (configurable con `--sep`), con las columnas `source`
+(usuario) y `target` (producto). Los identificadores se leen como **texto**, así que `001` y `1` son
+distintos. Si una misma etiqueta aparece como usuario y como producto, se rechaza con un error
+explicativo.
 
-- `_setPartitions(G, df)`: Este método establece las particiones de los nodos del grafo bipartito en función de los datos proporcionados en un DataFrame de entrada.
+```text
+source;target
+Cliente642;Producto20
+Cliente774;Producto5
+```
 
-- `_buildGraph(df)`: Construye el grafo bipartito a partir de los datos de interacción proporcionados en un DataFrame. Además, asigna las particiones a los nodos del grafo.
+**Salida** (en `output/`):
+- `Recommendations.csv`: una fila por usuario. Columnas, en este orden:
+  - `usuario` y los productos recomendados en orden (`0`, `1`, …; `0` es el más recomendado);
+  - `puntuacion_0`, `puntuacion_1`, …: la puntuación con la que el modelo ordenó cada producto. **Solo es
+    comparable dentro del mismo modelo y los mismos datos** (cada modelo tiene su escala; en EASE puede
+    ser negativa; en `original` es el nº de vecinos que tienen el producto). En `graphknn` y `userknn`,
+    `0` significa que el producto entra por el respaldo de popularidad (ningún vecino lo tiene);
+  - `porque_0`, `porque_1`, … (solo EASE, ItemKNN y RP3beta, los modelos producto–producto): el
+    producto ya comprado que más aporta a la recomendación y su parte de los aportes positivos, p. ej.
+    `Producto7 (62%)`; `NA` si ningún aporte es positivo.
 
-- `_shared_partition_nodes(G, node1, node2)`: Calcula los nodos compartidos entre dos nodos de la misma partición (ya sea usuarios o productos).
+  Las columnas de puntuación y explicación se añaden al final: las columnas `usuario`, `0`, `1`, … no
+  cambian.
+- `SimilarUsers.csv` (solo con `original` y `graphknn`): el vecindario de cada usuario. Con `graphknn`,
+  ordenado de más a menos parecido.
 
-- `_user_similarity(G, user1, user2, proj_nodes)`: Calcula la similitud entre dos usuarios en función de los proyectos (productos) compartidos. Esta similitud se utiliza para identificar usuarios similares.
+> **Cambio de comportamiento.** Desde esta versión, `python main.py` (CLI y GUI) usa **EASE** por
+> defecto en lugar del algoritmo original ([decisión](docs/DECISION_MODELO_POR_DEFECTO.md)). Con EASE
+> no se genera `SimilarUsers.csv`; si ya existe uno en la carpeta de salida, no se borra ni se
+> actualiza, y el log lo indica. Si el catálogo tiene más de 10.000 productos, el log sugiere
+> `--algorithm itemknn`. Para el comportamiento anterior: `--algorithm original`. La API de Python
+> (`RSystem.recommend`) no cambia: su valor por defecto sigue siendo `'original'`.
 
-- `_most_similar_users(G, user, user_nodes, proj_nodes)`: Encuentra los usuarios más similares a un usuario dado en función de sus interacciones con productos similares.
+> Los CSV de ejemplo de `output/` se generaron con el algoritmo original:
+> `python main.py --input input/dataset.csv --output-dir output --algorithm original`. Contienen
+> exactamente los mismos conjuntos de productos y de vecinos por usuario que la versión anterior, pero
+> ahora incluyen la columna `usuario` (F01) y tienen un orden reproducible (F06).
 
-- `_recommend(G, from_user, to_user)`: Genera recomendaciones de productos para un usuario en función de las diferencias en sus interacciones con productos.
+## Arquitectura
 
-- `_predict(df, G)`: Realiza recomendaciones para los usuarios utilizando el grafo bipartito construido y los datos de interacción proporcionados en un DataFrame.
+```
+main.py            GUI (sin argumentos) o CLI headless
+RSystem.py         algoritmo original (motor vectorizado equivalente + motor de referencia NetworkX),
+                   GraphKNN (original corregido) + recommend(): cualquier modelo de graphinsight
+utils.py           lectura y validación de CSV, escritura, mensajes (GUI opcional)
+graphinsight/      núcleo sin GUI: data, splits, metrics, evaluation, presets, models/
+experiments/       descarga verificada de datos, benchmarks, robustez, escalabilidad, figuras, tablas
+tests/             59 pruebas (47 sin PyTorch): equivalencia con el original, métricas, splits, gradientes,
+                   LightGCN NumPy = PyTorch, salida explicable, regresiones
+results/           evidencia experimental (CSV/JSON/NPZ) con configuración, semillas y entorno
+docs/              auditoría, estado del arte, datasets, experimentos, arquitectura objetivo, roadmap
+```
 
-## Dependencias
+Todos los modelos comparten la interfaz `fit(X) → score(users) → recommend(users, k, X_seen)` sobre una
+matriz dispersa usuario×ítem (CSR). La arquitectura objetivo para producción (MVP y etapas posteriores)
+está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
-Este código depende de las siguientes bibliotecas de Python:
+## Fundamento algorítmico
 
-- **collections**: Utilizada para `defaultdict` y `Counter`.
-- **networkx**: Usada para la construcción y análisis del grafo bipartito.
-- **numpy**: Necesaria para realizar operaciones numéricas.
-- **pandas**: Utilizada en la manipulación de datos.
-- **statistics**: Usada para calcular la moda.
+**Algoritmo original** (`--algorithm original`). Sea `N(u)` el conjunto de productos del usuario `u`:
+
+1. `sim(u, v) = |N(u) ∩ N(v)| / |P|`. Es un conteo de co-ocurrencias: `|P|` es constante.
+2. Vecinos de `u`: **todos** los usuarios empatados en la similitud máxima.
+3. `score(u, i)` = número de vecinos que tienen `i`, para `i ∉ N(u)`.
+
+![Ejemplo de vecindario](docs/figures/fig_example_neighbourhood.png)
+
+Al no normalizar, la similitud favorece a los usuarios más activos: en MovieLens 100K los vecinos
+elegidos están en el **percentil 94 de actividad**. Con vecindarios de 1–2 usuarios, casi todos los
+candidatos empatan con puntuación 1, y el orden dentro del empate no contiene información.
+
+**Modelos evaluados** (detalle matemático y referencias verificadas en
+[docs/ESTADO_DEL_ARTE.md](docs/ESTADO_DEL_ARTE.md)):
+
+| Familia | Modelo | Idea |
+|---|---|---|
+| No personalizado | MostPop, Random | baselines de control |
+| Vecindario | GraphKNN, UserKNN, ItemKNN | coseno + top-k (Herlocker et al. 1999; Sarwar et al. 2001); GraphKNN añade respaldo de popularidad, IUF y amplificación (Breese et al. 1998): [docs/GRAPHKNN.md](docs/GRAPHKNN.md) |
+| Paseo aleatorio en el grafo | P3α, RP3β | probabilidad de un paseo u→i→v→j; RP3β penaliza la popularidad (Cooper et al. 2014; Paudel et al. 2017) |
+| Lineal ítem-ítem | EASE | regresión con solución cerrada `B = I − P·diagMat(1⊘diag(P))` (Steck 2019) |
+| Factorización | iALS, MF-BPR | factores latentes implícitos (Hu et al. 2008; Rendle et al. 2009) |
+| GNN | LightGCN | propagación lineal `D^-1/2 A D^-1/2` con K capas + BPR (He et al. 2020), en NumPy y en PyTorch (opcional): [docs/DECISION_LIGHTGCN.md](docs/DECISION_LIGHTGCN.md) |
+
+## Metodología experimental
+
+- **Datos** ([docs/DATASETS.md](docs/DATASETS.md)): MovieLens 100K y 1M (rating ≥ 4 = positivo) y HetRec
+  2011 Last.fm 2K (reproducciones, 5-core). Se descargan desde GroupLens con verificación MD5 y **no se
+  versionan**, porque sus licencias prohíben redistribuirlos.
+- **Splits sin fuga de información:**
+  - *holdout* temporal por usuario (20 % más reciente a test) en MovieLens;
+  - *holdout* aleatorio por usuario con semilla en Last.fm (no tiene marcas temporales);
+  - **corte temporal global** en ML-1M como prueba de robustez.
+  - La validación se toma dentro de train con el mismo protocolo, y el vocabulario se construye solo con
+    train.
+- **Selección de modelos:** rejilla de hiperparámetros evaluada en validación (NDCG@10) con el mismo
+  procedimiento para todos los modelos. Después, re-entrenamiento en train y evaluación única en test.
+  Los modelos estocásticos se evalúan con 3 semillas (media ± desviación estándar).
+- **Métricas:**
+  - de ranking, sobre el **catálogo completo** (sin muestreo de negativos): Precision, Recall, NDCG,
+    MAP, HitRate y MRR @K;
+  - más allá de la precisión: cobertura, Gini, novedad, popularidad media (ARP), cola larga,
+    diversidad intra-lista (ILD) y serendipity;
+  - coste: tiempo de entrenamiento, latencia de recomendación y memoria pico.
+- **Significancia:** test de Wilcoxon pareado por usuario con corrección de Holm.
+- **Reproducibilidad:** configuraciones JSON (`experiments/configs`), semillas fijas, un hilo de BLAS, y
+  versiones y commit guardados en `results/*/environment.json`.
+
+## Resultados
+
+Resumen; el detalle, con todas las métricas, figuras, resultados negativos y amenazas a la validez,
+está en [`docs/EXPERIMENTOS.md`](docs/EXPERIMENTOS.md). Todas las cifras son de test y salen de
+`results/`.
+
+**NDCG@10 en test** (en negrita, el mejor de cada dataset; ± = desviación entre 3 semillas):
+
+| Modelo | MovieLens 100K | MovieLens 1M | Last.fm 2K |
+|---|---|---|---|
+| LightGCN | 0.1408 ± 0.0015 | 0.1036 ± 0.0010 | **0.2880 ± 0.0009** |
+| EASE | 0.1460 | **0.1142** | 0.2698 |
+| ItemKNN | 0.1461 | 0.1083 | 0.2630 |
+| RP3beta | 0.1423 | 0.1091 | 0.2632 |
+| iALS | **0.1517 ± 0.0007** | 0.1016 ± 0.0005 | 0.2592 ± 0.0010 |
+| UserKNN | 0.1402 | 0.1070 | 0.2377 |
+| MostPop | 0.0797 | 0.0791 | 0.0877 |
+| **Original (repo)** | 0.0511 | 0.0190 | 0.1159 |
+
+![Benchmark](docs/figures/fig_benchmark_ndcg10.png)
+
+**Hallazgos principales:**
+1. **Todos los modelos no triviales superan al original** en los tres datasets (Wilcoxon pareado +
+   Holm, p < 0,001).
+2. **No hay un ganador único.**
+   - ML-100K: iALS, ItemKNN y EASE están estadísticamente empatados.
+   - ML-1M: EASE gana.
+   - Last.fm: LightGCN gana. Es el dataset más disperso.
+3. **El vecindario del original suele ser un solo usuario:** 71 %, 75 % y 59 % de los usuarios.
+   Además, el 97–99,8 % de los top-10 se decide dentro de un empate.
+4. **Ablation.** El componente decisivo es el tamaño del vecindario, no la similitud: pasar a top-k
+   vecinos multiplica el NDCG@10 por 1,9–5,3, y normalizar la similitud sin top-k lo empeora.
+5. **El original sí tiene un punto fuerte: la novedad.** Es el modelo no aleatorio con mayor
+   novedad@10 en los tres datasets, y el que más ítems de cola acierta en ML-100K.
+
+**Resultados negativos:**
+- **Con solo el 10 % de los datos de train,** MostPop es el mejor de los modelos evaluados.
+- **Con un corte temporal global en ML-1M,** la ventaja de los modelos ítem-ítem sobre MostPop baja a
+  un 6–9 %, e iALS queda por debajo de MostPop.
+- **LightGCN cuesta entre 145 y 680 veces más que EASE en entrenar** y solo gana en uno de tres
+  datasets.
+
+**Ronda 2: el original corregido (GraphKNN) y LightGCN en PyTorch.** Se añadió el corte temporal
+global de ML-1M como cuarto escenario. Los modelos re-ejecutados reproducen exactamente la ronda 1.
+NDCG@10 en test (`results/tables/compact_ndcg10_v2.md`):
+
+| Modelo | MovieLens 100K | MovieLens 1M | Last.fm 2K | ML-1M corte temporal global |
+|---|---|---|---|---|
+| LightGCN (PyTorch) | 0.1408 ± 0.0015 | 0.1084 ± 0.0007 | **0.2880 ± 0.0009** | **0.2181 ± 0.0003** |
+| EASE | 0.1460 | **0.1142** | 0.2698 | 0.2071 |
+| ItemKNN | 0.1461 | 0.1083 | 0.2630 | 0.2107 |
+| GraphKNN | 0.1412 | 0.1082 | 0.2557 | 0.2099 |
+| UserKNN | 0.1402 | 0.1070 | 0.2377 | 0.2044 |
+| iALS | **0.1517 ± 0.0007** | 0.1016 ± 0.0005 | 0.2592 ± 0.0010 | 0.1695 ± 0.0024 |
+| MostPop | 0.0797 | 0.0791 | 0.0877 | 0.1929 |
+| **Original (repo)** | 0.0511 | 0.0190 | 0.1159 | 0.0508 |
+
+- **GraphKNN** multiplica el NDCG@10 del original por 2,2–5,7 (p < 0,001 en los cuatro escenarios).
+  - No es el mejor en ninguno, pero en ML-100K no se distingue del mejor (p = 0,077).
+  - Las correcciones no suman siempre: el IUF empeora en MovieLens y mejora en Last.fm. Por eso la
+    validación elige la combinación.
+  - Detalle en [docs/GRAPHKNN.md](docs/GRAPHKNN.md).
+- **LightGCN en PyTorch**:
+  - Da los mismos resultados que la versión NumPy (pruebas de equivalencia).
+  - Entrena 2,3–2,8 veces más rápido con 1 hilo y 4,2–6,4 veces con 4.
+  - Es el mejor en Last.fm y en el corte temporal (p < 0,05).
+  - En ML-1M gana EASE.
+  - Se incluye como modelo **opcional** para evaluar con los datos reales, no como valor por defecto,
+    por dos motivos: sus épocas óptimas van de 15 a 500 según los datos, e instalar PyTorch ocupa
+    ~5,2 GB. Ver [docs/DECISION_LIGHTGCN.md](docs/DECISION_LIGHTGCN.md).
+
+![Ablation](docs/figures/fig_ablation.png)
+![Precisión vs cobertura](docs/figures/fig_accuracy_vs_coverage.png)
+![Escalabilidad](docs/figures/fig_scalability.png)
+
+**Escalabilidad** (datos sintéticos, 1 hilo, entrenar + top-10 para todos):
+- **Con 64.000 usuarios:**
+  - el original vectorizado tarda 136 s y UserKNN, 193 s (ambos crecen de forma cuadrática con los
+    usuarios);
+  - EASE, ItemKNN y RP3beta tardan unos 2 s.
+- **Con 8.000 ítems, EASE tarda 17,7 s** (O(|I|³)), frente a 1–2 s de ItemKNN y RP3beta.
+
+**Recomendación (implementada).** EASE es el modelo por defecto de `main.py` desde esta versión; con
+catálogos de más de ~10⁴ ítems conviene `--algorithm itemknn`. El análisis completo de candidatos está en
+[`docs/DECISION_MODELO_POR_DEFECTO.md`](docs/DECISION_MODELO_POR_DEFECTO.md). Añade siempre un respaldo de popularidad para
+usuarios sin historia. Si importan la cola larga o los datos son muy dispersos, evalúa también iALS y
+LightGCN (en PyTorch) con los datos reales. Si se quiere conservar la lógica del original (clientes
+parecidos), usa `--algorithm graphknn`; `--algorithm original` se mantiene por compatibilidad.
+
+## Limitaciones conocidas
+
+- **Datasets proxy.** MovieLens y Last.fm no son datos de compras. Las conclusiones deben confirmarse
+  con los datos reales del caso de uso usando el mismo protocolo (`experiments/run_benchmark.py`).
+- **Cold-start.** Ningún modelo de filtrado colaborativo puede recomendar ítems sin interacciones. Para
+  usuarios sin historia, el único recurso es la popularidad. MovieLens no tiene usuarios con menos de 20
+  valoraciones, así que el análisis por actividad cubre un cold-start parcial.
+- **Escala.** El vecindario usuario-usuario (original y UserKNN) es O(|U|²). EASE es O(|I|³) en tiempo y
+  O(|I|²) en memoria. Ver escalabilidad.
+- **Rejillas de hiperparámetros gruesas.** Un ajuste más fino podría cambiar posiciones cercanas en la
+  clasificación, pero no la conclusión frente al algoritmo original. LightGCN en PyTorch permitió una
+  rejilla más amplia (ronda 2); no se midió en GPU.
+- **Feedback binario.** No se usan repeticiones ni intensidad (roadmap A3).
+
+## Reproducir todo
+
+```bash
+pip install -r requirements-dev.txt
+python experiments/download_data.py                 # MovieLens 100K/1M + Last.fm 2K (verificación MD5/SHA-256)
+python -m pytest -q                                 # 47 pruebas (59 con requirements-dl.txt)
+python experiments/audit_findings.py --target original && python experiments/audit_findings.py --target current
+python experiments/make_configs.py
+for c in ml100k ml1m lastfm ml100k_ablation ml1m_ablation lastfm_ablation ml1m_global_temporal; do
+  python experiments/run_benchmark.py --config experiments/configs/$c.json; done
+for n in ml100k ml1m lastfm; do python experiments/robustness.py --name $n; done
+# ronda 2: correcciones del original (GraphKNN) y re-comparación con LightGCN en PyTorch (requirements-dl.txt)
+for c in ml100k ml1m lastfm ml1m_global_temporal; do
+  python experiments/run_benchmark.py --config experiments/configs/${c}_correcciones.json; done
+for c in ml100k_v2 ml1m_v2 lastfm_v2 ml1m_global_temporal_v2_rejilla25 ml1m_global_temporal_v2; do
+  python experiments/run_benchmark.py --config experiments/configs/$c.json; done
+python experiments/lightgcn_speed.py                # velocidad NumPy vs PyTorch vs PyG (máquina sin otra carga)
+python experiments/scalability.py
+python experiments/make_tables.py && python experiments/make_figures.py
+python experiments/verify_references.py            # bibliografía contra Crossref / arXiv
+```
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/AUDITORIA.md](docs/AUDITORIA.md) | auditoría end-to-end: 20 hallazgos con causa raíz, prueba, clasificación y estado antes/después |
+| [docs/ESTADO_DEL_ARTE.md](docs/ESTADO_DEL_ARTE.md) | revisión matemática del algoritmo, familias de modelos, comparación y referencias verificadas (39/39 con las de datasets) |
+| [docs/DATASETS.md](docs/DATASETS.md) | inventario, estadísticas, licencias, descarga y candidatos futuros |
+| [docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md) | diseño experimental, resultados completos, ablation, sensibilidad, sparsity, cold-start, escalabilidad, resultados negativos |
+| [docs/DECISION_MODELO_POR_DEFECTO.md](docs/DECISION_MODELO_POR_DEFECTO.md) | análisis de candidatos a modelo por defecto: por qué EASE (con ItemKNN para catálogos grandes) |
+| [docs/GRAPHKNN.md](docs/GRAPHKNN.md) | revisión del algoritmo original, correcciones C1–C6 con su ablation y GraphKNN frente al resto |
+| [docs/DECISION_LIGHTGCN.md](docs/DECISION_LIGHTGCN.md) | LightGCN en PyTorch: equivalencia, velocidad, coste de instalación, precisión y decisión de inclusión |
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | arquitectura actual y objetivo (MVP productivo y etapas posteriores) |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | backlog priorizado con evidencia, esfuerzo, riesgo y criterios de aceptación |
+
+## Licencia
+
+Código bajo la licencia incluida en [LICENSE](LICENSE). Los datasets públicos tienen sus propias
+licencias (ver [docs/DATASETS.md](docs/DATASETS.md)) y no se distribuyen con el repositorio.

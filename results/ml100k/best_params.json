@@ -1,0 +1,57 @@
+{
+ "Random": {},
+ "MostPop": {},
+ "Original (repo)": {
+  "similarity": "overlap",
+  "neighbors": "max_ties",
+  "weighting": "count",
+  "allow_zero": true,
+  "fallback": "none"
+ },
+ "UserKNN": {
+  "similarity": "cosine",
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "none",
+  "neighbors": 50,
+  "shrink": 10
+ },
+ "ItemKNN": {
+  "k": 100,
+  "shrink": 0
+ },
+ "P3alpha": {
+  "alpha": 0.4,
+  "k": 100
+ },
+ "RP3beta": {
+  "alpha": 0.4,
+  "beta": 0.6,
+  "k": 200
+ },
+ "EASE": {
+  "reg": 500
+ },
+ "iALS": {
+  "factors": 128,
+  "reg": 10.0,
+  "alpha": 1.0,
+  "iterations": 10
+ },
+ "MF-BPR (LightGCN K=0)": {
+  "dim": 64,
+  "lr": 0.005,
+  "batch_size": 4096,
+  "layers": 0,
+  "reg": 0.001,
+  "epochs": 275
+ },
+ "LightGCN": {
+  "dim": 64,
+  "lr": 0.005,
+  "batch_size": 4096,
+  "layers": 2,
+  "reg": 0.001,
+  "epochs": 275
+ }
+}

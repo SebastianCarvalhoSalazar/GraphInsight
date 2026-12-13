@@ -1,0 +1,107 @@
+{
+ "dataset": "ml-1m",
+ "protocol": "global_temporal_split",
+ "test_frac": 0.2,
+ "seed": 0,
+ "ks": [
+  5,
+  10,
+  20
+ ],
+ "selection_metric": "ndcg@10",
+ "test_seeds": [
+  0,
+  1,
+  2
+ ],
+ "reference_label": "Original (repo)",
+ "name": "ml1m_global_temporal_v2",
+ "models": [
+  {
+   "label": "Random",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "MostPop",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "Original (repo)",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "UserKNN",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "GraphKNN",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "ItemKNN",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "P3alpha",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "RP3beta",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "EASE",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "iALS",
+   "reuse_from": "ml1m_global_temporal_v2_rejilla25"
+  },
+  {
+   "label": "LightGCN (PyTorch)",
+   "model": "lightgcn_torch",
+   "fixed": {
+    "dim": 64,
+    "lr": 0.005,
+    "batch_size": 8192,
+    "threads": 2
+   },
+   "grid": {
+    "layers": [
+     1,
+     2,
+     3
+    ],
+    "reg": [
+     0.0001,
+     0.001
+    ]
+   },
+   "checkpoint": {
+    "param": "epochs",
+    "values": [
+     5,
+     10,
+     15,
+     20,
+     25,
+     50,
+     75,
+     100,
+     125,
+     150,
+     175,
+     200,
+     225,
+     250,
+     275,
+     300,
+     325,
+     350,
+     375,
+     400
+    ]
+   }
+  }
+ ]
+}

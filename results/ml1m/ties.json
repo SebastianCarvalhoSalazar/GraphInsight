@@ -1,0 +1,23 @@
+{
+ "Original (repo)": {
+  "users_sampled": 1509,
+  "boundary_tie_share": 0.9980119284294234,
+  "median_candidates_tied_with_10th": 623.0,
+  "share_users_fewer_than_10_candidates": 0.0,
+  "neighbourhood_size_median": 1.0,
+  "neighbourhood_size_max": 79,
+  "share_single_neighbour": 0.7455268389662028
+ },
+ "UserKNN": {
+  "users_sampled": 1509,
+  "boundary_tie_share": 0.0,
+  "median_candidates_tied_with_10th": 1.0,
+  "share_users_fewer_than_10_candidates": 0.0
+ },
+ "EASE": {
+  "users_sampled": 1509,
+  "boundary_tie_share": 0.0,
+  "median_candidates_tied_with_10th": 1.0,
+  "share_users_fewer_than_10_candidates": 0.0
+ }
+}

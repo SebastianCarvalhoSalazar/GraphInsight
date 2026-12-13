@@ -1,0 +1,164 @@
+{
+ "dataset": "ml-100k",
+ "protocol": "temporal_user_holdout",
+ "test_frac": 0.2,
+ "seed": 0,
+ "ks": [
+  5,
+  10,
+  20
+ ],
+ "selection_metric": "ndcg@10",
+ "test_seeds": [
+  0,
+  1,
+  2
+ ],
+ "reference_label": "Original (repo)",
+ "name": "ml100k_ablation",
+ "models": [
+  {
+   "label": "Original (repo)",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "overlap",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": true,
+    "fallback": "none"
+   }
+  },
+  {
+   "label": "A1 +fallback popularidad",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "overlap",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": true,
+    "fallback": "popularity"
+   }
+  },
+  {
+   "label": "A2 similitud Jaccard",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "jaccard",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": true,
+    "fallback": "none"
+   }
+  },
+  {
+   "label": "A3 similitud coseno",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": true,
+    "fallback": "none"
+   }
+  },
+  {
+   "label": "A4 top-k vecinos (overlap, count)",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "overlap",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": false,
+    "fallback": "none"
+   },
+   "grid": {
+    "neighbors": [
+     20,
+     50,
+     100,
+     200
+    ]
+   }
+  },
+  {
+   "label": "A5 top-k + peso=similitud (overlap)",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "overlap",
+    "neighbors": "max_ties",
+    "weighting": "similarity",
+    "allow_zero": false,
+    "fallback": "none"
+   },
+   "grid": {
+    "neighbors": [
+     20,
+     50,
+     100,
+     200
+    ]
+   }
+  },
+  {
+   "label": "A6 top-k + coseno (count)",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "neighbors": "max_ties",
+    "weighting": "count",
+    "allow_zero": false,
+    "fallback": "none"
+   },
+   "grid": {
+    "neighbors": [
+     20,
+     50,
+     100,
+     200
+    ]
+   }
+  },
+  {
+   "label": "A7 UserKNN (coseno, top-k, peso)",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "neighbors": "max_ties",
+    "weighting": "similarity",
+    "allow_zero": false,
+    "fallback": "none"
+   },
+   "grid": {
+    "neighbors": [
+     20,
+     50,
+     100,
+     200
+    ]
+   }
+  },
+  {
+   "label": "A8 UserKNN + fallback",
+   "model": "user_neighborhood",
+   "fixed": {
+    "similarity": "cosine",
+    "neighbors": "max_ties",
+    "weighting": "similarity",
+    "allow_zero": false,
+    "fallback": "popularity"
+   },
+   "grid": {
+    "neighbors": [
+     20,
+     50,
+     100,
+     200
+    ]
+   }
+  },
+  {
+   "label": "MostPop",
+   "model": "mostpop"
+  }
+ ]
+}

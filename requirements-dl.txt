@@ -1,0 +1,6 @@
+# Opcional: LightGCN con PyTorch (graphinsight/models/lightgcn_torch.py). No es necesario para la CLI.
+# Versiones probadas: torch 2.15.0 (CPU) y torch_geometric 2.8.1 (solo para la prueba de contraste).
+# En Linux, el paquete de PyPI incluye las bibliotecas de CUDA: ~5,2 GB instalado (results/lightgcn_footprint.json).
+-r requirements.txt
+torch>=2.15
+torch_geometric>=2.8.1

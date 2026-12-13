@@ -1,0 +1,70 @@
+{
+ "Original (repo)": {
+  "similarity": "overlap",
+  "neighbors": "max_ties",
+  "weighting": "count",
+  "allow_zero": true,
+  "fallback": "none"
+ },
+ "C1 +sin vecinos sin evidencia +respaldo popularidad": {
+  "similarity": "overlap",
+  "neighbors": "max_ties",
+  "weighting": "count",
+  "allow_zero": false,
+  "fallback": "popularity"
+ },
+ "C2 +coseno con shrink": {
+  "similarity": "cosine",
+  "neighbors": "max_ties",
+  "weighting": "count",
+  "allow_zero": false,
+  "fallback": "popularity",
+  "shrink": 0
+ },
+ "C3 +k vecinos": {
+  "similarity": "cosine",
+  "neighbors": 50,
+  "weighting": "count",
+  "allow_zero": false,
+  "fallback": "popularity",
+  "shrink": 10
+ },
+ "C4 +peso=similitud": {
+  "similarity": "cosine",
+  "neighbors": 50,
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "popularity",
+  "shrink": 10
+ },
+ "C5 +IUF": {
+  "similarity": "cosine",
+  "neighbors": 50,
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "popularity",
+  "iuf": true,
+  "shrink": 0
+ },
+ "C6 +amplificacion": {
+  "similarity": "cosine",
+  "neighbors": 100,
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "popularity",
+  "iuf": true,
+  "shrink": 50,
+  "amplification": 2.0
+ },
+ "GraphKNN": {
+  "similarity": "cosine",
+  "weighting": "similarity",
+  "allow_zero": false,
+  "fallback": "popularity",
+  "neighbors": 100,
+  "shrink": 50,
+  "iuf": true,
+  "amplification": 2.0
+ },
+ "MostPop": {}
+}

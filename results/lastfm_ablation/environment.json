@@ -1,0 +1,10 @@
+{
+ "python": "3.13.18",
+ "numpy": "2.5.3",
+ "scipy": "1.18.1",
+ "pandas": "3.0.5",
+ "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+ "processor": "x86_64",
+ "git_commit": "cdcc59ccc91ac0e4fc9d151591a7b5a3db35658f",
+ "timestamp": "2026-12-12T04:48:02"
+}
