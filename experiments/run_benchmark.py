@@ -42,7 +42,6 @@ import scipy
 import scipy.stats as st
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 
 from graphinsight.data import describe, load_dataset  # noqa: E402
 from graphinsight.evaluation import Evaluator, prepare, timed_fit  # noqa: E402
