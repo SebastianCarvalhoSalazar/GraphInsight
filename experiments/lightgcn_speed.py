@@ -22,9 +22,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 
-from graphinsight.data import load_dataset  # noqa: E402
-from graphinsight.evaluation import prepare  # noqa: E402
-from graphinsight.models import LightGCN, LightGCNTorch  # noqa: E402
+from graphinsight.data import load_dataset
+from graphinsight.evaluation import prepare
+from graphinsight.models import LightGCN, LightGCNTorch
 
 DATASETS = {
     "ml100k": ("ml-100k", "temporal_user_holdout"),

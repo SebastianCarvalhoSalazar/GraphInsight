@@ -26,17 +26,17 @@ def build(name: str, **params):
 
 
 __all__ = [
-    "REGISTRY",
-    "build",
-    "original_repo_algorithm",
-    "MostPopular",
-    "RandomRec",
-    "UserNeighborhood",
-    "ItemKNN",
-    "P3alpha",
-    "RP3beta",
     "EASE",
     "IALS",
+    "REGISTRY",
+    "ItemKNN",
     "LightGCN",
     "LightGCNTorch",
+    "MostPopular",
+    "P3alpha",
+    "RP3beta",
+    "RandomRec",
+    "UserNeighborhood",
+    "build",
+    "original_repo_algorithm",
 ]

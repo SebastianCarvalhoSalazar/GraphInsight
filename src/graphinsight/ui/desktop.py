@@ -123,7 +123,7 @@ def build_window(sg: ModuleType, output_dir: str | Path = "output") -> Any:
 def _work(window: Any, form: FormData) -> None:
     try:
         report = run_pipeline(form.input_path, form.output_dir, form.algorithm, form.k)
-    except Exception as e:  # noqa: BLE001 - cualquier fallo se muestra en la ventana, no se pierde
+    except Exception as e:
         logger.exception("Error al generar recomendaciones")
         window.write_event_value(EV_ERROR, str(e))
     else:

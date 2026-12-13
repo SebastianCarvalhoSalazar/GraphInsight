@@ -68,7 +68,7 @@ def load_movielens_items(name: str = "ml-100k", root: Path = RAW) -> pd.DataFram
     """Metadatos (título y géneros) para visualizaciones y análisis cualitativo."""
     if name == "ml-100k":
         genres = pd.read_csv(root / "ml-100k" / "u.genre", sep="|", names=["genre", "id"]).genre.tolist()
-        cols = ["item", "title", "release", "video", "url"] + genres
+        cols = ["item", "title", "release", "video", "url", *genres]
         it = pd.read_csv(root / "ml-100k" / "u.item", sep="|", names=cols, encoding="latin-1")
         it["genres"] = it[genres].apply(lambda r: "|".join(g for g in genres if r[g] == 1), axis=1)
         return it[["item", "title", "genres"]]
@@ -114,7 +114,7 @@ class Interactions:
     meta: dict = field(default_factory=dict)
 
     @classmethod
-    def from_frame(cls, df: pd.DataFrame) -> "Interactions":
+    def from_frame(cls, df: pd.DataFrame) -> Interactions:
         # orden estable y determinista de las etiquetas
         return cls(pd.Index(sorted(df.user.unique(), key=str)), pd.Index(sorted(df.item.unique(), key=str)))
 

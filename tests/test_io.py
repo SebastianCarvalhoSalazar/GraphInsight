@@ -53,7 +53,7 @@ def test_f07_name_collision_is_a_clear_error():
 
 
 def test_validate_requires_columns():
-    with pytest.raises(ValueError, match="source | target"):
+    with pytest.raises(ValueError, match=r"source \| target"):
         validate_interactions(pd.DataFrame({"a": [1], "b": [2]}))
 
 

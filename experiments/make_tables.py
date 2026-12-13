@@ -34,7 +34,8 @@ def main_table(name):
     sig = pd.read_csv(RES / name / "significance.csv") if (RES / name / "significance.csv").exists() else None
     best = S.iloc[0]["label"]
     rows = [
-        "| Modelo | NDCG@10 | Recall@20 | Precision@10 | MAP@10 | MRR@10 | HR@10 | Cobertura@10 | Gini@10 | Novedad@10 | ARP@10 | ILD@10 | Entrenar (s) | p vs mejor (Holm) |",
+        "| Modelo | NDCG@10 | Recall@20 | Precision@10 | MAP@10 | MRR@10 | HR@10 | Cobertura@10 | Gini@10 "
+        "| Novedad@10 | ARP@10 | ILD@10 | Entrenar (s) | p vs mejor (Holm) |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for _, r in S.iterrows():
@@ -223,7 +224,8 @@ def graphknn_table():
     if not rows:
         return None
     out = [
-        "| Escenario | GraphKNN NDCG@10 | Puesto | Mejor modelo | Δ vs mejor | p vs mejor (Holm) | Δ vs UserKNN | p vs UserKNN (Holm) |",
+        "| Escenario | GraphKNN NDCG@10 | Puesto | Mejor modelo | Δ vs mejor | p vs mejor (Holm) "
+        "| Δ vs UserKNN | p vs UserKNN (Holm) |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for r, q in zip(rows, holm(pv)):

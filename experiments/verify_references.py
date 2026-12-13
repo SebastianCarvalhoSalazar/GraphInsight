@@ -7,7 +7,13 @@ Salida: results/references_verification.json (título, autores, venue, año).
 Uso:  python experiments/verify_references.py [--cafile RUTA]
 """
 
-import argparse, json, ssl, time, urllib.error, urllib.request, xml.etree.ElementTree as ET
+import argparse
+import json
+import ssl
+import time
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REFS = [  # (clave, tipo, identificador)

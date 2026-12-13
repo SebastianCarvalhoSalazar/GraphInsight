@@ -24,7 +24,7 @@ class Recommender:
     def get_params(self) -> dict:
         return dict(self.params)
 
-    def fit(self, X: sp.csr_matrix) -> "Recommender":
+    def fit(self, X: sp.csr_matrix) -> Recommender:
         raise NotImplementedError
 
     def score(self, users: np.ndarray) -> np.ndarray:

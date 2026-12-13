@@ -44,15 +44,15 @@ import scipy.stats as st
 
 ROOT = Path(__file__).resolve().parents[1]
 
-from graphinsight.data import describe, load_dataset  # noqa: E402
-from graphinsight.evaluation import Evaluator, prepare, timed_fit  # noqa: E402
-from graphinsight.models import build  # noqa: E402
+from graphinsight.data import describe, load_dataset
+from graphinsight.evaluation import Evaluator, prepare, timed_fit
+from graphinsight.models import build
 
 
 def environment() -> dict:
     try:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    except Exception:  # noqa: BLE001
+    except Exception:
         commit = "unknown"
     env = {
         "python": sys.version.split()[0],
@@ -148,7 +148,7 @@ def main(cfg_path):
     cfg = json.loads(Path(cfg_path).read_text())
     out = ROOT / "results" / cfg["name"]
     out.mkdir(parents=True, exist_ok=True)
-    logf = open(out / "log.txt", "w")
+    logf = open(out / "log.txt", "w")  # noqa: SIM115 - abierto toda la corrida; se cierra al final
 
     def log(msg):
         print(msg, flush=True)
@@ -238,10 +238,7 @@ def main(cfg_path):
         for l in others:
             a, b = per_user[l], per_user[ref]
             diff = a - b
-            if np.allclose(diff, 0):
-                p = 1.0
-            else:
-                p = st.wilcoxon(a, b, zero_method="wilcox").pvalue
+            p = 1.0 if np.allclose(diff, 0) else st.wilcoxon(a, b, zero_method="wilcox").pvalue
             pv.append(p)
             rows.append(
                 {

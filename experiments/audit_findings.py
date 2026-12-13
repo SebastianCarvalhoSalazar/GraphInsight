@@ -26,7 +26,6 @@ import sys
 import tempfile
 import time
 import types
-from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -109,7 +108,7 @@ def f01_output_without_user(rs, ut, code_dir):
     """El CSV de salida debe identificar al usuario de cada fila."""
     df = pd.DataFrame({"source": ["u1", "u1", "u2", "u2", "u3"], "target": ["a", "b", "a", "c", "b"]})
     G = rs._buildGraph(df)
-    rec, sim = quiet(rs._predict, df, G)
+    rec, _sim = quiet(rs._predict, df, G)
     with tempfile.TemporaryDirectory() as d:
         if "index" in ut._save_data.__code__.co_varnames:  # versión corregida
             ut._save_data(rec, os.path.join(d, "rec"), index=True)
@@ -212,7 +211,8 @@ def f04_unnormalised_similarity(rs, ut, code_dir):
         "La 'similitud' es un conteo de co-ocurrencias escalado por |P| (no Jaccard/coseno)",
         "inconsistencia matemática / limitación algorítmica",
         "una similitud normalizada por la actividad de cada usuario",
-        f"grado medio de los vecinos elegidos={np.mean(nb_deg):.1f} vs grado medio de usuarios={np.mean(list(deg.values())):.1f}; "
+        f"grado medio de los vecinos elegidos={np.mean(nb_deg):.1f} vs grado medio de usuarios="
+        f"{np.mean(list(deg.values())):.1f}; "
         f"percentil medio de actividad de los vecinos={100 * np.mean(ranks):.1f}",
         reproduced=np.mean(ranks) > 0.75 and same_order,
         neighbour_mean_degree=float(np.mean(nb_deg)),
@@ -300,7 +300,7 @@ def f07_name_collision(rs, ut, code_dir):
     except SystemExit:
         crashed = True
         observed += "SystemExit"
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         crashed = True
         observed += f"{type(e).__name__}: {e}"
     return finding(
@@ -331,7 +331,7 @@ def f08_cancel_dialog(rs, ut, code_dir):
             try:
                 m.main(None)
                 observed, reproduced = "sin error", False
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 observed, reproduced = f"excepción no controlada {type(e).__name__}: {e}", True
     finally:
         if not (Path(code_dir) / "graphinsight").is_dir():
@@ -359,7 +359,7 @@ def f09_misleading_errors(rs, ut, code_dir):
         observed += (
             "SystemExit tras mensaje 'Column names must be: source | target' (el problema real era el delimitador)"
         )
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         observed += f"{type(e).__name__}: {e}"
     finally:
         os.unlink(f.name)
@@ -428,7 +428,8 @@ def f12_duplicates_and_weights(rs, ut, code_dir):
         "Interacciones repetidas y su intensidad se descartan (grafo no ponderado)",
         "limitación algorítmica",
         "frecuencia/peso disponible como señal",
-        f"{dup} filas duplicadas en data/sample/dataset.csv; aristas en el grafo={G.number_of_edges()} de {len(df)} filas",
+        f"{dup} filas duplicadas en data/sample/dataset.csv; "
+        f"aristas en el grafo={G.number_of_edges()} de {len(df)} filas",
         reproduced=dup > 0 and G.number_of_edges() < len(df),
         duplicates=dup,
         edges=G.number_of_edges(),
@@ -454,7 +455,7 @@ def f13_main_globals(rs, ut, code_dir):
             observed, reproduced = "main() se pudo invocar al importar el módulo", False
         except NameError as e:
             observed, reproduced = f"NameError: {e}", True
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             observed, reproduced = f"{type(e).__name__}: {e}", False
     finally:
         sys.path.remove(str(code_dir))
@@ -529,7 +530,7 @@ def run(target: str):
         t = time.perf_counter()
         try:
             r = chk(rs, ut, code_dir)
-        except Exception as e:  # noqa: BLE001 - un fallo de la prueba se documenta, no se oculta
+        except Exception as e:
             r = finding(
                 chk.__name__, chk.__doc__ or chk.__name__, "error de la prueba", "-", f"{type(e).__name__}: {e}", False
             )

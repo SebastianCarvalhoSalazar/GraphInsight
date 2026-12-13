@@ -55,7 +55,7 @@ def test_training_trajectory_matches_numpy(fast):
     mn.fit(X)
     mt.fit(X)
     np.testing.assert_allclose(mt.E0, mn.E0, rtol=1e-3, atol=1e-4)
-    for hn, ht in zip(mn.history, mt.history):
+    for hn, ht in zip(mn.history, mt.history, strict=True):
         assert abs(hn["bpr_loss"] - ht["bpr_loss"]) < 1e-4
     users = np.arange(X.shape[0])
     rn, rt = mn.recommend(users, 5, X), mt.recommend(users, 5, X)

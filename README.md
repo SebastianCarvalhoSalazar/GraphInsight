@@ -53,7 +53,7 @@ from RSystem import RecomendationSystem
 from utils import Utils
 
 df = Utils()._read_data("input/dataset.csv")
-recs = RecomendationSystem().recommend(df, algorithm="ease", k=10)   # DataFrame indexado por usuario
+recs = RecomendationSystem().recommend(df, algorithm="ease", k=10)  # DataFrame indexado por usuario
 recs = RecomendationSystem().recommend(df, algorithm="ease", k=10, details=True)  # + puntuación y explicación
 ```
 

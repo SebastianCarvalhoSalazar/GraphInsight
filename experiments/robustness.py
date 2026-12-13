@@ -29,10 +29,10 @@ import scipy.sparse as sp
 
 ROOT = Path(__file__).resolve().parents[1]
 
-from graphinsight.data import load_dataset  # noqa: E402
-from graphinsight.evaluation import Evaluator, prepare  # noqa: E402
-from graphinsight.metrics import ranking_metrics, serendipity  # noqa: E402
-from graphinsight.models import build  # noqa: E402
+from graphinsight.data import load_dataset
+from graphinsight.evaluation import Evaluator, prepare
+from graphinsight.metrics import ranking_metrics, serendipity
+from graphinsight.models import build
 
 SPARSITY_MODELS = ["MostPop", "Original (repo)", "UserKNN", "ItemKNN", "RP3beta", "EASE", "iALS"]
 BUCKETS = [(1, 5), (6, 10), (11, 20), (21, 50), (51, 100), (101, 10**9)]
@@ -145,7 +145,7 @@ def main(name):
         boundary_tie = np.isfinite(s10) & (s10 == s11)
         tied_at_boundary = np.array([(row == v).sum() if np.isfinite(v) else 0 for row, v in zip(S, s10)])
         d = {
-            "users_sampled": int(len(sample)),
+            "users_sampled": len(sample),
             "boundary_tie_share": float(boundary_tie.mean()),
             "median_candidates_tied_with_10th": float(np.median(tied_at_boundary)),
             "share_users_fewer_than_10_candidates": float(np.mean(~np.isfinite(s10))),

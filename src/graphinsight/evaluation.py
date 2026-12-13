@@ -65,8 +65,8 @@ def prepare(df: pd.DataFrame, protocol: str, test_frac: float = 0.2, seed: int =
         "validation": vinfo,
         "n_users": enc.n_users,
         "n_items": enc.n_items,
-        "train_interactions": int(len(train.drop_duplicates(["user", "item"]))),
-        "test_interactions": int(len(test)),
+        "train_interactions": len(train.drop_duplicates(["user", "item"])),
+        "test_interactions": len(test),
     }
     return Prepared(enc, enc.matrix(train), enc.matrix(test), enc.matrix(sub), enc.matrix(valid), info, train, test)
 

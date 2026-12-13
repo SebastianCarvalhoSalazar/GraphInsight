@@ -18,7 +18,7 @@ def _toy(n_users=30, n_items=40, n=600, seed=0):
 
 def test_temporal_user_holdout_no_leakage():
     df = _toy()
-    tr, te, info = temporal_user_holdout(df, 0.2)
+    tr, te, _info = temporal_user_holdout(df, 0.2)
     assert not set(map(tuple, te[["user", "item"]].values)) & set(map(tuple, tr[["user", "item"]].values))
     # para cada usuario, todo lo de test es posterior (o igual) a todo lo de train
     for u, g in te.groupby("user"):
@@ -27,7 +27,7 @@ def test_temporal_user_holdout_no_leakage():
 
 
 def test_global_temporal_split_respects_cut():
-    tr, te, info = global_temporal_split(_toy(), 0.2)
+    tr, te, _info = global_temporal_split(_toy(), 0.2)
     assert tr.timestamp.max() < te.timestamp.min()
 
 

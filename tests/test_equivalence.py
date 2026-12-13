@@ -3,10 +3,10 @@
 import numpy as np
 import pandas as pd
 import pytest
+from reference_original import original_scores
 
 from graphinsight.data import Interactions
 from graphinsight.models import original_repo_algorithm
-from reference_original import original_scores
 
 
 def _vectorized(df):

@@ -102,7 +102,7 @@ class UserNeighborhood(Recommender):
         S = self.similarity(users)
         if p["neighbors"] == "max_ties":
             m = S.max(1, keepdims=True)
-            mask = S == m
+            mask = m == S
             if not p["allow_zero"]:
                 mask &= m > 0
         else:

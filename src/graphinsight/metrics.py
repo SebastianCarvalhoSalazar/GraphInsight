@@ -26,7 +26,7 @@ def ranking_metrics(recs: np.ndarray, truth: list[set], ks=(5, 10, 20)) -> dict[
     """Devuelve un diccionario métrica -> vector por usuario (para tests de significancia)."""
     n, kmax = recs.shape
     hits = np.zeros((n, kmax), dtype=bool)
-    for r, (row, t) in enumerate(zip(recs, truth)):
+    for r, (row, t) in enumerate(zip(recs, truth, strict=True)):
         if t:
             hits[r] = [x in t for x in row]
     nrel = np.array([len(t) for t in truth], dtype=float)
@@ -109,7 +109,7 @@ def serendipity(recs: np.ndarray, truth: list[set], baseline_recs: np.ndarray, k
     serendipity@K = |{i ∈ top-K : i relevante ∧ i ∉ top-K_baseline}| / K.
     """
     out = np.zeros(len(recs))
-    for r, (row, base, t) in enumerate(zip(recs[:, :k], baseline_recs[:, :k], truth)):
+    for r, (row, base, t) in enumerate(zip(recs[:, :k], baseline_recs[:, :k], truth, strict=True)):
         b = set(base.tolist())
         out[r] = sum((x in t) and (x not in b) for x in row if x >= 0) / k
     return out

@@ -1,6 +1,6 @@
 import numpy as np
-import scipy.sparse as sp
 import pytest
+import scipy.sparse as sp
 
 from graphinsight.models import EASE, IALS, ItemKNN, LightGCN, MostPopular, P3alpha, RP3beta, UserNeighborhood
 

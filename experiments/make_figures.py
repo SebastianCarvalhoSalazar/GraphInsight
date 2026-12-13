@@ -16,9 +16,9 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RES, FIG = ROOT / "results", ROOT / "docs" / "figures"
@@ -638,5 +638,5 @@ if __name__ == "__main__":
     ):
         try:
             f()
-        except Exception as e:  # noqa: BLE001 - una figura que falla no bloquea al resto
+        except Exception as e:
             print(f"[{f.__name__}] no generada: {type(e).__name__}: {e}")
