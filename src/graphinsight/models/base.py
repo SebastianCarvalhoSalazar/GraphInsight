@@ -7,6 +7,8 @@ devuelve índices de ítems ordenados (desempates deterministas por índice de �
 """
 from __future__ import annotations
 
+from typing import Protocol, runtime_checkable
+
 import numpy as np
 import scipy.sparse as sp
 
@@ -37,6 +39,34 @@ class Recommender:
             S[seen.nonzero()] = -np.inf
             out[s:s + batch] = topk(S, k)
         return out
+
+
+# --------------------------------------------------------------------------- capacidades opcionales
+# No todos los modelos las tienen; quien las use las comprueba con isinstance(model, Protocolo).
+
+
+@runtime_checkable
+class ItemItemModel(Protocol):
+    """Modelo producto–producto: score(u, i) = Σ_{j visto por u} M[j, i] (EASE, ItemKNN, RP3beta).
+
+    Permite explicar cada recomendación por el producto visto j que más aporta.
+    """
+
+    def item_item(self) -> np.ndarray | sp.spmatrix: ...
+
+
+@runtime_checkable
+class NeighbourModel(Protocol):
+    """Modelo de vecindario de usuarios: da el peso de cada vecino (original, UserKNN, GraphKNN)."""
+
+    def neighbours(self, users: np.ndarray) -> np.ndarray: ...
+
+
+@runtime_checkable
+class CollaborativeScoreModel(Protocol):
+    """Modelo cuya puntuación incluye un respaldo (p. ej. popularidad) separable de la parte colaborativa."""
+
+    def collaborative_score(self, users: np.ndarray) -> np.ndarray: ...
 
 
 def topk(S: np.ndarray, k: int) -> np.ndarray:
