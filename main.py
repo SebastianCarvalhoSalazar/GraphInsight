@@ -93,18 +93,13 @@ def run(argv=None):
             logger.error(str(e))
             return 2
         return 0
-    from simplegui import Simplegui
-    filename = Simplegui()._dirfile('.csv', 'Importar archivo CSV UTF-8:', 'CVS Files', '*.csv')
-    if not filename:  # ventana cerrada o "Salir"
-        logger.info('No se seleccionó ningún archivo. Saliendo.')
-        return 0
+    from graphinsight.ui.desktop import GuiUnavailableError
+    from graphinsight.ui.desktop import run as run_gui
     try:
-        main(filename, args.output_dir, args.algorithm, args.k, args.sep)
-    except ValueError as e:
-        Utils()._successful_process(f"Error: {e}")
+        return run_gui(args.output_dir)
+    except GuiUnavailableError as e:
+        logger.error(str(e))
         return 2
-    return 0
-
 
 if __name__ == '__main__':
     sys.exit(run())
