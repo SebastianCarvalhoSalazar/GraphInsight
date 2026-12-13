@@ -9,6 +9,7 @@ Todas las funciones son deterministas: los empates temporales se rompen por la e
 Las interacciones de test con ítems ausentes en train se eliminan (no son recomendables por filtrado
 colaborativo) y se informa cuántas fueron, en ``info``.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -41,8 +42,12 @@ def global_temporal_split(df: pd.DataFrame, test_frac: float = 0.2):
     """Corte global por cuantil temporal: train = antes del corte, test = después."""
     cut = df.timestamp.quantile(1 - test_frac)
     train, test = df[df.timestamp < cut], df[df.timestamp >= cut]
-    info = {"protocol": "global_temporal_split", "test_frac": test_frac, "cut_timestamp": float(cut),
-            "test_users_total": int(test.user.nunique())}
+    info = {
+        "protocol": "global_temporal_split",
+        "test_frac": test_frac,
+        "cut_timestamp": float(cut),
+        "test_users_total": int(test.user.nunique()),
+    }
     test = _drop_unseen(train, test, info)
     return train.reset_index(drop=True), test.reset_index(drop=True), info
 

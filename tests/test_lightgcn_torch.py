@@ -2,6 +2,7 @@
 
 Se omite si PyTorch no está instalado (dependencia opcional, requirements-dl.txt).
 """
+
 import numpy as np
 import pytest
 import scipy.sparse as sp
@@ -76,12 +77,12 @@ def test_propagation_matches_pytorch_geometric(layers):
     X = _data()
     nu, ni = X.shape
     coo = X.tocoo()
-    edge_index = torch.tensor(np.vstack([np.r_[coo.row, coo.col + nu], np.r_[coo.col + nu, coo.row]]),
-                              dtype=torch.long)
+    edge_index = torch.tensor(np.vstack([np.r_[coo.row, coo.col + nu], np.r_[coo.col + nu, coo.row]]), dtype=torch.long)
     ref = pyg.LightGCN(num_nodes=nu + ni, embedding_dim=8, num_layers=layers)
     E0 = ref.embedding.weight.detach().clone()
     m = LightGCNTorch(dim=8, layers=layers)
     m.n_users, m.n_items = nu, ni
     m.A = m._adjacency(X)
-    np.testing.assert_allclose(m.propagate(E0).numpy(), ref.get_embedding(edge_index).detach().numpy(),
-                               rtol=1e-5, atol=1e-6)
+    np.testing.assert_allclose(
+        m.propagate(E0).numpy(), ref.get_embedding(edge_index).detach().numpy(), rtol=1e-5, atol=1e-6
+    )

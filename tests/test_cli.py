@@ -17,8 +17,9 @@ DATA = ROOT / "data" / "sample" / "dataset.csv"
 
 
 def test_f13_recommend_headless(tmp_path):
-    code = cli.main(["recommend", "--input", str(DATA), "--output-dir", str(tmp_path), "--algorithm", "itemknn",
-                     "--k", "5"])
+    code = cli.main(
+        ["recommend", "--input", str(DATA), "--output-dir", str(tmp_path), "--algorithm", "itemknn", "--k", "5"]
+    )
     assert code == 0
     out = pd.read_csv(tmp_path / "Recommendations.csv", sep=";", encoding="utf-8-sig")
     # usuario + 5 productos + 5 puntuaciones + 5 explicaciones (ItemKNN es producto–producto)
@@ -32,8 +33,7 @@ def test_default_algorithm_is_ease():
 
 
 def test_original_reproduces_examples(tmp_path):
-    assert cli.main(["recommend", "--input", str(DATA), "--output-dir", str(tmp_path), "--algorithm",
-                     "original"]) == 0
+    assert cli.main(["recommend", "--input", str(DATA), "--output-dir", str(tmp_path), "--algorithm", "original"]) == 0
     for name in ("Recommendations.csv", "SimilarUsers.csv"):
         assert filecmp.cmp(ROOT / "data" / "sample" / "output" / name, tmp_path / name, shallow=False)
 
@@ -74,9 +74,22 @@ def test_gui_without_gui_dependencies(monkeypatch):
 def test_python_dash_m(tmp_path):
     """``python -m graphinsight`` es el mismo punto de entrada que el comando ``graphinsight``."""
     p = subprocess.run(
-        [sys.executable, "-m", "graphinsight", "recommend", "--input", str(DATA), "--output-dir", str(tmp_path),
-         "--algorithm", "mostpop", "--k", "3"],
-        capture_output=True, text=True,
+        [
+            sys.executable,
+            "-m",
+            "graphinsight",
+            "recommend",
+            "--input",
+            str(DATA),
+            "--output-dir",
+            str(tmp_path),
+            "--algorithm",
+            "mostpop",
+            "--k",
+            "3",
+        ],
+        capture_output=True,
+        text=True,
     )
     assert p.returncode == 0, p.stderr
     assert "usuarios con recomendaciones" in p.stderr

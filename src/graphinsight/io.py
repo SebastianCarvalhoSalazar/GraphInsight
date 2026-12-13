@@ -96,8 +96,7 @@ def write_result(result: RecommendationResult, output_dir: str | os.PathLike[str
         written.append(write_frame(result.similar_users, out / SIMILAR_USERS_FILE))
     elif (out / SIMILAR_USERS_FILE).exists():
         logger.info(
-            "%s es de una ejecución anterior con un algoritmo de vecindario (original o graphknn) "
-            "y no se actualiza.",
+            "%s es de una ejecución anterior con un algoritmo de vecindario (original o graphknn) y no se actualiza.",
             out / SIMILAR_USERS_FILE,
         )
     return written

@@ -4,6 +4,7 @@ Confianza c_ui = 1 + α·r_ui, preferencia p_ui = 1[r_ui > 0]. Cada paso ALS res
     x_u = (YᵀY + Yᵀ(C_u − I)Y + λI)⁻¹ Yᵀ C_u p_u
 aprovechando que YᵀY se comparte entre usuarios (coste O(f²·nnz + f³·n)).
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -24,7 +25,7 @@ class IALS(Recommender):
         YtY = Y.T @ Y + lam * np.eye(f)
         out = np.zeros((R.shape[0], f))
         for r in range(R.shape[0]):
-            idx = R.indices[R.indptr[r]:R.indptr[r + 1]]
+            idx = R.indices[R.indptr[r] : R.indptr[r + 1]]
             if len(idx) == 0:
                 continue
             Yi = Y[idx]

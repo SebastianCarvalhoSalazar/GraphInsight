@@ -39,7 +39,8 @@ def test_lightgcn_gradient_finite_differences():
     _, g = m.loss_and_grad(E0, u, i, j)
     num = np.zeros_like(E0)
     for idx in np.ndindex(*E0.shape):
-        e = np.zeros_like(E0); e[idx] = 1e-6
+        e = np.zeros_like(E0)
+        e[idx] = 1e-6
         num[idx] = (m.loss_and_grad(E0 + e, u, i, j)[0] - m.loss_and_grad(E0 - e, u, i, j)[0]) / 2e-6
     assert np.allclose(g, num, atol=1e-6)
 
@@ -55,9 +56,19 @@ def test_lightgcn_propagation_matches_definition():
     assert np.allclose(m.propagate(E), (E + Ah @ E + Ah @ Ah @ E) / 3, atol=1e-5)
 
 
-@pytest.mark.parametrize("model", [MostPopular(), ItemKNN(k=5), UserNeighborhood("cosine", 5, "similarity"),
-                                   P3alpha(), RP3beta(beta=0.5), EASE(), IALS(factors=4, iterations=2),
-                                   LightGCN(dim=4, epochs=2, batch_size=64)])
+@pytest.mark.parametrize(
+    "model",
+    [
+        MostPopular(),
+        ItemKNN(k=5),
+        UserNeighborhood("cosine", 5, "similarity"),
+        P3alpha(),
+        RP3beta(beta=0.5),
+        EASE(),
+        IALS(factors=4, iterations=2),
+        LightGCN(dim=4, epochs=2, batch_size=64),
+    ],
+)
 def test_recommend_excludes_seen_items(model):
     X = _X()
     recs = model.fit(X).recommend(np.arange(X.shape[0]), 5, X)
@@ -80,7 +91,7 @@ def test_iuf_similarity_matches_breese_formula():
     D = X.toarray()
     f = np.log(D.shape[0] / np.maximum(D.sum(0), 1))
     V = D * f
-    den = np.sqrt(np.outer((V ** 2).sum(1), (V ** 2).sum(1)))
+    den = np.sqrt(np.outer((V**2).sum(1), (V**2).sum(1)))
     # un usuario cuyos productos tienen todos f = 0 no tiene voto: similitud 0 (no NaN)
     expected = np.divide(V @ V.T, den, out=np.zeros_like(den), where=den > 0)
     S = m.similarity(np.arange(12))
@@ -98,17 +109,23 @@ def test_amplification_rho_zero_is_count_and_rho_raises_weights():
     assert np.array_equal(a.recommend(u, 10, X), b.recommend(u, 10, X))
     S = UserNeighborhood(weighting="similarity", **common).fit(X).neighbours(u)
     S2 = UserNeighborhood(weighting="similarity", amplification=2.0, **common).fit(X).neighbours(u)
-    assert np.allclose(S2, S ** 2)
+    assert np.allclose(S2, S**2)
 
 
 def test_corrected_original_fixes_f02_f03():
     """F03: sin solapamiento no hay vecinos (no 'todos'); F02: nadie se queda sin recomendaciones."""
     from graphinsight.models.neighborhood import graph_knn
+
     # U1 no comparte nada (F03); U2 ⊂ U3, así que el único vecino de U2 no aporta nada nuevo... salvo U3
-    D = np.array([[1, 0, 0, 0, 0],   # U1
-                  [0, 1, 1, 0, 0],   # U2
-                  [0, 1, 1, 1, 0],   # U3
-                  [0, 0, 0, 1, 1]], dtype=np.float32)
+    D = np.array(
+        [
+            [1, 0, 0, 0, 0],  # U1
+            [0, 1, 1, 0, 0],  # U2
+            [0, 1, 1, 1, 0],  # U3
+            [0, 0, 0, 1, 1],
+        ],
+        dtype=np.float32,
+    )
     X = sp.csr_matrix(D)
     m = graph_knn(neighbors=2, shrink=0.0, iuf=False).fit(X)
     W = m.neighbours(np.arange(4))

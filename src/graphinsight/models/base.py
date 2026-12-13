@@ -5,6 +5,7 @@ puntuaciones densas por lotes de usuarios en ``score``. ``recommend`` excluye lo
 devuelve índices de ítems ordenados (desempates deterministas por índice de ítem). Una puntuación
 ``-inf`` significa "no recomendable": esa posición se rellena con -1.
 """
+
 from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
@@ -33,11 +34,11 @@ class Recommender:
         users = np.asarray(users)
         out = np.full((len(users), k), -1, dtype=np.int64)
         for s in range(0, len(users), batch):
-            ub = users[s:s + batch]
+            ub = users[s : s + batch]
             S = np.asarray(self.score(ub), dtype=np.float64).copy()
             seen = X_seen[ub]
             S[seen.nonzero()] = -np.inf
-            out[s:s + batch] = topk(S, k)
+            out[s : s + batch] = topk(S, k)
         return out
 
 

@@ -4,6 +4,7 @@
 MISMO protocolo, para seleccionar hiperparámetros sin mirar el test. El vocabulario de usuarios e
 ítems se construye sólo con train.
 """
+
 from __future__ import annotations
 
 import time
@@ -25,7 +26,7 @@ class Evaluator:
         has_test = np.diff(X_test.indptr) > 0
         has_train = np.diff(X_train.indptr) > 0
         self.users = np.where(has_test & has_train)[0]
-        self.truth = [set(X_test.indices[X_test.indptr[u]:X_test.indptr[u + 1]].tolist()) for u in self.users]
+        self.truth = [set(X_test.indices[X_test.indptr[u] : X_test.indptr[u + 1]].tolist()) for u in self.users]
         self.train_size = np.diff(X_train.indptr)[self.users]
         col = np.sqrt(np.asarray(X_train.power(2).sum(0)).ravel())
         self.item_norm = sp.csr_matrix(X_train.multiply(1.0 / np.maximum(col, 1e-12)).T.tocsr())
@@ -59,9 +60,14 @@ def prepare(df: pd.DataFrame, protocol: str, test_frac: float = 0.2, seed: int =
     train, test, info = split(df, protocol, test_frac, seed)
     sub, valid, vinfo = split(train, protocol, test_frac, seed + 1)
     enc = Interactions.from_frame(train)
-    info = {**info, "validation": vinfo, "n_users": enc.n_users, "n_items": enc.n_items,
-            "train_interactions": int(len(train.drop_duplicates(["user", "item"]))),
-            "test_interactions": int(len(test))}
+    info = {
+        **info,
+        "validation": vinfo,
+        "n_users": enc.n_users,
+        "n_items": enc.n_items,
+        "train_interactions": int(len(train.drop_duplicates(["user", "item"]))),
+        "test_interactions": int(len(test)),
+    }
     return Prepared(enc, enc.matrix(train), enc.matrix(test), enc.matrix(sub), enc.matrix(valid), info, train, test)
 
 

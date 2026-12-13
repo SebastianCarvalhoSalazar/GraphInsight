@@ -79,7 +79,7 @@ def load_gui() -> ModuleType:
     except ImportError as e:  # ModuleNotFoundError de PySimpleGUI o de tkinter
         raise GuiUnavailableError(
             f"La interfaz gráfica no está disponible ({e}). Instale el extra con "
-            "pip install -e \".[gui]\" y use un Python con tkinter (en Ubuntu: apt install python3-tk). "
+            'pip install -e ".[gui]" y use un Python con tkinter (en Ubuntu: apt install python3-tk). '
             "Sin interfaz gráfica: graphinsight recommend --input <archivo.csv>."
         ) from e
     return sg
@@ -95,14 +95,25 @@ def build_window(sg: ModuleType, output_dir: str | Path = "output") -> Any:
     algorithms = available_algorithms()
     layout = [
         [sg.Text("Recomendaciones a partir de un CSV source;target", font=(FONT[0], 14))],
-        [sg.Text("Archivo CSV", size=(16, 1)), sg.Input(key="-INPUT-", size=(40, 1)),
-         sg.FileBrowse("Examinar", file_types=(("CSV", "*.csv"),))],
-        [sg.Text("Algoritmo", size=(16, 1)),
-         sg.Combo(algorithms, default_value=DEFAULT_ALGORITHM, key="-ALGORITHM-", readonly=True, size=(38, 1))],
-        [sg.Text("Recomendaciones", size=(16, 1)), sg.Input(str(DEFAULT_K), key="-K-", size=(6, 1)),
-         sg.Text("por cliente (vacío: todas con «original»)")],
-        [sg.Text("Carpeta de salida", size=(16, 1)), sg.Input(str(output_dir), key="-OUTPUT-", size=(40, 1)),
-         sg.FolderBrowse("Elegir")],
+        [
+            sg.Text("Archivo CSV", size=(16, 1)),
+            sg.Input(key="-INPUT-", size=(40, 1)),
+            sg.FileBrowse("Examinar", file_types=(("CSV", "*.csv"),)),
+        ],
+        [
+            sg.Text("Algoritmo", size=(16, 1)),
+            sg.Combo(algorithms, default_value=DEFAULT_ALGORITHM, key="-ALGORITHM-", readonly=True, size=(38, 1)),
+        ],
+        [
+            sg.Text("Recomendaciones", size=(16, 1)),
+            sg.Input(str(DEFAULT_K), key="-K-", size=(6, 1)),
+            sg.Text("por cliente (vacío: todas con «original»)"),
+        ],
+        [
+            sg.Text("Carpeta de salida", size=(16, 1)),
+            sg.Input(str(output_dir), key="-OUTPUT-", size=(40, 1)),
+            sg.FolderBrowse("Elegir"),
+        ],
         [sg.Button("Recomendar", key="-RUN-", size=(14, 1)), sg.Button("Salir", size=(14, 1))],
         [sg.Text("", key="-STATUS-", size=(70, 2))],
     ]

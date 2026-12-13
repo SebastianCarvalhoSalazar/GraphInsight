@@ -66,9 +66,7 @@ def test_default_algorithm_is_ease(df):
     rec = res.recommendations
     assert res.similar_users is None
     assert list(rec.columns[:DEFAULT_K]) == list(range(DEFAULT_K))
-    assert list(rec.columns[DEFAULT_K:]) == [f"puntuacion_{i}" for i in range(10)] + [
-        f"porque_{i}" for i in range(10)
-    ]
+    assert list(rec.columns[DEFAULT_K:]) == [f"puntuacion_{i}" for i in range(10)] + [f"porque_{i}" for i in range(10)]
     assert len(rec) == df["source"].nunique()  # ningún usuario omitido
     seen = df.groupby("source")["target"].apply(set)
     for u, row in rec[list(range(DEFAULT_K))].iterrows():  # nunca recomienda algo que ya tiene
@@ -161,9 +159,7 @@ def test_details_item_item_match_model(df, algorithm):
 
 
 def test_details_original_is_neighbour_count_and_graphknn_fallback_is_zero():
-    df = pd.DataFrame(
-        {"source": ["U1", "U2", "U2", "U3", "U3", "U3"], "target": ["P1", "P2", "P3", "P2", "P3", "P4"]}
-    )
+    df = pd.DataFrame({"source": ["U1", "U2", "U2", "U3", "U3", "U3"], "target": ["P1", "P2", "P3", "P2", "P3", "P4"]})
     rec = recommend(df, "original", k=3).recommendations
     assert rec.loc["U2", 0] == "P4" and rec.loc["U2", "puntuacion_0"] == 1  # un vecino (U3) lo tiene
     assert "porque_0" not in rec.columns  # el original no es un modelo producto–producto

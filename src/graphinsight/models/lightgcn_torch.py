@@ -25,6 +25,7 @@ Con ``fast=False`` se usa autograd estándar (para medir el efecto de las optimi
 
 El módulo se puede importar sin PyTorch; ``fit`` lo requiere.
 """
+
 from __future__ import annotations
 
 import warnings
@@ -48,10 +49,31 @@ class LightGCNTorch(Recommender):
     name = "lightgcn_torch"
     stochastic = True
 
-    def __init__(self, dim=64, layers=3, lr=5e-3, reg=1e-4, epochs=100, batch_size=4096, seed=0,
-                 threads=None, device="cpu", fast=True):
-        super().__init__(dim=dim, layers=layers, lr=lr, reg=reg, epochs=epochs, batch_size=batch_size,
-                         seed=seed, threads=threads, device=device, fast=fast)
+    def __init__(
+        self,
+        dim=64,
+        layers=3,
+        lr=5e-3,
+        reg=1e-4,
+        epochs=100,
+        batch_size=4096,
+        seed=0,
+        threads=None,
+        device="cpu",
+        fast=True,
+    ):
+        super().__init__(
+            dim=dim,
+            layers=layers,
+            lr=lr,
+            reg=reg,
+            epochs=epochs,
+            batch_size=batch_size,
+            seed=seed,
+            threads=threads,
+            device=device,
+            fast=fast,
+        )
 
     # ------------------------------------------------------------------ grafo
     def _adjacency(self, X: sp.csr_matrix):
@@ -60,10 +82,14 @@ class LightGCNTorch(Recommender):
         A.sort_indices()
         with warnings.catch_warnings():  # aviso de PyTorch: "Sparse CSR tensor support is in beta state"
             warnings.simplefilter("ignore", UserWarning)
-            return torch.sparse_csr_tensor(torch.from_numpy(A.indptr.astype(np.int64)),
-                                           torch.from_numpy(A.indices.astype(np.int64)),
-                                           torch.from_numpy(A.data.astype(np.float32)),
-                                           size=A.shape, device=self.params["device"], check_invariants=True)
+            return torch.sparse_csr_tensor(
+                torch.from_numpy(A.indptr.astype(np.int64)),
+                torch.from_numpy(A.indices.astype(np.int64)),
+                torch.from_numpy(A.data.astype(np.float32)),
+                size=A.shape,
+                device=self.params["device"],
+                check_invariants=True,
+            )
 
     def _spmm(self, E):
         if not self.params.get("fast", True):
@@ -132,12 +158,13 @@ class LightGCNTorch(Recommender):
             perm = rng.permutation(len(pu))
             tot = 0.0
             for s in range(0, len(perm), p["batch_size"]):
-                b = perm[s:s + p["batch_size"]]
+                b = perm[s : s + p["batch_size"]]
                 u, i = pu[b], pi[b]
                 j = sampler._sample_negatives(u, rng)
                 opt.zero_grad(set_to_none=True)
-                loss = self.loss(E0, torch.from_numpy(u).to(dev), torch.from_numpy(i).to(dev),
-                                 torch.from_numpy(j).to(dev))
+                loss = self.loss(
+                    E0, torch.from_numpy(u).to(dev), torch.from_numpy(i).to(dev), torch.from_numpy(j).to(dev)
+                )
                 loss.backward()
                 opt.step()
                 tot += float(loss.detach()) * len(b)
@@ -153,7 +180,7 @@ class LightGCNTorch(Recommender):
         with torch.no_grad():
             E = self.propagate(E0).cpu().numpy()
             self.E0 = E0.detach().cpu().numpy()
-        self.U, self.V = E[: self.n_users], E[self.n_users:]
+        self.U, self.V = E[: self.n_users], E[self.n_users :]
 
     def score(self, users):
         return self.U[users] @ self.V.T

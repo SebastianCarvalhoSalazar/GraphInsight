@@ -10,6 +10,7 @@
   como la propagación es lineal, E = S·E0 con S = Σ_k α_k Â^k simétrica, y el gradiente respecto a
   E0 es S·∂L/∂E (verificado con diferencias finitas en tests/test_models.py).
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -99,8 +100,10 @@ class LightGCN(Recommender):
         x = np.sum(eu * (ei - ej), 1)
         B = len(u)
         reg = self.params["reg"]
-        loss = np.mean(np.logaddexp(0.0, -x)) + 0.5 * reg * (
-            np.sum(E0[u] ** 2) + np.sum(E0[nu + i] ** 2) + np.sum(E0[nu + j] ** 2)) / B
+        loss = (
+            np.mean(np.logaddexp(0.0, -x))
+            + 0.5 * reg * (np.sum(E0[u] ** 2) + np.sum(E0[nu + i] ** 2) + np.sum(E0[nu + j] ** 2)) / B
+        )
         g = (-1.0 / (1.0 + np.exp(x)) / B)[:, None]  # dL/dx
         dE = np.zeros_like(E0)
         np.add.at(dE, u, g * (ei - ej))
@@ -135,7 +138,8 @@ class LightGCN(Recommender):
         coo = X.tocoo()
         pu, pi = coo.row.astype(np.int64), coo.col.astype(np.int64)
         self.pos_keys = np.sort(pu * self.n_items + pi)
-        m = np.zeros_like(E0); v = np.zeros_like(E0)
+        m = np.zeros_like(E0)
+        v = np.zeros_like(E0)
         b1, b2, eps, t = 0.9, 0.999, 1e-8, 0
         self.history = []
         checkpoints = set(checkpoints or [])
@@ -143,14 +147,14 @@ class LightGCN(Recommender):
             perm = rng.permutation(len(pu))
             tot = 0.0
             for s in range(0, len(perm), p["batch_size"]):
-                b = perm[s:s + p["batch_size"]]
+                b = perm[s : s + p["batch_size"]]
                 u, i = pu[b], pi[b]
                 j = self._sample_negatives(u, rng)
                 loss, g = self.loss_and_grad(E0, u, i, j)
                 t += 1
                 m = b1 * m + (1 - b1) * g
                 v = b2 * v + (1 - b2) * g * g
-                E0 -= p["lr"] * (m / (1 - b1 ** t)) / (np.sqrt(v / (1 - b2 ** t)) + eps)
+                E0 -= p["lr"] * (m / (1 - b1**t)) / (np.sqrt(v / (1 - b2**t)) + eps)
                 tot += loss * len(b)
             self.history.append({"epoch": epoch, "bpr_loss": tot / len(perm)})
             if epoch in checkpoints and callback is not None:
@@ -162,7 +166,7 @@ class LightGCN(Recommender):
     def _finalize(self, E0):
         E = self.propagate(E0)
         self.E0 = E0
-        self.U, self.V = E[: self.n_users], E[self.n_users:]
+        self.U, self.V = E[: self.n_users], E[self.n_users :]
 
     def score(self, users):
         return self.U[users] @ self.V.T

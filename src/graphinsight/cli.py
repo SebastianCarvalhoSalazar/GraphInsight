@@ -37,11 +37,15 @@ def build_parser() -> argparse.ArgumentParser:
     rec.add_argument("--input", required=True, help="CSV con columnas source (cliente) y target (producto)")
     rec.add_argument("--output-dir", default="output", help="carpeta de salida (por defecto: output)")
     rec.add_argument(
-        "--algorithm", default=DEFAULT_ALGORITHM, choices=available_algorithms(),
+        "--algorithm",
+        default=DEFAULT_ALGORITHM,
+        choices=available_algorithms(),
         help=f"por defecto: {DEFAULT_ALGORITHM}",
     )
     rec.add_argument(
-        "--k", type=int, default=None,
+        "--k",
+        type=int,
+        default=None,
         help="nº de recomendaciones por cliente (por defecto 10; con original, todas)",
     )
     rec.add_argument("--sep", default=";", help="delimitador del CSV (por defecto ';')")

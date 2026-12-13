@@ -6,6 +6,7 @@
 Salida: results/references_verification.json (título, autores, venue, año).
 Uso:  python experiments/verify_references.py [--cafile RUTA]
 """
+
 import argparse, json, ssl, time, urllib.error, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -66,26 +67,39 @@ def get(url, ctx, retries=4):
 
 def crossref(doi, ctx):
     m = json.loads(get(f"https://api.crossref.org/works/{doi}", ctx))["message"]
-    date = (m.get("published-print") or m.get("published-online") or m.get("issued") or {}).get("date-parts", [[None]])[0]
-    return {"title": (m.get("title") or [""])[0],
-            "authors": [f"{a.get('given', '')} {a.get('family', '')}".strip() for a in m.get("author", [])],
-            "venue": (m.get("container-title") or [""])[0] or m.get("publisher", ""),
-            "year": date[0], "url": f"https://doi.org/{doi}"}
+    date = (m.get("published-print") or m.get("published-online") or m.get("issued") or {}).get("date-parts", [[None]])[
+        0
+    ]
+    return {
+        "title": (m.get("title") or [""])[0],
+        "authors": [f"{a.get('given', '')} {a.get('family', '')}".strip() for a in m.get("author", [])],
+        "venue": (m.get("container-title") or [""])[0] or m.get("publisher", ""),
+        "year": date[0],
+        "url": f"https://doi.org/{doi}",
+    }
 
 
 def arxiv(aid, ctx):
     ns = {"a": "http://www.w3.org/2005/Atom", "x": "http://arxiv.org/schemas/atom"}
     e = ET.fromstring(get(f"https://export.arxiv.org/api/query?id_list={aid}", ctx)).find("a:entry", ns)
-    jr = e.find("x:journal_ref", ns); doi = e.find("x:doi", ns); cm = e.find("x:comment", ns)
-    return {"title": " ".join(e.find("a:title", ns).text.split()),
-            "authors": [a.find("a:name", ns).text for a in e.findall("a:author", ns)],
-            "venue": jr.text if jr is not None else "", "comment": cm.text if cm is not None else "",
-            "doi": doi.text if doi is not None else "", "year": int(e.find("a:published", ns).text[:4]),
-            "url": f"https://arxiv.org/abs/{aid}"}
+    jr = e.find("x:journal_ref", ns)
+    doi = e.find("x:doi", ns)
+    cm = e.find("x:comment", ns)
+    return {
+        "title": " ".join(e.find("a:title", ns).text.split()),
+        "authors": [a.find("a:name", ns).text for a in e.findall("a:author", ns)],
+        "venue": jr.text if jr is not None else "",
+        "comment": cm.text if cm is not None else "",
+        "doi": doi.text if doi is not None else "",
+        "year": int(e.find("a:published", ns).text[:4]),
+        "url": f"https://arxiv.org/abs/{aid}",
+    }
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--cafile"); a = ap.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cafile")
+    a = ap.parse_args()
     ctx = ssl.create_default_context(cafile=a.cafile)
     path = Path("results/references_verification.json")
     out = json.loads(path.read_text()) if path.exists() else {}
@@ -93,8 +107,12 @@ def main():
         if out.get(key, {}).get("status") == "VERIFIED":
             continue  # ya verificada en una ejecución previa
         try:
-            out[key] = {"status": "VERIFIED", "source": kind, "id": ident,
-                        **(crossref(ident, ctx) if kind == "doi" else arxiv(ident, ctx))}
+            out[key] = {
+                "status": "VERIFIED",
+                "source": kind,
+                "id": ident,
+                **(crossref(ident, ctx) if kind == "doi" else arxiv(ident, ctx)),
+            }
         except Exception as ex:  # se documenta, no se inventa
             out[key] = {"status": "UNVERIFIED", "source": kind, "id": ident, "error": repr(ex)}
         print(key, out[key]["status"], out[key].get("title", out[key].get("error"))[:90])

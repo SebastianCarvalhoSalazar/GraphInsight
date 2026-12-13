@@ -7,6 +7,7 @@ construcción de matrices dispersas se hace con :class:`Interactions`.
 Los datasets públicos NO se versionan (sus licencias prohíben redistribuirlos); se descargan con
 ``python experiments/download_data.py`` en ``data/raw``.
 """
+
 from __future__ import annotations
 
 import os
@@ -16,7 +17,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
-
 
 
 def data_dir() -> Path:
@@ -39,8 +39,10 @@ def load_repo_csv(path, sep: str = ";") -> pd.DataFrame:
     df = pd.read_csv(path, sep=sep, dtype=str)
     missing = {"source", "target"} - set(df.columns)
     if missing:
-        raise ValueError(f"Faltan las columnas {sorted(missing)}; columnas leídas: {list(df.columns)} "
-                         f"(delimitador esperado: '{sep}')")
+        raise ValueError(
+            f"Faltan las columnas {sorted(missing)}; columnas leídas: {list(df.columns)} "
+            f"(delimitador esperado: '{sep}')"
+        )
     return df.rename(columns={"source": "user", "target": "item"})[["user", "item"]]
 
 
@@ -52,8 +54,9 @@ def load_movielens(name: str = "ml-100k", min_rating: float | None = 4.0, root: 
     if name == "ml-100k":
         df = pd.read_csv(root / "ml-100k" / "u.data", sep="\t", names=["user", "item", "rating", "timestamp"])
     elif name == "ml-1m":
-        df = pd.read_csv(root / "ml-1m" / "ratings.dat", sep="::", engine="python",
-                         names=["user", "item", "rating", "timestamp"])
+        df = pd.read_csv(
+            root / "ml-1m" / "ratings.dat", sep="::", engine="python", names=["user", "item", "rating", "timestamp"]
+        )
     else:
         raise ValueError(name)
     if min_rating is not None:
@@ -69,8 +72,9 @@ def load_movielens_items(name: str = "ml-100k", root: Path = RAW) -> pd.DataFram
         it = pd.read_csv(root / "ml-100k" / "u.item", sep="|", names=cols, encoding="latin-1")
         it["genres"] = it[genres].apply(lambda r: "|".join(g for g in genres if r[g] == 1), axis=1)
         return it[["item", "title", "genres"]]
-    it = pd.read_csv(root / "ml-1m" / "movies.dat", sep="::", engine="python", names=["item", "title", "genres"],
-                     encoding="latin-1")
+    it = pd.read_csv(
+        root / "ml-1m" / "movies.dat", sep="::", engine="python", names=["item", "title", "genres"], encoding="latin-1"
+    )
     return it
 
 
@@ -141,9 +145,16 @@ class Interactions:
 def describe(df: pd.DataFrame) -> dict:
     """Estadísticas básicas para el inventario de datasets."""
     nu, ni, n = df.user.nunique(), df.item.nunique(), len(df.drop_duplicates(["user", "item"]))
-    ud = df.groupby("user").size(); idg = df.groupby("item").size()
+    ud = df.groupby("user").size()
+    idg = df.groupby("item").size()
     pop_sorted = np.sort(idg.to_numpy())[::-1]
     top20 = pop_sorted[: max(1, int(0.2 * ni))].sum() / pop_sorted.sum()
-    return {"users": int(nu), "items": int(ni), "interactions": int(n), "density_pct": 100 * n / (nu * ni),
-            "user_deg_median": float(ud.median()), "item_deg_median": float(idg.median()),
-            "share_of_interactions_top20pct_items": float(top20)}
+    return {
+        "users": int(nu),
+        "items": int(ni),
+        "interactions": int(n),
+        "density_pct": 100 * n / (nu * ni),
+        "user_deg_median": float(ud.median()),
+        "item_deg_median": float(idg.median()),
+        "share_of_interactions_top20pct_items": float(top20),
+    }

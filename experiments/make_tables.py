@@ -1,7 +1,8 @@
 """Genera tablas Markdown a partir de results/ (results/tables/*.md) para la documentación.
 
-    python experiments/make_tables.py
+python experiments/make_tables.py
 """
+
 from __future__ import annotations
 
 import json
@@ -32,8 +33,10 @@ def main_table(name):
     S = pd.read_csv(p).sort_values("ndcg@10", ascending=False)
     sig = pd.read_csv(RES / name / "significance.csv") if (RES / name / "significance.csv").exists() else None
     best = S.iloc[0]["label"]
-    rows = ["| Modelo | NDCG@10 | Recall@20 | Precision@10 | MAP@10 | MRR@10 | HR@10 | Cobertura@10 | Gini@10 | Novedad@10 | ARP@10 | ILD@10 | Entrenar (s) | p vs mejor (Holm) |",
-            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    rows = [
+        "| Modelo | NDCG@10 | Recall@20 | Precision@10 | MAP@10 | MRR@10 | HR@10 | Cobertura@10 | Gini@10 | Novedad@10 | ARP@10 | ILD@10 | Entrenar (s) | p vs mejor (Holm) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
     for _, r in S.iterrows():
         p_best = "—"
         if sig is not None and r.label != best:
@@ -42,10 +45,12 @@ def main_table(name):
                 pv = q.p_holm.iloc[0]
                 p_best = "<0.001" if pv < 1e-3 else f"{pv:.3f}"
         lab = f"**{r.label}**" if r.label == best else r.label
-        rows.append(f"| {lab} | {fmt(r['ndcg@10'], r['ndcg@10_std'])} | {fmt(r['recall@20'])} | {fmt(r['precision@10'])} | "
-                    f"{fmt(r['map@10'])} | {fmt(r['mrr@10'])} | {fmt(r['hit_rate@10'])} | {fmt(r['coverage@10'], d=3)} | "
-                    f"{fmt(r['gini@10'], d=3)} | {fmt(r['novelty@10'], d=2)} | {r['arp@10']:.0f} | {fmt(r['ild@10'], d=3)} | "
-                    f"{r['fit_seconds']:.2f} | {p_best} |")
+        rows.append(
+            f"| {lab} | {fmt(r['ndcg@10'], r['ndcg@10_std'])} | {fmt(r['recall@20'])} | {fmt(r['precision@10'])} | "
+            f"{fmt(r['map@10'])} | {fmt(r['mrr@10'])} | {fmt(r['hit_rate@10'])} | {fmt(r['coverage@10'], d=3)} | "
+            f"{fmt(r['gini@10'], d=3)} | {fmt(r['novelty@10'], d=2)} | {r['arp@10']:.0f} | {fmt(r['ild@10'], d=3)} | "
+            f"{r['fit_seconds']:.2f} | {p_best} |"
+        )
     return "\n".join(rows)
 
 
@@ -72,7 +77,8 @@ def compact_table(datasets=DATASETS, suffix=""):
         cells = []
         for c in cols:
             if c not in data[l]:
-                cells.append("–"); continue
+                cells.append("–")
+                continue
             v, s = data[l][c]
             txt = fmt(v, s)
             cells.append(f"**{txt}**" if np.isclose(v, best[c]) else txt)
@@ -106,8 +112,10 @@ def ablation_table():
     if not cols:
         return None
     order = ["Original (repo)"] + sorted(l for l in data if l.startswith("A")) + ["MostPop"]
-    rows = ["| Variante | " + " | ".join(f"{c} NDCG@10 | {c} Cob.@10" for c in cols) + " | k elegido |",
-            "|---|" + "---|---|" * len(cols) + "---|"]
+    rows = [
+        "| Variante | " + " | ".join(f"{c} NDCG@10 | {c} Cob.@10" for c in cols) + " | k elegido |",
+        "|---|" + "---|---|" * len(cols) + "---|",
+    ]
     for l in order:
         if l not in data:
             continue
@@ -115,7 +123,8 @@ def ablation_table():
         for c in cols:
             r = data[l].get(c)
             if r is None:
-                cells += ["–", "–"]; continue
+                cells += ["–", "–"]
+                continue
             cells += [fmt(r["ndcg@10"]), fmt(r["coverage@10"], d=3)]
             k = json.loads(r["params"]).get("neighbors")
             if isinstance(k, int):
@@ -137,6 +146,7 @@ def corrections_table():
     if not cols:
         return None
     import scipy.stats as st
+
     order = ["Original (repo)"] + sorted(l for l in data if l.startswith("C")) + ["GraphKNN", "MostPop"]
     # Wilcoxon pareado por usuario (NDCG@10) de cada paso frente al anterior; GraphKNN frente
     # al original. Corrección de Holm dentro de cada escenario.
@@ -158,7 +168,8 @@ def corrections_table():
         cells = []
         for c in cols:
             if c not in data[l]:
-                cells.append("–"); continue
+                cells.append("–")
+                continue
             v = data[l][c]["ndcg@10"]
             ref = data["Original (repo)"][c]["ndcg@10"] if l == "GraphKNN" else prev.get(c)
             txt = fmt(v)
@@ -168,12 +179,16 @@ def corrections_table():
             if l.startswith(("Original (repo)", "C")):
                 prev[c] = v
         rows.append(f"| {l} | " + " | ".join(cells) + " |")
-    rows += ["", "| Parámetros elegidos en validación (GraphKNN) | " + " | ".join(cols) + " |",
-             "|---|" + "---|" * len(cols)]
+    rows += [
+        "",
+        "| Parámetros elegidos en validación (GraphKNN) | " + " | ".join(cols) + " |",
+        "|---|" + "---|" * len(cols),
+    ]
     keys = ["neighbors", "shrink", "iuf", "amplification"]
     for k in keys:
-        rows.append(f"| {k} | " + " | ".join(str(json.loads(data["GraphKNN"][c]["params"]).get(k, "–"))
-                                             for c in cols) + " |")
+        rows.append(
+            f"| {k} | " + " | ".join(str(json.loads(data["GraphKNN"][c]["params"]).get(k, "–")) for c in cols) + " |"
+        )
     return "\n".join(rows)
 
 
@@ -181,6 +196,7 @@ def graphknn_table():
     """GraphKNN en la ronda 2: posición, frente al mejor modelo (Holm del benchmark) y frente a UserKNN
     (Wilcoxon pareado por usuario, Holm entre escenarios)."""
     import scipy.stats as st
+
     rows, pv = [], []
     for short, title in SCENARIOS:
         d = RES / f"{short}_v2"
@@ -193,15 +209,23 @@ def graphknn_table():
         q = sig[(sig.reference == best) & (sig.model == "GraphKNN")]
         pu = np.load(d / "per_user.npz")
         pv.append(st.wilcoxon(pu["GraphKNN"], pu["UserKNN"]).pvalue)
-        rows.append([title, fmt(g["ndcg@10"]), f"{int(S.index[S.label == 'GraphKNN'][0]) + 1} / {len(S)}",
-                     f"{best} ({fmt(S.iloc[0]['ndcg@10'])})",
-                     f"{q['mean_diff_ndcg@10'].iloc[0]:+.4f}" if len(q) else "—",
-                     ("<0.001" if q.p_holm.iloc[0] < 1e-3 else f"{q.p_holm.iloc[0]:.3f}") if len(q) else "—",
-                     f"{float(np.mean(pu['GraphKNN'] - pu['UserKNN'])):+.4f}"])
+        rows.append(
+            [
+                title,
+                fmt(g["ndcg@10"]),
+                f"{int(S.index[S.label == 'GraphKNN'][0]) + 1} / {len(S)}",
+                f"{best} ({fmt(S.iloc[0]['ndcg@10'])})",
+                f"{q['mean_diff_ndcg@10'].iloc[0]:+.4f}" if len(q) else "—",
+                ("<0.001" if q.p_holm.iloc[0] < 1e-3 else f"{q.p_holm.iloc[0]:.3f}") if len(q) else "—",
+                f"{float(np.mean(pu['GraphKNN'] - pu['UserKNN'])):+.4f}",
+            ]
+        )
     if not rows:
         return None
-    out = ["| Escenario | GraphKNN NDCG@10 | Puesto | Mejor modelo | Δ vs mejor | p vs mejor (Holm) | Δ vs UserKNN | p vs UserKNN (Holm) |",
-           "|---|---|---|---|---|---|---|---|"]
+    out = [
+        "| Escenario | GraphKNN NDCG@10 | Puesto | Mejor modelo | Δ vs mejor | p vs mejor (Holm) | Δ vs UserKNN | p vs UserKNN (Holm) |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for r, q in zip(rows, holm(pv)):
         out.append("| " + " | ".join(r + ["<0.001" if q < 1e-3 else f"{q:.3f}"]) + " |")
     return "\n".join(out)
@@ -229,9 +253,13 @@ def csv_table(path, index, columns, value, d=4):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    out = {"compact_ndcg10.md": compact_table(), "ablation.md": ablation_table(),
-           "corrections.md": corrections_table(), "compact_ndcg10_v2.md": compact_table(SCENARIOS, "_v2"),
-           "graphknn_v2.md": graphknn_table()}
+    out = {
+        "compact_ndcg10.md": compact_table(),
+        "ablation.md": ablation_table(),
+        "corrections.md": corrections_table(),
+        "compact_ndcg10_v2.md": compact_table(SCENARIOS, "_v2"),
+        "graphknn_v2.md": graphknn_table(),
+    }
     for short, _ in SCENARIOS:
         out[f"{short}_v2_main.md"] = main_table(f"{short}_v2")
         out[f"{short}_v2_vs_original.md"] = significance_vs_original(f"{short}_v2")
@@ -244,8 +272,9 @@ def main():
         if lt.exists():
             df = pd.read_csv(lt).sort_values("tail_recall@20", ascending=False)
             out[f"{short}_long_tail.md"] = "\n".join(
-                ["| Modelo | Recall@20 en ítems de cola | Serendipity@10 |", "|---|---|---|"] +
-                [f"| {r.model} | {r['tail_recall@20']:.4f} | {r['serendipity@10']:.4f} |" for _, r in df.iterrows()])
+                ["| Modelo | Recall@20 en ítems de cola | Serendipity@10 |", "|---|---|---|"]
+                + [f"| {r.model} | {r['tail_recall@20']:.4f} | {r['serendipity@10']:.4f} |" for _, r in df.iterrows()]
+            )
     sc = RES / "scalability"
     for f in ("users", "items"):
         p = sc / f"{f}.csv"
@@ -253,12 +282,21 @@ def main():
             df = pd.read_csv(p)
             P = df.pivot_table(index="model", columns=f, values="total_s", aggfunc="first")
             out[f"scalability_{f}.md"] = "\n".join(
-                [f"| Modelo \\ {f} | " + " | ".join(f"{c:,}" for c in P.columns) + " |", "|---|" + "---|" * len(P.columns)] +
-                [f"| {i} | " + " | ".join("–" if pd.isna(v) else f"{v:.2f}" for v in r) + " |" for i, r in P.iterrows()])
+                [
+                    f"| Modelo \\ {f} | " + " | ".join(f"{c:,}" for c in P.columns) + " |",
+                    "|---|" + "---|" * len(P.columns),
+                ]
+                + [
+                    f"| {i} | " + " | ".join("–" if pd.isna(v) else f"{v:.2f}" for v in r) + " |"
+                    for i, r in P.iterrows()
+                ]
+            )
     if (sc / "memory.csv").exists():
         df = pd.read_csv(sc / "memory.csv")
-        out["scalability_memory.md"] = "\n".join(["| Modelo | Memoria pico (MB) |", "|---|---|"] +
-                                                 [f"| {r.model} | {r.peak_mb:.1f} |" for _, r in df.iterrows()])
+        out["scalability_memory.md"] = "\n".join(
+            ["| Modelo | Memoria pico (MB) |", "|---|---|"]
+            + [f"| {r.model} | {r.peak_mb:.1f} |" for _, r in df.iterrows()]
+        )
     for k, v in out.items():
         if v:
             (OUT / k).write_text(v + "\n")

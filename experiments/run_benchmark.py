@@ -19,6 +19,7 @@ Reutilización: un modelo con ``"reuse_from": "<resultado previo>"`` no se re-en
 tuning, su resumen de test, sus métricas por usuario y sus recomendaciones del resultado previo. Solo
 se permite si el split es idéntico (mismo split_info.json y mismos usuarios de test); si no, error.
 """
+
 from __future__ import annotations
 
 import os
@@ -53,11 +54,19 @@ def environment() -> dict:
         commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     except Exception:  # noqa: BLE001
         commit = "unknown"
-    env = {"python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__,
-           "pandas": pd.__version__, "platform": platform.platform(), "processor": platform.processor(),
-           "git_commit": commit, "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    env = {
+        "python": sys.version.split()[0],
+        "numpy": np.__version__,
+        "scipy": scipy.__version__,
+        "pandas": pd.__version__,
+        "platform": platform.platform(),
+        "processor": platform.processor(),
+        "git_commit": commit,
+        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
     try:  # dependencia opcional (LightGCN con PyTorch)
         import torch
+
         env["torch"] = torch.__version__
     except ImportError:
         pass
@@ -107,8 +116,14 @@ def tune(spec, P, ev, sel, log):
 
             fit_s = timed_fit(model, P.X_sub, checkpoints=vals, callback=cb)
             for step, r in found.items():
-                rows.append({"label": spec["label"], "params": json.dumps({**params, ckpt["param"]: step}),
-                             "fit_seconds_total": fit_s, **r})
+                rows.append(
+                    {
+                        "label": spec["label"],
+                        "params": json.dumps({**params, ckpt["param"]: step}),
+                        "fit_seconds_total": fit_s,
+                        **r,
+                    }
+                )
         else:
             model = build(spec["model"], **params)
             fit_s = timed_fit(model, P.X_sub)
@@ -137,7 +152,8 @@ def main(cfg_path):
 
     def log(msg):
         print(msg, flush=True)
-        logf.write(msg + "\n"); logf.flush()
+        logf.write(msg + "\n")
+        logf.flush()
 
     (out / "config.json").write_text(json.dumps(cfg, indent=1))
     (out / "environment.json").write_text(json.dumps(environment(), indent=1))
@@ -157,10 +173,15 @@ def main(cfg_path):
             continue
         if spec.get("reuse_from"):
             row, rows, pu_l, rec_l, bp = load_reused(spec["reuse_from"], spec["label"], info, ev_test.users)
-            summary.append(row); tuning += rows; per_user[spec["label"]] = pu_l; recs[spec["label"]] = rec_l
+            summary.append(row)
+            tuning += rows
+            per_user[spec["label"]] = pu_l
+            recs[spec["label"]] = rec_l
             best_params[spec["label"]] = bp
-            log(f"== {spec['label']} (reutilizado de results/{spec['reuse_from']}, split idéntico) "
-                f"ndcg@10={row['ndcg@10']:.4f}")
+            log(
+                f"== {spec['label']} (reutilizado de results/{spec['reuse_from']}, split idéntico) "
+                f"ndcg@10={row['ndcg@10']:.4f}"
+            )
             continue
         log(f"== {spec['label']}")
         rows = tune(spec, P, ev_valid, sel, log)
@@ -179,23 +200,31 @@ def main(cfg_path):
             res["metrics"]["fit_seconds"] = fit_s
             runs.append(res)
         M = pd.DataFrame([r["metrics"] for r in runs])
-        row = {"label": spec["label"], "model": spec["model"], "params": json.dumps(params), "n_seeds": len(runs),
-               f"valid_{sel}": best[sel]}
+        row = {
+            "label": spec["label"],
+            "model": spec["model"],
+            "params": json.dumps(params),
+            "n_seeds": len(runs),
+            f"valid_{sel}": best[sel],
+        }
         for c in M.columns:
             row[c] = M[c].mean()
             row[c + "_std"] = M[c].std(ddof=0) if len(runs) > 1 else 0.0
         summary.append(row)
         per_user[spec["label"]] = np.mean([r["per_user"]["ndcg@10"] for r in runs], 0)
         recs[spec["label"]] = runs[0]["recs"].astype(np.int32)
-        log(f"   TEST {spec['label']}: ndcg@10={row['ndcg@10']:.4f}±{row['ndcg@10_std']:.4f} "
-            f"recall@20={row['recall@20']:.4f} coverage@10={row['coverage@10']:.3f} fit={row['fit_seconds']:.2f}s")
+        log(
+            f"   TEST {spec['label']}: ndcg@10={row['ndcg@10']:.4f}±{row['ndcg@10_std']:.4f} "
+            f"recall@20={row['recall@20']:.4f} coverage@10={row['coverage@10']:.3f} fit={row['fit_seconds']:.2f}s"
+        )
 
     S = pd.DataFrame(summary).sort_values("ndcg@10", ascending=False)
     S.to_csv(out / "test_summary.csv", index=False)
     pd.DataFrame(tuning).to_csv(out / "tuning.csv", index=False)
     (out / "best_params.json").write_text(json.dumps(best_params, indent=1))
-    np.savez_compressed(out / "per_user.npz", users=ev_test.users, train_size=ev_test.train_size,
-                        **{k: v for k, v in per_user.items()})
+    np.savez_compressed(
+        out / "per_user.npz", users=ev_test.users, train_size=ev_test.train_size, **{k: v for k, v in per_user.items()}
+    )
     np.savez_compressed(out / "recs.npz", users=ev_test.users, **recs)
 
     # significancia: Wilcoxon pareado sobre NDCG@10 por usuario
@@ -214,14 +243,39 @@ def main(cfg_path):
             else:
                 p = st.wilcoxon(a, b, zero_method="wilcox").pvalue
             pv.append(p)
-            rows.append({"reference": ref, "model": l, "mean_diff_ndcg@10": float(diff.mean()),
-                         "wins": int((diff > 0).sum()), "losses": int((diff < 0).sum()), "p_value": float(p)})
+            rows.append(
+                {
+                    "reference": ref,
+                    "model": l,
+                    "mean_diff_ndcg@10": float(diff.mean()),
+                    "wins": int((diff > 0).sum()),
+                    "losses": int((diff < 0).sum()),
+                    "p_value": float(p),
+                }
+            )
         for r, pa in zip(rows, holm(pv)):
             r["p_holm"] = float(pa)
         sig += rows
     pd.DataFrame(sig).to_csv(out / "significance.csv", index=False)
-    log(S[["label", "ndcg@10", "ndcg@10_std", "recall@20", "precision@10", "map@10", "mrr@10", "hit_rate@10",
-           "coverage@10", "gini@10", "novelty@10", "arp@10", "fit_seconds"]].to_string(index=False))
+    log(
+        S[
+            [
+                "label",
+                "ndcg@10",
+                "ndcg@10_std",
+                "recall@20",
+                "precision@10",
+                "map@10",
+                "mrr@10",
+                "hit_rate@10",
+                "coverage@10",
+                "gini@10",
+                "novelty@10",
+                "arp@10",
+                "fit_seconds",
+            ]
+        ].to_string(index=False)
+    )
     logf.close()
 
 

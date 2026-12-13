@@ -3,6 +3,7 @@
 Se usa sólo en tests para verificar que la implementación vectorizada es equivalente.
 Devuelve, por usuario, el Counter de productos recomendados (lo que el original ordenaba).
 """
+
 from collections import Counter, defaultdict
 
 import networkx as nx

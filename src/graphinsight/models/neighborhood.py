@@ -29,6 +29,7 @@ cambia el ranking, por eso 'overlap' usa el conteo directamente. La equivalencia
 ``graph_knn`` (GraphKNN) es el algoritmo original con sus defectos corregidos (hallazgos F02–F05 y
 F17 de docs/AUDITORIA.md): ver docs/GRAPHKNN.md.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -40,11 +41,27 @@ from .base import Recommender, keep_topk_per_row
 class UserNeighborhood(Recommender):
     name = "user_neighborhood"
 
-    def __init__(self, similarity="overlap", neighbors="max_ties", weighting="count", allow_zero=True,
-                 fallback="none", shrink=0.0, iuf=False, amplification=1.0):
-        super().__init__(similarity=similarity, neighbors=neighbors, weighting=weighting,
-                         allow_zero=allow_zero, fallback=fallback, shrink=shrink, iuf=iuf,
-                         amplification=amplification)
+    def __init__(
+        self,
+        similarity="overlap",
+        neighbors="max_ties",
+        weighting="count",
+        allow_zero=True,
+        fallback="none",
+        shrink=0.0,
+        iuf=False,
+        amplification=1.0,
+    ):
+        super().__init__(
+            similarity=similarity,
+            neighbors=neighbors,
+            weighting=weighting,
+            allow_zero=allow_zero,
+            fallback=fallback,
+            shrink=shrink,
+            iuf=iuf,
+            amplification=amplification,
+        )
 
     def fit(self, X):
         self.X = sp.csr_matrix(X, dtype=np.float32)
@@ -160,4 +177,5 @@ def graph_knn(**overrides) -> UserNeighborhood:
     Los valores por defecto son los de graphinsight/presets.py (preset 'graphknn').
     """
     from ..presets import PRESETS
+
     return UserNeighborhood(**{**PRESETS["graphknn"][1], **overrides})

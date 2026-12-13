@@ -15,6 +15,7 @@ Por eso los datos NO se versionan en este repositorio (data/raw está en .gitign
 Nota sobre TLS: files.grouplens.org encadena su certificado a "emSign Root CA - G1", presente en el
 almacén de Mozilla (paquete `certifi`). Si su sistema no lo incluye, pase --cafile con un bundle que sí.
 """
+
 import argparse
 import hashlib
 import ssl
@@ -27,8 +28,11 @@ BASE = "https://files.grouplens.org/datasets"
 DATASETS = {
     "ml-100k": (f"{BASE}/movielens/ml-100k.zip", "md5-url", f"{BASE}/movielens/ml-100k.zip.md5"),
     "ml-1m": (f"{BASE}/movielens/ml-1m.zip", "md5-url", f"{BASE}/movielens/ml-1m.zip.md5"),
-    "lastfm-2k": (f"{BASE}/hetrec2011/hetrec2011-lastfm-2k.zip", "sha256",
-                  "6738f48195667ff03caaab4d32ca9a3133d8cc026b7c3cdaf6ce1010e913c59c"),
+    "lastfm-2k": (
+        f"{BASE}/hetrec2011/hetrec2011-lastfm-2k.zip",
+        "sha256",
+        "6738f48195667ff03caaab4d32ca9a3133d8cc026b7c3cdaf6ce1010e913c59c",
+    ),
 }
 UA = {"User-Agent": "graphinsight-data-download/1.0"}
 
@@ -55,7 +59,7 @@ def main():
         else:
             expected, got = ref, hashlib.sha256(blob).hexdigest()
         status = "OK" if got == expected else "NO COINCIDE"
-        print(f"{name}: {len(blob)/1e6:.1f} MB, {kind} {status} ({got})")
+        print(f"{name}: {len(blob) / 1e6:.1f} MB, {kind} {status} ({got})")
         if status != "OK" and kind == "md5-url":
             raise SystemExit(f"Checksum oficial no coincide para {name}: abortando")
         zpath = RAW / Path(url).name

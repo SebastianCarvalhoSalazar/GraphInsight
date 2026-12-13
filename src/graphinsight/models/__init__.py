@@ -1,4 +1,5 @@
 """Registro de modelos disponibles (nombre -> clase)."""
+
 from .baselines import MostPopular, RandomRec
 from .factorization import IALS
 from .graph import LightGCN, P3alpha, RP3beta
@@ -24,5 +25,18 @@ def build(name: str, **params):
     return REGISTRY[name](**params)
 
 
-__all__ = ["REGISTRY", "build", "original_repo_algorithm", "MostPopular", "RandomRec", "UserNeighborhood",
-           "ItemKNN", "P3alpha", "RP3beta", "EASE", "IALS", "LightGCN", "LightGCNTorch"]
+__all__ = [
+    "REGISTRY",
+    "build",
+    "original_repo_algorithm",
+    "MostPopular",
+    "RandomRec",
+    "UserNeighborhood",
+    "ItemKNN",
+    "P3alpha",
+    "RP3beta",
+    "EASE",
+    "IALS",
+    "LightGCN",
+    "LightGCNTorch",
+]

@@ -6,8 +6,13 @@ from graphinsight.splits import global_temporal_split, random_user_holdout, temp
 
 def _toy(n_users=30, n_items=40, n=600, seed=0):
     rng = np.random.default_rng(seed)
-    df = pd.DataFrame({"user": rng.integers(0, n_users, n), "item": rng.integers(0, n_items, n),
-                       "timestamp": rng.integers(0, 10_000, n)})
+    df = pd.DataFrame(
+        {
+            "user": rng.integers(0, n_users, n),
+            "item": rng.integers(0, n_items, n),
+            "timestamp": rng.integers(0, 10_000, n),
+        }
+    )
     return df.drop_duplicates(["user", "item"])
 
 
@@ -30,8 +35,9 @@ def test_split_is_deterministic():
     df = _toy()
     a = temporal_user_holdout(df, 0.2)[1]
     b = temporal_user_holdout(df.sample(frac=1, random_state=3), 0.2)[1]
-    pd.testing.assert_frame_equal(a.sort_values(["user", "item"]).reset_index(drop=True),
-                                  b.sort_values(["user", "item"]).reset_index(drop=True))
+    pd.testing.assert_frame_equal(
+        a.sort_values(["user", "item"]).reset_index(drop=True), b.sort_values(["user", "item"]).reset_index(drop=True)
+    )
     r1 = random_user_holdout(df, 0.2, seed=7)[1]
     r2 = random_user_holdout(df, 0.2, seed=7)[1]
     pd.testing.assert_frame_equal(r1, r2)

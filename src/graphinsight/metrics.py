@@ -15,6 +15,7 @@ Definiciones por usuario (R = ítems relevantes, rel_j = 1 si el ítem en la pos
     MAP@K       = Σ_j Precision@j · rel_j / min(|R|, K)
     MRR@K       = 1 / rango del primer acierto (0 si no hay acierto en el top-K)
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -48,8 +49,13 @@ def ranking_metrics(recs: np.ndarray, truth: list[set], ks=(5, 10, 20)) -> dict[
     return out
 
 
-def beyond_accuracy(recs: np.ndarray, X_train: sp.csr_matrix, k: int = 10, head_frac: float = 0.2,
-                    item_norm: sp.csr_matrix | None = None) -> dict[str, float]:
+def beyond_accuracy(
+    recs: np.ndarray,
+    X_train: sp.csr_matrix,
+    k: int = 10,
+    head_frac: float = 0.2,
+    item_norm: sp.csr_matrix | None = None,
+) -> dict[str, float]:
     """Cobertura, concentración (Gini), novedad, popularidad media, cola larga y diversidad intra-lista.
 
     - coverage@K: fracción del catálogo que aparece en algún top-K.
@@ -85,11 +91,15 @@ def beyond_accuracy(recs: np.ndarray, X_train: sp.csr_matrix, k: int = 10, head_
         G = (V @ V.T).toarray()
         m = len(it)
         ild.append(1.0 - (G.sum() - np.trace(G)) / (m * (m - 1)))
-    return {f"coverage@{k}": float((counts > 0).sum() / n_items), f"gini@{k}": float(gini),
-            f"novelty@{k}": float(np.mean(-np.log2(p))), f"arp@{k}": float(pop[flat].mean()),
-            f"long_tail_share@{k}": float(np.mean([x not in head for x in flat])),
-            f"ild@{k}": float(np.mean(ild)) if ild else float("nan"),
-            f"empty_slots@{k}": float(1 - valid.mean())}
+    return {
+        f"coverage@{k}": float((counts > 0).sum() / n_items),
+        f"gini@{k}": float(gini),
+        f"novelty@{k}": float(np.mean(-np.log2(p))),
+        f"arp@{k}": float(pop[flat].mean()),
+        f"long_tail_share@{k}": float(np.mean([x not in head for x in flat])),
+        f"ild@{k}": float(np.mean(ild)) if ild else float("nan"),
+        f"empty_slots@{k}": float(1 - valid.mean()),
+    }
 
 
 def serendipity(recs: np.ndarray, truth: list[set], baseline_recs: np.ndarray, k: int = 10) -> np.ndarray:

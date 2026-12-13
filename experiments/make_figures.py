@@ -7,6 +7,7 @@ en el algoritmo original (naranja) y en el mejor modelo (azul), un único eje Y 
 rejilla fina y recesiva, etiquetas directas selectivas. Las cifras exactas están en las tablas de
 docs/EXPERIMENTOS.md (vista tabular de cada figura).
 """
+
 from __future__ import annotations
 
 import json
@@ -30,14 +31,30 @@ BLUE_RAMP = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]  # ordinal (K = 0..3)
 DATASETS = [("ml100k", "MovieLens 100K"), ("ml1m", "MovieLens 1M"), ("lastfm", "Last.fm 2K")]
 ORIG, POP = "Original (repo)", "MostPop"
 
-plt.rcParams.update({
-    "figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
-    "font.size": 9.5, "axes.titlesize": 10.5, "axes.titleweight": "bold", "axes.labelcolor": TEXT2,
-    "text.color": TEXT, "xtick.color": TEXT2, "ytick.color": TEXT2, "axes.edgecolor": GRID,
-    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
-    "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 2,
-    "lines.solid_capstyle": "round", "legend.frameon": False,
-})
+plt.rcParams.update(
+    {
+        "figure.facecolor": "white",
+        "axes.facecolor": "white",
+        "savefig.facecolor": "white",
+        "font.size": 9.5,
+        "axes.titlesize": 10.5,
+        "axes.titleweight": "bold",
+        "axes.labelcolor": TEXT2,
+        "text.color": TEXT,
+        "xtick.color": TEXT2,
+        "ytick.color": TEXT2,
+        "axes.edgecolor": GRID,
+        "axes.grid": True,
+        "grid.color": GRID,
+        "grid.linewidth": 0.8,
+        "axes.axisbelow": True,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "lines.linewidth": 2,
+        "lines.solid_capstyle": "round",
+        "legend.frameon": False,
+    }
+)
 
 
 def save(fig, name):
@@ -77,6 +94,7 @@ def _spread_end_labels(fig, ax, anns, gap_pt=9.0):
 def _place_scatter_labels(fig, ax, anns, keep=None):
     """Coloca cada etiqueta en la posición candidata con menos choques con otras etiquetas y puntos."""
     from matplotlib.text import Text
+
     fig.canvas.draw()
     r = fig.canvas.get_renderer()
 
@@ -86,9 +104,20 @@ def _place_scatter_labels(fig, ax, anns, keep=None):
 
     pts = [ax.transData.transform(a.xy) for a in anns]
     # la primera posición va pegada al punto; las demás, alejadas para que la línea guía sea visible
-    cands = [(4, 3, "left"), (-4, 3, "right"), (12, -16, "left"), (-12, -16, "right"), (12, 14, "left"),
-             (-12, 14, "right"), (16, -28, "left"), (-16, -28, "right"), (16, 26, "left"),
-             (-16, 26, "right"), (20, -40, "left"), (-20, -40, "right")]
+    cands = [
+        (4, 3, "left"),
+        (-4, 3, "right"),
+        (12, -16, "left"),
+        (-12, -16, "right"),
+        (12, 14, "left"),
+        (-12, 14, "right"),
+        (16, -28, "left"),
+        (-16, -28, "right"),
+        (16, 26, "left"),
+        (-16, 26, "right"),
+        (20, -40, "left"),
+        (-20, -40, "right"),
+    ]
     placed = []
     # primero las etiquetas resaltadas (mejor, original, MostPop); una gris que no cabe sin chocar se
     # oculta (sus valores están en las tablas de docs/EXPERIMENTOS.md)
@@ -123,6 +152,7 @@ def _place_scatter_labels(fig, ax, anns, keep=None):
 # 1 -------------------------------------------------------------------------------------------
 def fig_degrees():
     from graphinsight.data import load_dataset
+
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
     for (short, title), c in zip(DATASETS, (BLUE, ORANGE, AQUA)):
         df = load_dataset({"ml100k": "ml-100k", "ml1m": "ml-1m", "lastfm": "lastfm-2k"}[short])
@@ -136,8 +166,9 @@ def fig_degrees():
         ax.set_xlabel("grado k")
     axes[0].set_ylabel("P(grado ≥ k)")
     axes[1].legend(loc="lower left")
-    fig.suptitle("Distribución de grados del grafo bipartito (CCDF, escala log-log)", x=0.01, ha="left",
-                 fontweight="bold")
+    fig.suptitle(
+        "Distribución de grados del grafo bipartito (CCDF, escala log-log)", x=0.01, ha="left", fontweight="bold"
+    )
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     save(fig, "fig_degree_distribution.png")
 
@@ -152,8 +183,14 @@ def fig_benchmark():
         best = S.iloc[-1]["label"]
         y = np.arange(len(S))
         cols = [color_for(l, best) for l in S.label]
-        ax.barh(y, S["ndcg@10"], xerr=S["ndcg@10_std"], height=0.55, color=cols,
-                error_kw={"ecolor": TEXT2, "elinewidth": 1, "capsize": 2})
+        ax.barh(
+            y,
+            S["ndcg@10"],
+            xerr=S["ndcg@10_std"],
+            height=0.55,
+            color=cols,
+            error_kw={"ecolor": TEXT2, "elinewidth": 1, "capsize": 2},
+        )
         ax.set_yticks(y, S.label)
         for yi, v in zip(y, S["ndcg@10"]):
             ax.text(v + S["ndcg@10"].max() * 0.02, yi, f"{v:.3f}", va="center", fontsize=8, color=TEXT2)
@@ -161,8 +198,12 @@ def fig_benchmark():
         ax.set_title(title)
         ax.set_xlabel("NDCG@10 (test)")
         ax.grid(axis="y", visible=False)
-    fig.suptitle("Benchmark top-10: algoritmo original (naranja) frente a baselines; mejor modelo en azul",
-                 x=0.01, ha="left", fontweight="bold")
+    fig.suptitle(
+        "Benchmark top-10: algoritmo original (naranja) frente a baselines; mejor modelo en azul",
+        x=0.01,
+        ha="left",
+        fontweight="bold",
+    )
     fig.tight_layout()
     save(fig, "fig_benchmark_ndcg10.png")
 
@@ -180,17 +221,29 @@ def fig_accuracy_vs_coverage():
         anns = []
         for _, r in S.iterrows():
             c = color_for(r.label, best)
-            ax.scatter(r["coverage@10"], r["ndcg@10"], s=46, color=c, edgecolor="white", linewidth=1.5,
-                       zorder=3)
-            anns.append(ax.annotate(r.label.replace(" (LightGCN K=0)", ""), (r["coverage@10"], r["ndcg@10"]),
-                                    xytext=(4, 3), textcoords="offset points", fontsize=7.5, color=TEXT2, arrowprops=LEADER))
+            ax.scatter(r["coverage@10"], r["ndcg@10"], s=46, color=c, edgecolor="white", linewidth=1.5, zorder=3)
+            anns.append(
+                ax.annotate(
+                    r.label.replace(" (LightGCN K=0)", ""),
+                    (r["coverage@10"], r["ndcg@10"]),
+                    xytext=(4, 3),
+                    textcoords="offset points",
+                    fontsize=7.5,
+                    color=TEXT2,
+                    arrowprops=LEADER,
+                )
+            )
         ax.set_title(title)
         ax.set_xlabel("Cobertura del catálogo @10")
         ax.margins(x=0.18, y=0.18)
         per_ax.append((ax, anns, {best, ORIG, POP}))
     axes[0].set_ylabel("NDCG@10 (test)")
-    fig.suptitle("Precisión frente a cobertura: el original cubre mucho catálogo pero acierta poco",
-                 x=0.01, ha="left", fontweight="bold")
+    fig.suptitle(
+        "Precisión frente a cobertura: el original cubre mucho catálogo pero acierta poco",
+        x=0.01,
+        ha="left",
+        fontweight="bold",
+    )
     fig.tight_layout()
     for ax, anns, keep in per_ax:
         _place_scatter_labels(fig, ax, anns, keep)
@@ -222,8 +275,12 @@ def fig_ablation():
         ax.set_title(title)
         ax.set_xlabel("NDCG@10 (test)")
         ax.grid(axis="y", visible=False)
-    fig.suptitle("Ablation: contribución de cada componente (del algoritmo original a UserKNN)",
-                 x=0.01, ha="left", fontweight="bold")
+    fig.suptitle(
+        "Ablation: contribución de cada componente (del algoritmo original a UserKNN)",
+        x=0.01,
+        ha="left",
+        fontweight="bold",
+    )
     fig.tight_layout()
     save(fig, "fig_ablation.png")
 
@@ -239,8 +296,18 @@ def _lines(ax, df, x, y, labels, best):
         lw, z = (2.2, 3) if c != GRAY else (1.2, 2)
         ax.plot(d[x], d[y], color=c, lw=lw, zorder=z, marker="o", ms=4.5, mec="white", mew=1.2)
         if c != GRAY:
-            anns.append(ax.annotate(l, (d[x].iloc[-1], d[y].iloc[-1]), xytext=(5, 0), textcoords="offset points",
-                                    va="center", fontsize=8, color=TEXT, arrowprops=LEADER))
+            anns.append(
+                ax.annotate(
+                    l,
+                    (d[x].iloc[-1], d[y].iloc[-1]),
+                    xytext=(5, 0),
+                    textcoords="offset points",
+                    va="center",
+                    fontsize=8,
+                    color=TEXT,
+                    arrowprops=LEADER,
+                )
+            )
     return anns
 
 
@@ -259,8 +326,13 @@ def fig_sparsity():
         ax.set_xlabel("fracción de interacciones de train conservadas")
         ax.set_xlim(0.05, 1.32)
     axes[0].set_ylabel("NDCG@10 (test)")
-    fig.suptitle("Robustez a la sparsity. Azul: mejor de los 7 modelos evaluados aquí (sin LightGCN ni MF-BPR); "
-                 "gris: UserKNN, ItemKNN, RP3β, EASE o iALS", x=0.01, ha="left", fontweight="bold")
+    fig.suptitle(
+        "Robustez a la sparsity. Azul: mejor de los 7 modelos evaluados aquí (sin LightGCN ni MF-BPR); "
+        "gris: UserKNN, ItemKNN, RP3β, EASE o iALS",
+        x=0.01,
+        ha="left",
+        fontweight="bold",
+    )
     fig.tight_layout()
     for ax, anns in per_ax:
         _spread_end_labels(fig, ax, anns)
@@ -304,8 +376,7 @@ def fig_scalability():
     if pi.exists():
         panels.append((pd.read_csv(pi), "items", "ítems (8.000 usuarios)"))
     # naranja: algoritmo original (continuo = NetworkX, discontinuo = vectorizado); azul: EASE
-    style = {"Original (NetworkX, bucle)": (ORANGE, "-"), "Original (vectorizado)": (ORANGE, "--"),
-             "EASE": (BLUE, "-")}
+    style = {"Original (NetworkX, bucle)": (ORANGE, "-"), "Original (vectorizado)": (ORANGE, "--"), "EASE": (BLUE, "-")}
     fig, axes = plt.subplots(1, len(panels), figsize=(5.2 * len(panels), 3.9))
     axes = np.atleast_1d(axes)
     for ax, (df, x, xlabel) in zip(axes, panels):
@@ -313,19 +384,38 @@ def fig_scalability():
         for m, d in df.groupby("model"):
             c, ls = style.get(m, (GRAY, "-"))
             d = d.sort_values(x)
-            ax.loglog(d[x], d.total_s, color=c, ls=ls, lw=2.2 if c != GRAY else 1.2, marker="o", ms=4.5,
-                      mec="white", mew=1.2, zorder=3 if c != GRAY else 2)
-            anns.append(ax.annotate(m, (d[x].iloc[-1], d.total_s.iloc[-1]), xytext=(5, 0),
-                                    textcoords="offset points", va="center", fontsize=7.5,
-                                    color=TEXT if c != GRAY else TEXT2, arrowprops=LEADER))
+            ax.loglog(
+                d[x],
+                d.total_s,
+                color=c,
+                ls=ls,
+                lw=2.2 if c != GRAY else 1.2,
+                marker="o",
+                ms=4.5,
+                mec="white",
+                mew=1.2,
+                zorder=3 if c != GRAY else 2,
+            )
+            anns.append(
+                ax.annotate(
+                    m,
+                    (d[x].iloc[-1], d.total_s.iloc[-1]),
+                    xytext=(5, 0),
+                    textcoords="offset points",
+                    va="center",
+                    fontsize=7.5,
+                    color=TEXT if c != GRAY else TEXT2,
+                    arrowprops=LEADER,
+                )
+            )
         ax.set_xlim(df[x].min() * 0.8, df[x].max() * 6)
         ax.set_xlabel(f"{xlabel}, ~20 interacciones/usuario, popularidad Zipf", fontsize=8.5)
         ax.set_ylabel("segundos (entrenar + top-10 para todos)")
-        ax.set_title(f"Crecimiento con el nº de {x if x == 'items' else 'usuarios'}".replace("items", "ítems"),
-                     loc="left")
+        ax.set_title(
+            f"Crecimiento con el nº de {x if x == 'items' else 'usuarios'}".replace("items", "ítems"), loc="left"
+        )
         ax._gi_anns = anns
-    fig.suptitle("Escalabilidad (1 hilo de CPU; corte a 150 s por tamaño)", x=0.01, ha="left",
-                 fontweight="bold")
+    fig.suptitle("Escalabilidad (1 hilo de CPU; corte a 150 s por tamaño)", x=0.01, ha="left", fontweight="bold")
     fig.tight_layout()
     for ax in axes:
         _spread_end_labels(fig, ax, ax._gi_anns, gap_pt=8.5)
@@ -350,9 +440,17 @@ def fig_lightgcn_training():
         reg = d.groupby("reg")["ndcg@10"].max().idxmax()  # mejor regularización por K
         d = d[d.reg == reg].sort_values("epochs")
         ax.plot(d.epochs, d["ndcg@10"], color=BLUE_RAMP[int(K)], marker="o", ms=4, mec="white", mew=1)
-        k_anns.append(ax.annotate(f"K={K}" + (" (MF-BPR)" if K == 0 else ""),
-                                  (d.epochs.iloc[-1], d["ndcg@10"].iloc[-1]),
-                                  xytext=(5, 0), textcoords="offset points", va="center", fontsize=8, arrowprops=LEADER))
+        k_anns.append(
+            ax.annotate(
+                f"K={K}" + (" (MF-BPR)" if K == 0 else ""),
+                (d.epochs.iloc[-1], d["ndcg@10"].iloc[-1]),
+                xytext=(5, 0),
+                textcoords="offset points",
+                va="center",
+                fontsize=8,
+                arrowprops=LEADER,
+            )
+        )
     ax.set_xlim(T.epochs.min() - 5, T.epochs.max() * 1.25)
     ax.set_xlabel("épocas")
     ax.set_ylabel("NDCG@10 (validación)")
@@ -371,20 +469,43 @@ def fig_pr_at_k():
     pr_anns = []
     for _, r in S[S.label != "Random"].iterrows():
         c = color_for(r.label, best)
-        kw = dict(color=c, lw=2.2 if c != GRAY else 1.1, marker="o", ms=4.5, mec="white", mew=1.1,
-                  zorder=3 if c != GRAY else 2)
+        kw = dict(
+            color=c,
+            lw=2.2 if c != GRAY else 1.1,
+            marker="o",
+            ms=4.5,
+            mec="white",
+            mew=1.1,
+            zorder=3 if c != GRAY else 2,
+        )
         axes[0].plot([r[f"recall@{k}"] for k in (5, 10, 20)], [r[f"precision@{k}"] for k in (5, 10, 20)], **kw)
         axes[1].plot([5, 10, 20], [r[f"ndcg@{k}"] for k in (5, 10, 20)], **kw)
         if c != GRAY:
-            pr_anns.append(axes[1].annotate(r.label, (20, r["ndcg@20"]), xytext=(5, 0),
-                                            textcoords="offset points", va="center", fontsize=8, arrowprops=LEADER))
-    axes[0].set_xlabel("Recall@K"); axes[0].set_ylabel("Precision@K")
+            pr_anns.append(
+                axes[1].annotate(
+                    r.label,
+                    (20, r["ndcg@20"]),
+                    xytext=(5, 0),
+                    textcoords="offset points",
+                    va="center",
+                    fontsize=8,
+                    arrowprops=LEADER,
+                )
+            )
+    axes[0].set_xlabel("Recall@K")
+    axes[0].set_ylabel("Precision@K")
     axes[0].set_title("Precision–Recall para K = 5, 10, 20", loc="left")
-    axes[1].set_xlabel("K"); axes[1].set_ylabel("NDCG@K"); axes[1].set_xticks([5, 10, 20])
+    axes[1].set_xlabel("K")
+    axes[1].set_ylabel("NDCG@K")
+    axes[1].set_xticks([5, 10, 20])
     axes[1].set_xlim(4, 29)
     axes[1].set_title("NDCG@K", loc="left")
-    fig.suptitle("MovieLens 1M (test). Naranja: original · azul: mejor · aqua: MostPop · gris: resto",
-                 x=0.01, ha="left", fontweight="bold")
+    fig.suptitle(
+        "MovieLens 1M (test). Naranja: original · azul: mejor · aqua: MostPop · gris: resto",
+        x=0.01,
+        ha="left",
+        fontweight="bold",
+    )
     fig.tight_layout()
     _spread_end_labels(fig, axes[1], pr_anns)
     save(fig, "fig_precision_recall_ndcg_at_k.png")
@@ -397,6 +518,7 @@ def fig_example():
 
     from graphinsight.data import Interactions, load_movielens
     from graphinsight.models import UserNeighborhood, original_repo_algorithm
+
     df = load_movielens("ml-100k")
     enc = Interactions.from_frame(df)
     X = enc.matrix(df)
@@ -407,8 +529,10 @@ def fig_example():
     no = np.where(orig.neighbours(np.array([u]))[0] > 0)[0][:3]
     nk = np.where(knn.neighbours(np.array([u]))[0] > 0)[0][:3]
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
-    for ax, nbrs, title, col in ((axes[0], no, "Original: vecinos = máximo |N(u)∩N(v)|", ORANGE),
-                                 (axes[1], nk, "UserKNN: vecinos = máximo coseno", BLUE)):
+    for ax, nbrs, title, col in (
+        (axes[0], no, "Original: vecinos = máximo |N(u)∩N(v)|", ORANGE),
+        (axes[1], nk, "UserKNN: vecinos = máximo coseno", BLUE),
+    ):
         G = nx.Graph()
         items_u = set(X[u].indices)
         shown_items = set()
@@ -429,8 +553,9 @@ def fig_example():
             pos[f"u{v}"] = (2, (k - (len(nbrs) - 1) / 2) * 2.2)
         nx.draw_networkx_edges(G, pos, ax=ax, edge_color=GRID, width=1.2)
         nx.draw_networkx_nodes(G, pos, nodelist=[f"u{u}"], node_color=TEXT, node_size=260, ax=ax)
-        nx.draw_networkx_nodes(G, pos, nodelist=[f"i{i}" for i in its], node_color=AQUA, node_size=110,
-                               node_shape="s", ax=ax)
+        nx.draw_networkx_nodes(
+            G, pos, nodelist=[f"i{i}" for i in its], node_color=AQUA, node_size=110, node_shape="s", ax=ax
+        )
         nx.draw_networkx_nodes(G, pos, nodelist=[f"u{v}" for v in nbrs], node_color=col, node_size=220, ax=ax)
         ax.text(0, -0.55 - len(its) / 2 * 0, f"usuario\n({deg[u]} ítems)", ha="center", va="top", fontsize=8)
         for v in nbrs:
@@ -439,8 +564,15 @@ def fig_example():
         ax.set_title(title, fontsize=9.5)
         ax.set_xlim(-0.4, 2.8)
         ax.axis("off")
-    fig.suptitle("Ejemplo real (MovieLens 100K): el original elige como vecinos a usuarios muy activos; "
-                 "cuadrados = películas compartidas", x=0.01, y=1.04, ha="left", fontweight="bold", fontsize=10)
+    fig.suptitle(
+        "Ejemplo real (MovieLens 100K): el original elige como vecinos a usuarios muy activos; "
+        "cuadrados = películas compartidas",
+        x=0.01,
+        y=1.04,
+        ha="left",
+        fontweight="bold",
+        fontsize=10,
+    )
     save(fig, "fig_example_neighbourhood.png")
 
 
@@ -449,6 +581,7 @@ def fig_embeddings():
     """PCA 2D de los embeddings de ítems de LightGCN (mejores hiperparámetros, ML-100K), por género."""
     from graphinsight.data import Interactions, load_movielens, load_movielens_items
     from graphinsight.models import LightGCN
+
     bp = RES / "ml100k" / "best_params.json"
     if not bp.exists():
         return
@@ -464,25 +597,45 @@ def fig_embeddings():
     fig, ax = plt.subplots(figsize=(6.4, 4.4))
     lab = np.array(["Otro"] * len(Z), dtype=object)
     for g in genres:
-        only = meta.genres.fillna("").apply(lambda s, g=g: s.split("|") == [g] or (g in s.split("|") and
-                                            not any(h in s.split("|") for h in genres if h != g)))
+        only = meta.genres.fillna("").apply(
+            lambda s, g=g: (
+                s.split("|") == [g] or (g in s.split("|") and not any(h in s.split("|") for h in genres if h != g))
+            )
+        )
         lab[only.to_numpy()] = g
     ax.scatter(Z[lab == "Otro", 0], Z[lab == "Otro", 1], s=6, color="#d9d9d9", linewidth=0, label="Otros géneros")
     for g, c in genres.items():
         k = lab == g
         ax.scatter(Z[k, 0], Z[k, 1], s=22, color=c, edgecolor="white", linewidth=0.8, label=f"{g} (n={k.sum()})")
-    ax.set_xlabel("componente principal 1"); ax.set_ylabel("componente principal 2")
+    ax.set_xlabel("componente principal 1")
+    ax.set_ylabel("componente principal 2")
     ax.legend(loc="best", fontsize=8)
     ax.set_title("Embeddings de películas aprendidos por LightGCN (PCA, MovieLens 100K)", loc="left")
-    ax.text(0, -0.21, "Los géneros no se usan al entrenar: cualquier agrupamiento por género procede solo del "
-            "grafo usuario-ítem.",
-            transform=ax.transAxes, fontsize=7.5, color=TEXT2)
+    ax.text(
+        0,
+        -0.21,
+        "Los géneros no se usan al entrenar: cualquier agrupamiento por género procede solo del grafo usuario-ítem.",
+        transform=ax.transAxes,
+        fontsize=7.5,
+        color=TEXT2,
+    )
     save(fig, "fig_embeddings_pca.png")
 
 
 if __name__ == "__main__":
-    for f in (fig_degrees, fig_benchmark, fig_accuracy_vs_coverage, fig_ablation, fig_sparsity, fig_cold_start,
-              fig_scalability, fig_lightgcn_training, fig_pr_at_k, fig_example, fig_embeddings):
+    for f in (
+        fig_degrees,
+        fig_benchmark,
+        fig_accuracy_vs_coverage,
+        fig_ablation,
+        fig_sparsity,
+        fig_cold_start,
+        fig_scalability,
+        fig_lightgcn_training,
+        fig_pr_at_k,
+        fig_example,
+        fig_embeddings,
+    ):
         try:
             f()
         except Exception as e:  # noqa: BLE001 - una figura que falla no bloquea al resto

@@ -6,6 +6,7 @@ repositorio). Un hilo de BLAS (OMP_NUM_THREADS=1) para comparar algoritmos, no h
     OMP_NUM_THREADS=1 python experiments/scalability.py
 Salida: results/scalability/{users.csv, items.csv, memory.csv}
 """
+
 from __future__ import annotations
 
 import os
@@ -26,8 +27,7 @@ import numpy as np
 import pandas as pd
 
 from graphinsight.data import Interactions
-from graphinsight.models import (EASE, IALS, ItemKNN, MostPopular, RP3beta, UserNeighborhood,
-                                 original_repo_algorithm)
+from graphinsight.models import EASE, IALS, ItemKNN, MostPopular, RP3beta, UserNeighborhood, original_repo_algorithm
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_RSYSTEM = ROOT / "legacy" / "RSystem.py"
@@ -87,8 +87,12 @@ def measure(label, df):
     enc = Interactions.from_frame(df)
     X = enc.matrix(df)
     m = MODELS[label]()
-    t = time.perf_counter(); m.fit(X); fit = time.perf_counter() - t
-    t = time.perf_counter(); m.recommend(np.arange(enc.n_users), 10, X); pred = time.perf_counter() - t
+    t = time.perf_counter()
+    m.fit(X)
+    fit = time.perf_counter() - t
+    t = time.perf_counter()
+    m.recommend(np.arange(enc.n_users), 10, X)
+    pred = time.perf_counter() - t
     return fit, pred
 
 
@@ -101,8 +105,17 @@ def sweep(sizes, fixed, axis):
             if label in stopped:
                 continue
             fit, pred = measure(label, df)
-            rows.append({"model": label, "users": nu, "items": ni, "interactions": len(df),
-                         "fit_s": fit, "recommend_s": pred, "total_s": fit + pred})
+            rows.append(
+                {
+                    "model": label,
+                    "users": nu,
+                    "items": ni,
+                    "interactions": len(df),
+                    "fit_s": fit,
+                    "recommend_s": pred,
+                    "total_s": fit + pred,
+                }
+            )
             print(f"{axis}={n:>6} {label:<28} fit={fit:8.3f}s rec={pred:8.3f}s", flush=True)
             if fit + pred > TIME_LIMIT:
                 stopped.add(label)
@@ -120,7 +133,7 @@ def memory(n_users=8000, n_items=2000):
         _, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
         rows.append({"model": label, "users": n_users, "items": n_items, "peak_mb": peak / 1e6})
-        print(f"mem {label:<28} {peak/1e6:9.1f} MB", flush=True)
+        print(f"mem {label:<28} {peak / 1e6:9.1f} MB", flush=True)
     return pd.DataFrame(rows)
 
 

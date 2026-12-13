@@ -2,6 +2,7 @@
 
 Solución cerrada:  P = (XᵀX + λI)⁻¹ ;  B = I − P · diagMat(1 ⊘ diag(P))  (diag(B) = 0).
 """
+
 from __future__ import annotations
 
 import numpy as np
