@@ -96,7 +96,8 @@ Cliente774;Producto5
 > Los CSV de ejemplo de `output/` se generaron con el algoritmo original:
 > `python main.py --input input/dataset.csv --output-dir output --algorithm original`. Contienen
 > exactamente los mismos conjuntos de productos y de vecinos por usuario que la versión anterior, pero
-> ahora incluyen la columna `usuario` (F01) y tienen un orden reproducible (F06).
+> ahora incluyen la columna `usuario` (F01), tienen un orden reproducible (F06) y llevan la puntuación de
+> cada producto (`puntuacion_<n>`).
 
 ## Arquitectura
 
