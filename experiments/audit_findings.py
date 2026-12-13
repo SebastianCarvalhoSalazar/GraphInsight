@@ -30,7 +30,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL_COMMIT = "90fead8"
-SYNTHETIC = ROOT / "input" / "dataset.csv"
+SYNTHETIC = ROOT / "data" / "sample" / "dataset.csv"
 ML100K = ROOT / "data" / "raw" / "ml-100k" / "u.data"
 
 
@@ -325,7 +325,7 @@ def f12_duplicates_and_weights(rs, ut, code_dir):
     dup = int(df.duplicated().sum())
     return finding("F12", "Interacciones repetidas y su intensidad se descartan (grafo no ponderado)",
                    "limitación algorítmica", "frecuencia/peso disponible como señal",
-                   f"{dup} filas duplicadas en input/dataset.csv; aristas en el grafo={G.number_of_edges()} de {len(df)} filas",
+                   f"{dup} filas duplicadas en data/sample/dataset.csv; aristas en el grafo={G.number_of_edges()} de {len(df)} filas",
                    reproduced=dup > 0 and G.number_of_edges() < len(df), duplicates=dup, edges=G.number_of_edges())
 
 

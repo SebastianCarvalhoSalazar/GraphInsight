@@ -2,10 +2,10 @@
 
 Sin argumentos abre la interfaz gráfica. Con --input se ejecuta sin GUI:
 
-    python main.py --input input/dataset.csv --output-dir output              # EASE (por defecto)
-    python main.py --input input/dataset.csv --algorithm original             # algoritmo histórico
-    python main.py --input input/dataset.csv --algorithm graphknn             # el original, corregido
-    python main.py --input input/dataset.csv --algorithm itemknn --k 10       # catálogos > 10^4 ítems
+    python main.py --input data/sample/dataset.csv --output-dir output              # EASE (por defecto)
+    python main.py --input data/sample/dataset.csv --algorithm original             # algoritmo histórico
+    python main.py --input data/sample/dataset.csv --algorithm graphknn             # el original, corregido
+    python main.py --input data/sample/dataset.csv --algorithm itemknn --k 10       # catálogos > 10^4 ítems
 
 Algoritmos: ease (por defecto; ver docs/DECISION_MODELO_POR_DEFECTO.md), original (algoritmo histórico
 del repositorio), graphknn (GraphKNN: el algoritmo original con sus defectos corregidos;

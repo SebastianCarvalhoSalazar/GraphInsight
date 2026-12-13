@@ -9,6 +9,7 @@ Los datasets públicos NO se versionan (sus licencias prohíben redistribuirlos)
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -16,7 +17,20 @@ import numpy as np
 import pandas as pd
 import scipy.sparse as sp
 
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+
+
+def data_dir() -> Path:
+    """Carpeta de datos: ``$GRAPHINSIGHT_DATA`` o, por defecto, ``<repositorio>/data``.
+
+    El valor por defecto supone una instalación editable desde el repositorio (``pip install -e .``),
+    donde este archivo está en ``<repositorio>/src/graphinsight/``.
+    """
+    env = os.environ.get("GRAPHINSIGHT_DATA")
+    return Path(env) if env else Path(__file__).resolve().parents[2] / "data"
+
+
+RAW = data_dir() / "raw"
+SAMPLE = data_dir() / "sample" / "dataset.csv"
 
 
 # --------------------------------------------------------------------------- lectura
@@ -82,7 +96,7 @@ def load_dataset(name: str, **kw) -> pd.DataFrame:
     if name == "lastfm-2k":
         return k_core(load_lastfm(), 5, 5)
     if name == "synthetic":
-        return load_repo_csv(Path(__file__).resolve().parents[1] / "input" / "dataset.csv")
+        return load_repo_csv(SAMPLE)
     raise ValueError(f"dataset desconocido: {name}")
 
 

@@ -12,7 +12,7 @@ from RSystem import RecomendationSystem
 from utils import Utils
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "input" / "dataset.csv"
+DATA = ROOT / "data" / "sample" / "dataset.csv"
 
 
 def test_f01_output_contains_user(tmp_path):

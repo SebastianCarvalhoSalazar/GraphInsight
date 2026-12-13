@@ -41,7 +41,7 @@ def test_random_graphs(seed):
 
 def test_repo_dataset_subset():
     from pathlib import Path
-    df = pd.read_csv(Path(__file__).resolve().parents[1] / "input" / "dataset.csv", sep=";").head(1500)
+    df = pd.read_csv(Path(__file__).resolve().parents[1] / "data" / "sample" / "dataset.csv", sep=";").head(1500)
     ref, vec = original_scores(df), _vectorized(df)
     assert set(ref) == set(vec)
     assert all(dict(c) == vec[u][0] for u, (c, _) in ref.items())
