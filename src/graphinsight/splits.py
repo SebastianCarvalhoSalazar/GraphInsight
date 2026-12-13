@@ -12,8 +12,13 @@ colaborativo) y se informa cuántas fueron, en ``info``.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import pandas as pd
+
+# (train, test, info): info resume lo descartado y el corte aplicado.
+Split = tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]
 
 
 def _drop_unseen(train: pd.DataFrame, test: pd.DataFrame, info: dict) -> pd.DataFrame:
@@ -25,7 +30,7 @@ def _drop_unseen(train: pd.DataFrame, test: pd.DataFrame, info: dict) -> pd.Data
     return test[mask_i & mask_u]
 
 
-def temporal_user_holdout(df: pd.DataFrame, test_frac: float = 0.2, min_user_interactions: int = 3):
+def temporal_user_holdout(df: pd.DataFrame, test_frac: float = 0.2, min_user_interactions: int = 3) -> Split:
     """Últimas ``ceil(test_frac·n_u)`` interacciones de cada usuario a test (si n_u >= mínimo)."""
     d = df.sort_values(["user", "timestamp", "item"], kind="mergesort")
     rank = d.groupby("user").cumcount(ascending=False)  # 0 = la más reciente
@@ -38,7 +43,7 @@ def temporal_user_holdout(df: pd.DataFrame, test_frac: float = 0.2, min_user_int
     return train.reset_index(drop=True), test.reset_index(drop=True), info
 
 
-def global_temporal_split(df: pd.DataFrame, test_frac: float = 0.2):
+def global_temporal_split(df: pd.DataFrame, test_frac: float = 0.2) -> Split:
     """Corte global por cuantil temporal: train = antes del corte, test = después."""
     cut = df.timestamp.quantile(1 - test_frac)
     train, test = df[df.timestamp < cut], df[df.timestamp >= cut]
@@ -52,7 +57,9 @@ def global_temporal_split(df: pd.DataFrame, test_frac: float = 0.2):
     return train.reset_index(drop=True), test.reset_index(drop=True), info
 
 
-def random_user_holdout(df: pd.DataFrame, test_frac: float = 0.2, seed: int = 0, min_user_interactions: int = 3):
+def random_user_holdout(
+    df: pd.DataFrame, test_frac: float = 0.2, seed: int = 0, min_user_interactions: int = 3
+) -> Split:
     rng = np.random.default_rng(seed)
     d = df.sort_values(["user", "item"], kind="mergesort").copy()
     d["_r"] = rng.random(len(d))
@@ -66,7 +73,7 @@ def random_user_holdout(df: pd.DataFrame, test_frac: float = 0.2, seed: int = 0,
     return train.reset_index(drop=True), test.reset_index(drop=True), info
 
 
-def split(df: pd.DataFrame, protocol: str, test_frac: float = 0.2, seed: int = 0):
+def split(df: pd.DataFrame, protocol: str, test_frac: float = 0.2, seed: int = 0) -> Split:
     if protocol == "temporal_user_holdout":
         return temporal_user_holdout(df, test_frac)
     if protocol == "global_temporal_split":

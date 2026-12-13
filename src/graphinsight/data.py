@@ -13,6 +13,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -34,7 +35,7 @@ SAMPLE = data_dir() / "sample" / "dataset.csv"
 
 
 # --------------------------------------------------------------------------- lectura
-def load_repo_csv(path, sep: str = ";") -> pd.DataFrame:
+def load_repo_csv(path: str | os.PathLike[str], sep: str = ";") -> pd.DataFrame:
     """Formato histórico del repositorio: columnas ``source`` (usuario) y ``target`` (producto)."""
     df = pd.read_csv(path, sep=sep, dtype=str)
     missing = {"source", "target"} - set(df.columns)
@@ -94,7 +95,7 @@ def k_core(df: pd.DataFrame, min_user: int = 5, min_item: int = 5) -> pd.DataFra
             return df.reset_index(drop=True)
 
 
-def load_dataset(name: str, **kw) -> pd.DataFrame:
+def load_dataset(name: str, **kw: Any) -> pd.DataFrame:
     if name in ("ml-100k", "ml-1m"):
         return load_movielens(name, **kw)
     if name == "lastfm-2k":

@@ -14,10 +14,10 @@ from .base import Recommender
 class EASE(Recommender):
     name = "ease"
 
-    def __init__(self, reg=250.0):
+    def __init__(self, reg: float = 250.0) -> None:
         super().__init__(reg=reg)
 
-    def fit(self, X):
+    def fit(self, X: sp.csr_matrix) -> EASE:
         self.X = sp.csr_matrix(X, dtype=np.float64)
         G = (self.X.T @ self.X).toarray()
         G[np.diag_indices_from(G)] += self.params["reg"]
@@ -27,9 +27,9 @@ class EASE(Recommender):
         self.B = B
         return self
 
-    def score(self, users):
+    def score(self, users: np.ndarray) -> np.ndarray:
         return np.asarray(self.X[users] @ self.B)
 
-    def item_item(self):
+    def item_item(self) -> np.ndarray:
         """Pesos B[j, i]: aporte del ítem j (ya consumido) a la puntuación del ítem i (puede ser < 0)."""
         return self.B

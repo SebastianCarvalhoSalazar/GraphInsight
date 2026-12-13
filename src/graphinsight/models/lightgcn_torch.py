@@ -29,19 +29,22 @@ El módulo se puede importar sin PyTorch; ``fit`` lo requiere.
 from __future__ import annotations
 
 import warnings
+from typing import Any
 
 import numpy as np
 import scipy.sparse as sp
 
-from .base import Recommender
+from .base import Callback, Checkpoints, Recommender
 from .graph import LightGCN
 
+Tensor = Any  # torch.Tensor; PyTorch es opcional y no se importa al cargar el módulo
 
-def _torch():
+
+def _torch() -> Any:
     try:
         import torch
     except ImportError as e:  # pragma: no cover - depende del entorno
-        raise ImportError("LightGCN (PyTorch) requiere PyTorch: pip install -r requirements-dl.txt") from e
+        raise ImportError("LightGCN (PyTorch) requiere PyTorch: pip install -e '.[dl]'") from e
     return torch
 
 
@@ -51,17 +54,17 @@ class LightGCNTorch(Recommender):
 
     def __init__(
         self,
-        dim=64,
-        layers=3,
-        lr=5e-3,
-        reg=1e-4,
-        epochs=100,
-        batch_size=4096,
-        seed=0,
-        threads=None,
-        device="cpu",
-        fast=True,
-    ):
+        dim: int = 64,
+        layers: int = 3,
+        lr: float = 5e-3,
+        reg: float = 1e-4,
+        epochs: int = 100,
+        batch_size: int = 4096,
+        seed: int = 0,
+        threads: int | None = None,
+        device: str = "cpu",
+        fast: bool = True,
+    ) -> None:
         super().__init__(
             dim=dim,
             layers=layers,
@@ -76,7 +79,7 @@ class LightGCNTorch(Recommender):
         )
 
     # ------------------------------------------------------------------ grafo
-    def _adjacency(self, X: sp.csr_matrix):
+    def _adjacency(self, X: sp.csr_matrix) -> Tensor:
         torch = _torch()
         A = LightGCN.normalized_adjacency(X).tocsr()
         A.sort_indices()
@@ -91,35 +94,35 @@ class LightGCNTorch(Recommender):
                 check_invariants=True,
             )
 
-    def _spmm(self, E):
+    def _spmm(self, E: Tensor) -> Tensor:
         if not self.params.get("fast", True):
             return self.A @ E
         if not hasattr(self, "_sym"):
             torch = _torch()
             A = self.A
 
-            class SymSpMM(torch.autograd.Function):
+            class SymSpMM(torch.autograd.Function):  # type: ignore[name-defined]  # torch se importa al entrenar
                 """y = Â·E con Â simétrica: ∂L/∂E = Âᵀ·G = Â·G (sin transponer Â)."""
 
                 @staticmethod
-                def forward(ctx, E):
+                def forward(ctx: Any, E: Tensor) -> Tensor:
                     return A @ E
 
                 @staticmethod
-                def backward(ctx, G):
+                def backward(ctx: Any, G: Tensor) -> Tensor:
                     return A @ G
 
             self._sym = SymSpMM
         return self._sym.apply(E)
 
-    def propagate(self, E0):
+    def propagate(self, E0: Tensor) -> Tensor:
         out, cur = E0, E0
         for _ in range(self.params["layers"]):
             cur = self._spmm(cur)
             out = out + cur
         return out / (self.params["layers"] + 1)
 
-    def loss(self, E0, u, i, j):
+    def loss(self, E0: Tensor, u: Tensor, i: Tensor, j: Tensor) -> Tensor:
         torch = _torch()
         nu = self.n_users
         E = self.propagate(E0)
@@ -131,7 +134,13 @@ class LightGCNTorch(Recommender):
         return torch.nn.functional.softplus(-x).mean() + 0.5 * reg * l2 / B
 
     # ------------------------------------------------------------------ entrenamiento
-    def fit(self, X, checkpoints=None, callback=None, init=None):
+    def fit(
+        self,
+        X: sp.csr_matrix,
+        checkpoints: Checkpoints = None,
+        callback: Callback = None,
+        init: np.ndarray | None = None,
+    ) -> LightGCNTorch:
         torch = _torch()
         p = self.params
         if p["threads"]:
@@ -175,12 +184,12 @@ class LightGCNTorch(Recommender):
         self._finalize(E0)
         return self
 
-    def _finalize(self, E0):
+    def _finalize(self, E0: Tensor) -> None:
         torch = _torch()
         with torch.no_grad():
             E = self.propagate(E0).cpu().numpy()
             self.E0 = E0.detach().cpu().numpy()
         self.U, self.V = E[: self.n_users], E[self.n_users :]
 
-    def score(self, users):
+    def score(self, users: np.ndarray) -> np.ndarray:
         return self.U[users] @ self.V.T

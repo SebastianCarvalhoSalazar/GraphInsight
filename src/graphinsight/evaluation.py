@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -16,11 +17,14 @@ import scipy.sparse as sp
 
 from .data import Interactions
 from .metrics import beyond_accuracy, ranking_metrics
+from .models.base import Recommender
 from .splits import split
 
 
 class Evaluator:
-    def __init__(self, X_train: sp.csr_matrix, X_test: sp.csr_matrix, ks=(5, 10, 20), beyond_k=10):
+    def __init__(
+        self, X_train: sp.csr_matrix, X_test: sp.csr_matrix, ks: tuple[int, ...] = (5, 10, 20), beyond_k: int = 10
+    ) -> None:
         self.X_train, self.ks, self.beyond_k = X_train, tuple(ks), beyond_k
         self.kmax = max(max(ks), beyond_k)
         has_test = np.diff(X_test.indptr) > 0
@@ -31,7 +35,7 @@ class Evaluator:
         col = np.sqrt(np.asarray(X_train.power(2).sum(0)).ravel())
         self.item_norm = sp.csr_matrix(X_train.multiply(1.0 / np.maximum(col, 1e-12)).T.tocsr())
 
-    def evaluate(self, model, fitted: bool = True) -> dict:
+    def evaluate(self, model: Recommender, fitted: bool = True) -> dict[str, Any]:
         t = time.perf_counter()
         recs = model.recommend(self.users, self.kmax, self.X_train)
         pred_s = time.perf_counter() - t
@@ -71,7 +75,7 @@ def prepare(df: pd.DataFrame, protocol: str, test_frac: float = 0.2, seed: int =
     return Prepared(enc, enc.matrix(train), enc.matrix(test), enc.matrix(sub), enc.matrix(valid), info, train, test)
 
 
-def timed_fit(model, X, **kw):
+def timed_fit(model: Recommender, X: sp.csr_matrix, **kw: Any) -> float:
     t = time.perf_counter()
     model.fit(X, **kw)
     return time.perf_counter() - t

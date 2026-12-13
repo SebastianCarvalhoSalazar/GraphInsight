@@ -8,20 +8,26 @@ devuelve índices de ítems ordenados (desempates deterministas por índice de �
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
+from collections.abc import Callable, Iterable
+from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 import scipy.sparse as sp
+
+# Validación durante el entrenamiento: callback(modelo, época) -> métrica; se llama en las épocas de
+# ``checkpoints`` (modelos iterativos: IALS, LightGCN).
+Checkpoints = Iterable[int] | None
+Callback = Callable[["Recommender", int], Any] | None
 
 
 class Recommender:
     name = "base"
     stochastic = False
 
-    def __init__(self, **params):
+    def __init__(self, **params: Any) -> None:
         self.params = params
 
-    def get_params(self) -> dict:
+    def get_params(self) -> dict[str, Any]:
         return dict(self.params)
 
     def fit(self, X: sp.csr_matrix) -> Recommender:
@@ -88,7 +94,7 @@ def topk(S: np.ndarray, k: int) -> np.ndarray:
 
 def keep_topk_per_row(W: sp.csr_matrix | np.ndarray, k: int) -> sp.csr_matrix:
     """Conserva los k valores más altos de cada fila (dispersifica una matriz de similitud)."""
-    W = W.toarray() if sp.issparse(W) else np.asarray(W)
+    W = W.toarray() if isinstance(W, sp.spmatrix | sp.sparray) else np.asarray(W)
     n, m = W.shape
     if k >= m:
         return sp.csr_matrix(W)

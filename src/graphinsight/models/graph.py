@@ -13,10 +13,12 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import scipy.sparse as sp
 
-from .base import Recommender, keep_topk_per_row
+from .base import Callback, Checkpoints, Recommender, keep_topk_per_row
 
 
 def _row_normalize(M: sp.csr_matrix) -> sp.csr_matrix:
@@ -29,10 +31,10 @@ class RP3beta(Recommender):
 
     name = "rp3beta"
 
-    def __init__(self, alpha=1.0, beta=0.0, k=200):
+    def __init__(self, alpha: float = 1.0, beta: float = 0.0, k: int = 200) -> None:
         super().__init__(alpha=alpha, beta=beta, k=k)
 
-    def fit(self, X):
+    def fit(self, X: sp.csr_matrix) -> RP3beta:
         X = sp.csr_matrix(X, dtype=np.float64)
         self.X = X
         Pui = _row_normalize(X)
@@ -50,10 +52,10 @@ class RP3beta(Recommender):
         self.W = keep_topk_per_row(W, int(self.params["k"]))
         return self
 
-    def score(self, users):
+    def score(self, users: np.ndarray) -> np.ndarray:
         return (self.X[users] @ self.W).toarray()
 
-    def item_item(self):
+    def item_item(self) -> sp.csr_matrix:
         """Pesos W[j, i]: aporte del ítem j (ya consumido) a la puntuación del ítem i."""
         return self.W
 
@@ -61,10 +63,10 @@ class RP3beta(Recommender):
 class P3alpha(RP3beta):
     name = "p3alpha"
 
-    def __init__(self, alpha=1.0, k=200):
+    def __init__(self, alpha: float = 1.0, k: int = 200) -> None:
         Recommender.__init__(self, alpha=alpha, beta=0.0, k=k)
 
-    def get_params(self):
+    def get_params(self) -> dict[str, Any]:
         return {"alpha": self.params["alpha"], "k": self.params["k"]}
 
 
@@ -72,7 +74,16 @@ class LightGCN(Recommender):
     name = "lightgcn"
     stochastic = True
 
-    def __init__(self, dim=64, layers=3, lr=5e-3, reg=1e-4, epochs=100, batch_size=4096, seed=0):
+    def __init__(
+        self,
+        dim: int = 64,
+        layers: int = 3,
+        lr: float = 5e-3,
+        reg: float = 1e-4,
+        epochs: int = 100,
+        batch_size: int = 4096,
+        seed: int = 0,
+    ) -> None:
         super().__init__(dim=dim, layers=layers, lr=lr, reg=reg, epochs=epochs, batch_size=batch_size, seed=seed)
 
     # ------------------------------------------------------------------ grafo
@@ -93,7 +104,7 @@ class LightGCN(Recommender):
         return out / (self.params["layers"] + 1)
 
     # ------------------------------------------------------------------ pérdida y gradiente
-    def loss_and_grad(self, E0, u, i, j):
+    def loss_and_grad(self, E0: np.ndarray, u: np.ndarray, i: np.ndarray, j: np.ndarray) -> tuple[float, np.ndarray]:
         nu = self.n_users
         E = self.propagate(E0)
         eu, ei, ej = E[u], E[nu + i], E[nu + j]
@@ -115,7 +126,7 @@ class LightGCN(Recommender):
         np.add.at(dE0, nu + j, reg * E0[nu + j] / B)
         return loss, dE0
 
-    def _sample_negatives(self, u, rng):
+    def _sample_negatives(self, u: np.ndarray, rng: np.random.Generator) -> np.ndarray:
         j = rng.integers(0, self.n_items, len(u))
         keys = self.pos_keys  # claves (u·n_items + i) de positivos, ordenadas
         for _ in range(20):  # muestreo por rechazo de ítems no consumidos
@@ -127,7 +138,7 @@ class LightGCN(Recommender):
             j[bad] = rng.integers(0, self.n_items, bad.sum())
         return j
 
-    def fit(self, X, checkpoints=None, callback=None):
+    def fit(self, X: sp.csr_matrix, checkpoints: Checkpoints = None, callback: Callback = None) -> LightGCN:
         p = self.params
         X = sp.csr_matrix(X)
         self.n_users, self.n_items = X.shape
@@ -138,8 +149,9 @@ class LightGCN(Recommender):
         coo = X.tocoo()
         pu, pi = coo.row.astype(np.int64), coo.col.astype(np.int64)
         self.pos_keys = np.sort(pu * self.n_items + pi)
-        m = np.zeros_like(E0)
-        v = np.zeros_like(E0)
+        # Momentos de Adam (float32, como E0; NumPy conserva float32 al operar con escalares de Python).
+        m: np.ndarray = np.zeros_like(E0)
+        v: np.ndarray = np.zeros_like(E0)
         b1, b2, eps, t = 0.9, 0.999, 1e-8, 0
         self.history = []
         checkpoints = set(checkpoints or [])
@@ -163,10 +175,10 @@ class LightGCN(Recommender):
         self._finalize(E0)
         return self
 
-    def _finalize(self, E0):
+    def _finalize(self, E0: np.ndarray) -> None:
         E = self.propagate(E0)
         self.E0 = E0
         self.U, self.V = E[: self.n_users], E[self.n_users :]
 
-    def score(self, users):
+    def score(self, users: np.ndarray) -> np.ndarray:
         return self.U[users] @ self.V.T

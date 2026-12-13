@@ -1,5 +1,8 @@
 """Registro de modelos disponibles (nombre -> clase)."""
 
+from typing import Any
+
+from .base import Recommender
 from .baselines import MostPopular, RandomRec
 from .factorization import IALS
 from .graph import LightGCN, P3alpha, RP3beta
@@ -21,7 +24,7 @@ REGISTRY = {
 }
 
 
-def build(name: str, **params):
+def build(name: str, **params: Any) -> Recommender:
     return REGISTRY[name](**params)
 
 

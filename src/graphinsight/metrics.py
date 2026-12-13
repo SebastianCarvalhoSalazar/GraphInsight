@@ -22,7 +22,9 @@ import numpy as np
 import scipy.sparse as sp
 
 
-def ranking_metrics(recs: np.ndarray, truth: list[set], ks=(5, 10, 20)) -> dict[str, np.ndarray]:
+def ranking_metrics(
+    recs: np.ndarray, truth: list[set[int]], ks: tuple[int, ...] = (5, 10, 20)
+) -> dict[str, np.ndarray]:
     """Devuelve un diccionario métrica -> vector por usuario (para tests de significancia)."""
     n, kmax = recs.shape
     hits = np.zeros((n, kmax), dtype=bool)

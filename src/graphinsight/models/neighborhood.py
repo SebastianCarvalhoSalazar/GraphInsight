@@ -32,6 +32,8 @@ F17 de docs/AUDITORIA.md): ver docs/GRAPHKNN.md.
 
 from __future__ import annotations
 
+from typing import Any
+
 import numpy as np
 import scipy.sparse as sp
 
@@ -43,15 +45,15 @@ class UserNeighborhood(Recommender):
 
     def __init__(
         self,
-        similarity="overlap",
-        neighbors="max_ties",
-        weighting="count",
-        allow_zero=True,
-        fallback="none",
-        shrink=0.0,
-        iuf=False,
-        amplification=1.0,
-    ):
+        similarity: str = "overlap",
+        neighbors: str | int = "max_ties",
+        weighting: str = "count",
+        allow_zero: bool = True,
+        fallback: str = "none",
+        shrink: float = 0.0,
+        iuf: bool = False,
+        amplification: float = 1.0,
+    ) -> None:
         super().__init__(
             similarity=similarity,
             neighbors=neighbors,
@@ -63,7 +65,7 @@ class UserNeighborhood(Recommender):
             amplification=amplification,
         )
 
-    def fit(self, X):
+    def fit(self, X: sp.csr_matrix) -> UserNeighborhood:
         self.X = sp.csr_matrix(X, dtype=np.float32)
         self.XT = sp.csr_matrix(self.X.T)
         self.deg = np.asarray(self.X.sum(1)).ravel()
@@ -82,7 +84,7 @@ class UserNeighborhood(Recommender):
         self.norm2 = np.asarray(self.Xs.multiply(self.Xs).sum(1)).ravel().astype(np.float64)  # ||x_u||²
         return self
 
-    def similarity(self, users):
+    def similarity(self, users: np.ndarray) -> np.ndarray:
         p = self.params
         C = (self.Xs[users] @ self.XsT).toarray().astype(np.float64)  # |N(u) ∩ N(v)| (ponderado si iuf)
         if p["similarity"] == "jaccard":
@@ -96,7 +98,7 @@ class UserNeighborhood(Recommender):
         C[np.arange(len(users)), users] = -np.inf  # un usuario no es vecino de sí mismo
         return C
 
-    def neighbours(self, users):
+    def neighbours(self, users: np.ndarray) -> np.ndarray:
         """Matriz de pesos W (lote × usuarios) que define el vecindario de cada usuario."""
         p = self.params
         S = self.similarity(users)
@@ -118,12 +120,12 @@ class UserNeighborhood(Recommender):
         rho = float(p.get("amplification", 1.0))
         return np.where(mask, np.power(np.maximum(S, 0.0), rho) if rho != 1.0 else S, 0.0)
 
-    def collaborative_score(self, users):
+    def collaborative_score(self, users: np.ndarray) -> np.ndarray:
         """Puntuación colaborativa W·X (0 = ningún vecino tiene el ítem), sin el relleno de popularidad."""
         W = self.neighbours(np.asarray(users))
         return np.asarray(self.XT @ W.T).T  # (lote × ítems) = W · X
 
-    def score(self, users):
+    def score(self, users: np.ndarray) -> np.ndarray:
         users = np.asarray(users)
         scores = self.collaborative_score(users)
         if self.params["fallback"] == "popularity":
@@ -140,10 +142,10 @@ class ItemKNN(Recommender):
 
     name = "itemknn"
 
-    def __init__(self, k=100, shrink=10.0):
+    def __init__(self, k: int = 100, shrink: float = 10.0) -> None:
         super().__init__(k=k, shrink=shrink)
 
-    def fit(self, X):
+    def fit(self, X: sp.csr_matrix) -> ItemKNN:
         X = sp.csr_matrix(X, dtype=np.float32)
         self.X = X
         d = np.asarray(X.sum(0)).ravel()
@@ -154,10 +156,10 @@ class ItemKNN(Recommender):
         self.S = sp.csr_matrix(keep_topk_per_row(S.T, int(self.params["k"])).T)
         return self
 
-    def score(self, users):
+    def score(self, users: np.ndarray) -> np.ndarray:
         return (self.X[users] @ self.S).toarray()
 
-    def item_item(self):
+    def item_item(self) -> sp.csr_matrix:
         """Pesos S[j, i]: aporte del ítem j (ya consumido) a la puntuación del ítem i."""
         return self.S
 
@@ -167,7 +169,7 @@ def original_repo_algorithm() -> UserNeighborhood:
     return UserNeighborhood("overlap", "max_ties", "count", allow_zero=True, fallback="none")
 
 
-def graph_knn(**overrides) -> UserNeighborhood:
+def graph_knn(**overrides: Any) -> UserNeighborhood:
     """GraphKNN: el algoritmo original con sus defectos corregidos (docs/GRAPHKNN.md).
 
     Mantiene la idea original (vecindario de usuarios en el grafo bipartito; cada vecino vota por los

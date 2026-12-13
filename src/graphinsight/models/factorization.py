@@ -10,14 +10,16 @@ from __future__ import annotations
 import numpy as np
 import scipy.sparse as sp
 
-from .base import Recommender
+from .base import Callback, Checkpoints, Recommender
 
 
 class IALS(Recommender):
     name = "ials"
     stochastic = True
 
-    def __init__(self, factors=64, reg=0.1, alpha=10.0, iterations=15, seed=0):
+    def __init__(
+        self, factors: int = 64, reg: float = 0.1, alpha: float = 10.0, iterations: int = 15, seed: int = 0
+    ) -> None:
         super().__init__(factors=factors, reg=reg, alpha=alpha, iterations=iterations, seed=seed)
 
     def _solve(self, R: sp.csr_matrix, Y: np.ndarray) -> np.ndarray:
@@ -32,7 +34,7 @@ class IALS(Recommender):
             out[r] = np.linalg.solve(YtY + a * (Yi.T @ Yi), (1.0 + a) * Yi.sum(0))
         return out
 
-    def fit(self, X, checkpoints=None, callback=None):
+    def fit(self, X: sp.csr_matrix, checkpoints: Checkpoints = None, callback: Callback = None) -> IALS:
         p = self.params
         X = sp.csr_matrix(X)
         XT = sp.csr_matrix(X.T)
@@ -50,5 +52,5 @@ class IALS(Recommender):
             self.history.append(rec)
         return self
 
-    def score(self, users):
+    def score(self, users: np.ndarray) -> np.ndarray:
         return self.U[users] @ self.V.T

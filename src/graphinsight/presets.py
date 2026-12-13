@@ -1,4 +1,4 @@
-"""Configuraciones listas para usar desde la CLI (`main.py --algorithm ...`).
+"""Configuraciones listas para usar desde la CLI (`graphinsight recommend --algorithm ...`).
 
 Los valores por defecto resumen la búsqueda de hiperparámetros en validación de los tres datasets
 de docs/EXPERIMENTOS.md (results/*/best_params.json): para cada parámetro se toma el valor elegido
@@ -6,7 +6,9 @@ en la mayoría de los datasets y, en EASE (100 / 500 / 2000), la mediana. El mej
 dataset, así que para datos nuevos conviene re-ajustarlos con experiments/run_benchmark.py.
 """
 
-PRESETS = {
+from typing import Any
+
+PRESETS: dict[str, tuple[str, dict[str, Any]]] = {
     "mostpop": ("mostpop", {}),
     # cosine, shrink=10 en 3/3 datasets; k=50 en 2/3. El fallback solo afecta a usuarios sin candidatos.
     "userknn": (
