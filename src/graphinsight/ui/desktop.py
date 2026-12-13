@@ -115,7 +115,8 @@ def build_window(sg: ModuleType, output_dir: str | Path = "output") -> Any:
             sg.FolderBrowse("Elegir"),
         ],
         [sg.Button("Recomendar", key="-RUN-", size=(14, 1)), sg.Button("Salir", size=(14, 1))],
-        [sg.Text("", key="-STATUS-", size=(70, 2))],
+        # 4 líneas: resultado, archivos y carpeta (una ruta larga puede ocupar dos).
+        [sg.Text("", key="-STATUS-", size=(70, 4))],
     ]
     return sg.Window(TITLE, layout, finalize=True)
 
@@ -132,7 +133,11 @@ def _work(window: Any, form: FormData) -> None:
 
 def done_message(report: PipelineReport) -> str:
     files = ", ".join(f.name for f in report.files)
-    return f"¡Finalizado con éxito! {report.n_users} clientes con recomendaciones.\n{files} en {report.output_dir}"
+    return (
+        f"¡Finalizado con éxito! {report.n_users} clientes con recomendaciones.\n"
+        f"Archivos: {files}\n"
+        f"Carpeta: {report.output_dir}"
+    )
 
 
 def run(output_dir: str | Path = "output") -> int:

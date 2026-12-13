@@ -7,10 +7,11 @@ import builtins
 import os
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
-from graphinsight.algorithms import DEFAULT_K
-from graphinsight.service import DEFAULT_ALGORITHM
+from graphinsight.algorithms import DEFAULT_K, RecommendationResult
+from graphinsight.service import DEFAULT_ALGORITHM, PipelineReport
 from graphinsight.ui import desktop
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "sample" / "dataset.csv"
@@ -56,6 +57,18 @@ def test_load_gui_without_pysimplegui_gives_clear_error(monkeypatch):
     monkeypatch.setattr(builtins, "__import__", fake_import)
     with pytest.raises(desktop.GuiUnavailableError, match=r"pip install -e \"\.\[gui\]\""):
         desktop.load_gui()
+
+
+def test_done_message_lists_files_and_folder(tmp_path):
+    """Cada dato en su línea: con dos archivos y una ruta larga, la carpeta no queda fuera del área visible."""
+    result = RecommendationResult(pd.DataFrame(), pd.DataFrame())
+    files = [tmp_path / "Recommendations.csv", tmp_path / "SimilarUsers.csv"]
+    lines = desktop.done_message(PipelineReport(result, files, n_users=998)).splitlines()
+    assert lines == [
+        "¡Finalizado con éxito! 998 clientes con recomendaciones.",
+        "Archivos: Recommendations.csv, SimilarUsers.csv",
+        f"Carpeta: {tmp_path}",
+    ]
 
 
 def test_icon_is_packaged():
