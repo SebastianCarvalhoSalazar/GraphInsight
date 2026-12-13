@@ -1,7 +1,7 @@
 {
  "meta": {
-  "target": "current",
-  "commit": "working tree",
+  "target": "corregido",
+  "commit": "ed6a82c",
   "python": "3.13.18",
   "pandas": "3.0.5",
   "numpy": "2.5.3"
@@ -20,7 +20,7 @@
      "0"
     ]
    },
-   "seconds": 0.07
+   "seconds": 0.08
   },
   {
    "id": "F02",
@@ -35,7 +35,7 @@
      "dropped": 6,
      "dropped_pct": 0.6012024048096193,
      "dropped_explained_by_subset_neighbours": 6,
-     "predict_seconds": 0.09,
+     "predict_seconds": 0.08,
      "examples": [
       "Cliente138",
       "Cliente190",
@@ -49,11 +49,11 @@
      "dropped": 0,
      "dropped_pct": 0.0,
      "dropped_explained_by_subset_neighbours": 0,
-     "predict_seconds": 0.22,
+     "predict_seconds": 0.2,
      "examples": []
     }
    },
-   "seconds": 0.47
+   "seconds": 0.45
   },
   {
    "id": "F03",
@@ -78,7 +78,7 @@
     "neighbour_activity_percentile": 94.1004263448206,
     "ranking_equals_raw_overlap": true
    },
-   "seconds": 1.03
+   "seconds": 0.81
   },
   {
    "id": "F05",
@@ -93,7 +93,7 @@
     "max": 241,
     "p95": 55.0
    },
-   "seconds": 0.11
+   "seconds": 0.1
   },
   {
    "id": "F06",
@@ -107,7 +107,7 @@
     "users_with_different_set": 0,
     "users": 992
    },
-   "seconds": 1.13
+   "seconds": 1.08
   },
   {
    "id": "F07",
@@ -144,7 +144,7 @@
    "title": "Complejidad cuadrática en construcción del grafo y en predicción",
    "category": "limitación de escalabilidad",
    "expected": "construcción ~O(|E|); predicción sub-cuadrática o paralelizable",
-   "observed": "exponente empírico (log-log): build=1.07, predict=1.25",
+   "observed": "exponente empírico (log-log): build=1.09, predict=1.34",
    "reproduced": false,
    "evidence": {
     "rows": [
@@ -152,31 +152,31 @@
       "users": 500,
       "interactions": 2500,
       "build_s": 0.004,
-      "predict_s": 0.033
+      "predict_s": 0.031
      },
      {
       "users": 1000,
       "interactions": 5000,
       "build_s": 0.007,
-      "predict_s": 0.078
+      "predict_s": 0.067
      },
      {
       "users": 2000,
       "interactions": 10000,
-      "build_s": 0.017,
-      "predict_s": 0.175
+      "build_s": 0.016,
+      "predict_s": 0.23
      },
      {
       "users": 4000,
       "interactions": 20000,
-      "build_s": 0.035,
-      "predict_s": 0.456
+      "build_s": 0.038,
+      "predict_s": 0.453
      }
     ],
-    "exponent_build": 1.0667956970027648,
-    "exponent_predict": 1.253129657738896
+    "exponent_build": 1.0936427618273161,
+    "exponent_predict": 1.3386913649464698
    },
-   "seconds": 0.82
+   "seconds": 0.87
   },
   {
    "id": "F11",
@@ -192,7 +192,7 @@
    "title": "Interacciones repetidas y su intensidad se descartan (grafo no ponderado)",
    "category": "limitación algorítmica",
    "expected": "frecuencia/peso disponible como señal",
-   "observed": "575 filas duplicadas en input/dataset.csv; aristas en el grafo=4425 de 5000 filas",
+   "observed": "575 filas duplicadas en data/sample/dataset.csv; aristas en el grafo=4425 de 5000 filas",
    "reproduced": true,
    "evidence": {
     "duplicates": 575,
@@ -208,7 +208,7 @@
    "observed": "main() se pudo invocar al importar el módulo",
    "reproduced": false,
    "evidence": {},
-   "seconds": 0.13
+   "seconds": 0.08
   },
   {
    "id": "F14",

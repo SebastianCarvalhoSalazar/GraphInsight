@@ -17,7 +17,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 import contextlib
 import io
 import os
-import sys
+import importlib.util
 import time
 import tracemalloc
 from pathlib import Path
@@ -25,14 +25,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tests"))
-import conftest  # noqa: E402,F401  (stub de PySimpleGUI si no hay tkinter)
-
-from graphinsight.data import Interactions  # noqa: E402
-from graphinsight.models import (EASE, IALS, ItemKNN, MostPopular, RP3beta, UserNeighborhood,  # noqa: E402
+from graphinsight.data import Interactions
+from graphinsight.models import (EASE, IALS, ItemKNN, MostPopular, RP3beta, UserNeighborhood,
                                  original_repo_algorithm)
+
+ROOT = Path(__file__).resolve().parents[1]
+LEGACY_RSYSTEM = ROOT / "legacy" / "RSystem.py"
 
 OUT = ROOT / "results" / "scalability"
 TIME_LIMIT = 150.0  # s: si un tamaño supera este tiempo, no se prueban tamaños mayores
@@ -48,9 +46,19 @@ def synthetic(n_users, n_items, per_user=20, zipf=1.0, seed=0):
     return pd.DataFrame({"user": "U" + pd.Series(users).astype(str), "item": "P" + pd.Series(items).astype(str)})
 
 
+def load_legacy_engine():
+    """Motor NetworkX histórico, archivado en legacy/ (solo referencia: el paquete no lo usa).
+
+    Se carga por ruta, como el código de commits anteriores en audit_findings.py.
+    """
+    spec = importlib.util.spec_from_file_location("legacy_rsystem", LEGACY_RSYSTEM)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.RecomendationSystem()
+
+
 def run_original_networkx(df):
-    from RSystem import RecomendationSystem
-    rs = RecomendationSystem()
+    rs = load_legacy_engine()
     d = df.rename(columns={"user": "source", "item": "target"})
     t = time.perf_counter()
     G = rs._buildGraph(d)

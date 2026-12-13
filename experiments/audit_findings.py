@@ -2,11 +2,14 @@
 
 Cada hallazgo se ejecuta contra una versión concreta del código:
 
-    python experiments/audit_findings.py --target original   # commit 90fead8 (antes de los cambios)
-    python experiments/audit_findings.py --target current    # árbol de trabajo actual
+    python experiments/audit_findings.py --target original    # commit 90fead8 (antes de los cambios)
+    python experiments/audit_findings.py --target corregido   # commit ed6a82c (después de corregirlos)
 
-`original` extrae RSystem.py / utils.py / main.py del commit 90fead8 con `git show`, de modo que la
-evidencia "antes" sigue siendo reproducible aunque esos archivos se corrijan después.
+Las dos versiones se extraen con `git show` (RSystem.py, utils.py, main.py, simplegui.py y, en
+`corregido`, el paquete graphinsight/ y tests/ de ese commit) a una carpeta temporal, de modo que la evidencia
+"antes" y "después" sigue siendo reproducible aunque el código se reorganice. ed6a82c es la última
+versión con esos archivos en la raíz; después se reorganizaron en src/graphinsight (la API cambió) y
+RSystem.py se archivó en legacy/.
 Salida: results/audit_findings_<target>.json
 """
 from __future__ import annotations
@@ -30,6 +33,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL_COMMIT = "90fead8"
+CORRECTED_COMMIT = "ed6a82c"
+COMMITS = {"original": ORIGINAL_COMMIT, "corregido": CORRECTED_COMMIT}
+ROOT_FILES = ("RSystem.py", "utils.py", "main.py", "simplegui.py")
 SYNTHETIC = ROOT / "data" / "sample" / "dataset.csv"
 ML100K = ROOT / "data" / "raw" / "ml-100k" / "u.data"
 
@@ -52,13 +58,11 @@ def _install_gui_stub() -> bool:
 
 def load_target(target: str) -> Path:
     """Devuelve un directorio importable con el código a auditar."""
-    if target == "current":
-        return ROOT
-    tmp = Path(tempfile.mkdtemp(prefix="gi_original_"))
-    for f in ("RSystem.py", "utils.py", "main.py", "simplegui.py"):
-        src = subprocess.run(["git", "show", f"{ORIGINAL_COMMIT}:{f}"], cwd=ROOT, check=True,
-                             capture_output=True, text=True).stdout
-        (tmp / f).write_text(src)
+    commit = COMMITS[target]
+    tmp = Path(tempfile.mkdtemp(prefix=f"gi_{target}_"))
+    paths = list(ROOT_FILES) + (["graphinsight", "tests"] if target == "corregido" else [])
+    archive = subprocess.run(["git", "archive", commit, *paths], cwd=ROOT, check=True, capture_output=True).stdout
+    subprocess.run(["tar", "-x", "-C", str(tmp)], input=archive, check=True)
     return tmp
 
 
@@ -68,7 +72,7 @@ def import_engine(code_dir: Path):
     sys.path.insert(0, str(code_dir))
     rs_mod = importlib.import_module("RSystem")
     ut_mod = importlib.import_module("utils")
-    if code_dir != ROOT:  # el código original no usa el paquete graphinsight
+    if not (Path(code_dir) / "graphinsight").is_dir():  # el código original no usa el paquete graphinsight
         sys.path.remove(str(code_dir))
     return rs_mod.RecomendationSystem(), ut_mod.Utils()
 
@@ -266,7 +270,7 @@ def f08_cancel_dialog(rs, ut, code_dir):
             except Exception as e:  # noqa: BLE001
                 observed, reproduced = f"excepción no controlada {type(e).__name__}: {e}", True
     finally:
-        if code_dir != ROOT:
+        if not (Path(code_dir) / "graphinsight").is_dir():
             sys.path.remove(str(code_dir))
     return finding("F08", "Cerrar la ventana o pulsar 'Salir' provoca una excepción no controlada",
                    "bug confirmado", "salida limpia", observed, reproduced)
@@ -402,7 +406,7 @@ def run(target: str):
     print(f"[F11] reproducido={results[10]['reproduced']}  {results[10]['title']}\n      -> {results[10]['observed']}")
     out = ROOT / "results" / f"audit_findings_{target}.json"
     out.parent.mkdir(exist_ok=True)
-    meta = {"target": target, "commit": ORIGINAL_COMMIT if target == "original" else "working tree",
+    meta = {"target": target, "commit": COMMITS[target],
             "python": sys.version.split()[0], "pandas": pd.__version__, "numpy": np.__version__}
     out.write_text(json.dumps({"meta": meta, "findings": results}, indent=1, ensure_ascii=False, default=str))
     print("->", out)
@@ -410,5 +414,5 @@ def run(target: str):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--target", choices=["original", "current"], default="original")
+    ap.add_argument("--target", choices=sorted(COMMITS), default="original")
     run(ap.parse_args().target)
