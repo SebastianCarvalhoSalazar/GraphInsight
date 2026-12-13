@@ -32,29 +32,32 @@ aleatorios en el grafo, modelos lineales, factorización y GNN.
 ## Inicio rápido
 
 ```bash
-pip install -r requirements.txt          # pandas, numpy, scipy, networkx (+ PySimpleGUI opcional)
-pip install -r requirements-dl.txt       # opcional: LightGCN con PyTorch (~5,2 GB en Linux, ver docs/DECISION_LIGHTGCN.md)
+pip install -e .            # núcleo: pandas, numpy, scipy
+pip install -e ".[gui]"     # opcional: interfaz gráfica (PySimpleGUI; requiere tkinter)
+pip install -e ".[dl]"      # opcional: LightGCN con PyTorch (~5,2 GB en Linux, ver docs/DECISION_LIGHTGCN.md)
 
-# Interfaz gráfica (comportamiento histórico)
-python main.py
+# Interfaz gráfica
+graphinsight gui
 
 # Sin interfaz gráfica
-python main.py --input input/dataset.csv --output-dir output                    # EASE (por defecto)
-python main.py --input input/dataset.csv --algorithm original                   # algoritmo histórico (genera SimilarUsers.csv)
-python main.py --input input/dataset.csv --algorithm graphknn                   # el original corregido (genera SimilarUsers.csv)
-python main.py --input input/dataset.csv --algorithm itemknn --k 10             # catálogos de más de 10.000 productos
-python main.py --help                                                           # algoritmos: original, graphknn, ease, rp3beta, itemknn, ials, userknn, mostpop
+graphinsight recommend --input data/sample/dataset.csv --output-dir output              # EASE (por defecto)
+graphinsight recommend --input data/sample/dataset.csv --algorithm original             # algoritmo histórico (genera SimilarUsers.csv)
+graphinsight recommend --input data/sample/dataset.csv --algorithm graphknn             # el original corregido (genera SimilarUsers.csv)
+graphinsight recommend --input data/sample/dataset.csv --algorithm itemknn --k 10       # catálogos de más de 10.000 productos
+graphinsight recommend --help                                                           # algoritmos: original, graphknn, ease, rp3beta, itemknn, ials, userknn, mostpop
 ```
+
+`python -m graphinsight ...` es equivalente a `graphinsight ...`.
 
 Desde Python:
 
 ```python
-from RSystem import RecomendationSystem
-from utils import Utils
+import graphinsight as gi
 
-df = Utils()._read_data("input/dataset.csv")
-recs = RecomendationSystem().recommend(df, algorithm="ease", k=10)  # DataFrame indexado por usuario
-recs = RecomendationSystem().recommend(df, algorithm="ease", k=10, details=True)  # + puntuación y explicación
+df = gi.read_interactions("data/sample/dataset.csv")
+result = gi.recommend(df, algorithm="ease", k=10, details=False)  # result.recommendations: DataFrame por usuario
+result = gi.recommend(df, algorithm="ease", k=10)  # + puntuación y explicación
+gi.write_result(result, "output")  # Recommendations.csv (+ SimilarUsers.csv)
 ```
 
 ## Formato de entrada y salida
@@ -70,7 +73,7 @@ Cliente642;Producto20
 Cliente774;Producto5
 ```
 
-**Salida** (en `output/`):
+**Salida** (en la carpeta de `--output-dir`, por defecto `output`):
 - `Recommendations.csv`: una fila por usuario. Columnas, en este orden:
   - `usuario` y los productos recomendados en orden (`0`, `1`, …; `0` es el más recomendado);
   - `puntuacion_0`, `puntuacion_1`, …: la puntuación con la que el modelo ordenó cada producto. **Solo es
@@ -86,15 +89,15 @@ Cliente774;Producto5
 - `SimilarUsers.csv` (solo con `original` y `graphknn`): el vecindario de cada usuario. Con `graphknn`,
   ordenado de más a menos parecido.
 
-> **Cambio de comportamiento.** Desde esta versión, `python main.py` (CLI y GUI) usa **EASE** por
+> **Cambio de comportamiento.** Desde la versión 0.2, la CLI y la GUI usan **EASE** por
 > defecto en lugar del algoritmo original ([decisión](docs/DECISION_MODELO_POR_DEFECTO.md)). Con EASE
 > no se genera `SimilarUsers.csv`; si ya existe uno en la carpeta de salida, no se borra ni se
 > actualiza, y el log lo indica. Si el catálogo tiene más de 10.000 productos, el log sugiere
 > `--algorithm itemknn`. Para el comportamiento anterior: `--algorithm original`. La API de Python
-> (`RSystem.recommend`) no cambia: su valor por defecto sigue siendo `'original'`.
+> (`graphinsight.recommend`) también usa EASE por defecto.
 
-> Los CSV de ejemplo de `output/` se generaron con el algoritmo original:
-> `python main.py --input input/dataset.csv --output-dir output --algorithm original`. Contienen
+> Los CSV de ejemplo de `data/sample/output/` se generaron con el algoritmo original:
+> `graphinsight recommend --input data/sample/dataset.csv --output-dir data/sample/output --algorithm original`. Contienen
 > exactamente los mismos conjuntos de productos y de vecinos por usuario que la versión anterior, pero
 > ahora incluyen la columna `usuario` (F01), tienen un orden reproducible (F06) y llevan la puntuación de
 > cada producto (`puntuacion_<n>`).
@@ -102,13 +105,13 @@ Cliente774;Producto5
 ## Arquitectura
 
 ```
-main.py            GUI (sin argumentos) o CLI headless
-RSystem.py         algoritmo original (motor vectorizado equivalente + motor de referencia NetworkX),
-                   GraphKNN (original corregido) + recommend(): cualquier modelo de graphinsight
-utils.py           lectura y validación de CSV, escritura, mensajes (GUI opcional)
-graphinsight/      núcleo sin GUI: data, splits, metrics, evaluation, presets, models/
+pyproject.toml     paquete, dependencias (extras gui, dl, dev), comando `graphinsight`, ruff y mypy
+src/graphinsight/  paquete: cli, service (fachada), algorithms, explain, io, ui/desktop (GUI),
+                   data, splits, metrics, evaluation, presets, models/
+data/sample/       dataset de ejemplo y su salida con el algoritmo original
+legacy/            RSystem.py archivado como referencia (no se importa ni se prueba)
 experiments/       descarga verificada de datos, benchmarks, robustez, escalabilidad, figuras, tablas
-tests/             59 pruebas (47 sin PyTorch): equivalencia con el original, métricas, splits, gradientes,
+tests/             86 pruebas (74 sin PyTorch): equivalencia con el original, métricas, splits, gradientes,
                    LightGCN NumPy = PyTorch, salida explicable, regresiones
 results/           evidencia experimental (CSV/JSON/NPZ) con configuración, semillas y entorno
 docs/              auditoría, estado del arte, datasets, experimentos, arquitectura objetivo, roadmap
@@ -250,7 +253,7 @@ NDCG@10 en test (`results/tables/compact_ndcg10_v2.md`):
   - EASE, ItemKNN y RP3beta tardan unos 2 s.
 - **Con 8.000 ítems, EASE tarda 17,7 s** (O(|I|³)), frente a 1–2 s de ItemKNN y RP3beta.
 
-**Recomendación (implementada).** EASE es el modelo por defecto de `main.py` desde esta versión; con
+**Recomendación (implementada).** EASE es el modelo por defecto de la CLI y la GUI desde la versión 0.2; con
 catálogos de más de ~10⁴ ítems conviene `--algorithm itemknn`. El análisis completo de candidatos está en
 [`docs/DECISION_MODELO_POR_DEFECTO.md`](docs/DECISION_MODELO_POR_DEFECTO.md). Añade siempre un respaldo de popularidad para
 usuarios sin historia. Si importan la cola larga o los datos son muy dispersos, evalúa también iALS y
@@ -274,15 +277,15 @@ parecidos), usa `--algorithm graphknn`; `--algorithm original` se mantiene por c
 ## Reproducir todo
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -e ".[dev]"
 python experiments/download_data.py                 # MovieLens 100K/1M + Last.fm 2K (verificación MD5/SHA-256)
-python -m pytest -q                                 # 47 pruebas (59 con requirements-dl.txt)
-python experiments/audit_findings.py --target original && python experiments/audit_findings.py --target current
+python -m pytest -q                                 # las pruebas de PyTorch se omiten sin el extra dl
+python experiments/audit_findings.py --target original && python experiments/audit_findings.py --target corregido
 python experiments/make_configs.py
 for c in ml100k ml1m lastfm ml100k_ablation ml1m_ablation lastfm_ablation ml1m_global_temporal; do
   python experiments/run_benchmark.py --config experiments/configs/$c.json; done
 for n in ml100k ml1m lastfm; do python experiments/robustness.py --name $n; done
-# ronda 2: correcciones del original (GraphKNN) y re-comparación con LightGCN en PyTorch (requirements-dl.txt)
+# ronda 2: correcciones del original (GraphKNN) y re-comparación con LightGCN en PyTorch (extra dl)
 for c in ml100k ml1m lastfm ml1m_global_temporal; do
   python experiments/run_benchmark.py --config experiments/configs/${c}_correcciones.json; done
 for c in ml100k_v2 ml1m_v2 lastfm_v2 ml1m_global_temporal_v2_rejilla25 ml1m_global_temporal_v2; do

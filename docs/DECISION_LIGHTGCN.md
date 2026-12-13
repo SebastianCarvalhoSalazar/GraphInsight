@@ -7,7 +7,7 @@ hace viable? Aquí se separan **hechos** (medidos y comprobados con pruebas), **
 
 ## 1. Qué se hizo
 
-- `graphinsight/models/lightgcn_torch.py` (`LightGCNTorch`, registro `lightgcn_torch`): **la misma
+- `src/graphinsight/models/lightgcn_torch.py` (`LightGCNTorch`, registro `lightgcn_torch`): **la misma
   formulación** que la versión NumPy (`graph.LightGCN`): Â = D^-1/2 A D^-1/2, media de las capas
   0..K, pérdida BPR + L2 sobre los embeddings iniciales del lote, Adam, inicialización N(0, 0,1²) y el
   mismo muestreo de negativos con el generador de NumPy. Solo cambia el cálculo: productos dispersos y
@@ -17,7 +17,7 @@ hace viable? Aquí se separan **hechos** (medidos y comprobados con pruebas), **
      matriz CSR en cada paso (incluye una ordenación); una `autograd.Function` propia reutiliza Â.
   2. `index_select` en lugar de indexación avanzada (su gradiente no ordena índices en CPU).
   Ambas se encontraron con el profiler de PyTorch (`aten::sort` dominaba el paso hacia atrás).
-- PyTorch es una **dependencia opcional** (`requirements-dl.txt`). El módulo se importa sin PyTorch;
+- PyTorch es una **dependencia opcional** (extra `dl`: `pip install -e ".[dl]"`). El módulo se importa sin PyTorch;
   solo `fit` lo exige, con un mensaje que indica cómo instalarlo.
 
 ## 2. Hechos: equivalencia (tests/test_lightgcn_torch.py, se omite sin PyTorch)
@@ -107,7 +107,7 @@ Por qué sí incluirlo:
   sin fuga), con significancia.
 - Con PyTorch es viable: 2,3–2,8 veces más rápido que NumPy con 1 hilo y 4,2–6,4 veces con 4 hilos, con
   resultados equivalentes (pruebas en la §2).
-- No rompe nada: PyTorch es opcional (`requirements-dl.txt`); sin él, el resto funciona y sus pruebas
+- No rompe nada: PyTorch es opcional (extra `dl`); sin él, el resto funciona y sus pruebas
   se omiten.
 
 Por qué no como valor por defecto ni como preset de la CLI:
@@ -118,7 +118,7 @@ Por qué no como valor por defecto ni como preset de la CLI:
 - Instalar PyTorch desde PyPI ocupa unos 5,2 GB frente a 275 MB del resto. La rueda solo-CPU es menor,
   pero no se midió.
 
-**Cómo usarlo hoy.** Con `requirements-dl.txt` instalado, añadir a una configuración de
+**Cómo usarlo hoy.** Con el extra `dl` instalado, añadir a una configuración de
 `experiments/run_benchmark.py` el bloque de `"LightGCN (PyTorch)"` de `experiments/configs/*_v2.json`.
 La validación elige capas, regularización y épocas.
 

@@ -1,14 +1,17 @@
 # Arquitectura: estado actual y arquitectura objetivo
 
-## 1. Estado actual (tras esta auditoría)
+## 1. Estado actual (tras la reorganización 0.3)
 
 ```
 GraphInsight/
-├── main.py            # entrada: GUI (sin argumentos) o CLI headless (--input ... --algorithm ..., por defecto ease)
-├── simplegui.py       # diálogo PySimpleGUI (opcional)
-├── RSystem.py         # motor histórico (algoritmo original) + recommend() con cualquier modelo
-├── utils.py           # E/S de CSV con validación; popups con import diferido
-├── graphinsight/      # núcleo sin GUI
+├── pyproject.toml     # paquete, extras (gui, dl, dev), comando `graphinsight`, configuración de ruff y mypy
+├── src/graphinsight/
+│   ├── cli.py         # `graphinsight recommend --input ... --algorithm ...` (por defecto ease) y `graphinsight gui`
+│   ├── service.py     # fachada: recommend(df, ...) y run_pipeline(entrada, salida, ...)
+│   ├── algorithms.py  # registro de algoritmos (Strategy): original, presets y GraphKNN
+│   ├── explain.py     # columnas puntuacion_<n> y porque_<n>
+│   ├── io.py          # lectura y validación de CSV, escritura de resultados
+│   ├── ui/desktop.py  # GUI PySimpleGUI (opcional, extra gui)
 │   ├── data.py        # loaders (formato repo, MovieLens, Last.fm), k-core, codificación → CSR
 │   ├── splits.py      # holdout temporal por usuario, corte temporal global, holdout aleatorio
 │   ├── metrics.py     # P/R/NDCG/MAP/HR/MRR@K, cobertura, Gini, novedad, ARP, cola larga, ILD, serendipity
@@ -18,19 +21,21 @@ GraphInsight/
 │                      # P3alpha, RP3beta, EASE, iALS, LightGCN (NumPy) y LightGCN (PyTorch, opcional)
 ├── experiments/       # descarga verificada, configs, benchmark, robustez, escalabilidad, figuras,
 │                      # reproducción de hallazgos, verificación de bibliografía
-├── tests/             # equivalencia con el original, métricas, splits, gradientes, regresiones
+├── data/sample/       # dataset de ejemplo y su salida con el algoritmo original
+├── legacy/            # RSystem.py archivado como referencia; no se importa ni se prueba
+├── tests/             # equivalencia con el original, CLI, servicio, E/S, GUI, métricas, splits, gradientes
 ├── results/           # evidencia experimental versionada (CSV/JSON/NPZ)
 └── docs/              # auditoría, estado del arte, datasets, experimentos, arquitectura, roadmap
 ```
 
 Principios aplicados:
-- El núcleo (`graphinsight`) no depende de la GUI.
+- El núcleo (`graphinsight`) no depende de la GUI: `ui/desktop.py` importa PySimpleGUI solo al abrirse.
 - Todos los modelos comparten la interfaz `fit(X) / score(users) / recommend(users, k, X_seen)`.
 - Los experimentos se declaran en JSON (`experiments/configs`) y escriben resultados con entorno,
   semillas y commit (`environment.json`).
-- Dependencias mínimas: numpy, scipy, pandas y networkx. matplotlib se usa solo para las figuras;
+- Dependencias mínimas: numpy, scipy y pandas (networkx solo en las pruebas, como oráculo). matplotlib se usa solo para las figuras;
   PySimpleGUI es opcional.
-  PyTorch (`requirements-dl.txt`) solo hace falta para `lightgcn_torch`; se importa de forma diferida,
+  PyTorch (extra `dl`) solo hace falta para `lightgcn_torch`; se importa de forma diferida,
   así que el resto del paquete funciona sin él (`docs/DECISION_LIGHTGCN.md`).
 - Salida explicable: `Recommendations.csv` lleva la puntuación de cada producto (`puntuacion_<n>`) y,
   en los modelos producto–producto (EASE, ItemKNN, RP3beta), el producto visto que más aporta a cada
@@ -80,7 +85,7 @@ flowchart LR
 | Ítems nuevos | Fuera del alcance de CF puro: regla de exposición o modelo híbrido (fase 3) | Hasta 148 interacciones de test con ítems nuevos se excluyen por este motivo (`split_info.json`) |
 | Calidad | Gate offline: NDCG@10 y Recall@20 en un split temporal ≥ al modelo en producción, con Wilcoxon p < 0,05 | Protocolo ya implementado en `experiments/run_benchmark.py` |
 | Reproducibilidad | Hash del snapshot de datos, commit, semillas y versiones en cada artefacto | `environment.json` ya registra commit y versiones |
-| Monitorización | Latencia p50/p95, % de usuarios con fallback, cobertura@10, ARP@10 y distribución de eventos por día | Métricas ya definidas en `graphinsight/metrics.py` |
+| Monitorización | Latencia p50/p95, % de usuarios con fallback, cobertura@10, ARP@10 y distribución de eventos por día | Métricas ya definidas en `src/graphinsight/metrics.py` |
 
 ### 2.2 Etapas posteriores (solo con evidencia)
 

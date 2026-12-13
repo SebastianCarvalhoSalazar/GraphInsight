@@ -49,7 +49,7 @@ Las estadísticas tras el preprocesado se calculan con `graphinsight.data.descri
   cold-start **parcial**, con pocas interacciones positivas tras binarizar.
 - Al binarizar con rating ≥ 4, el 100K pasa de 943 a 942 usuarios: uno no tiene valoraciones ≥ 4.
 
-**Integración sin contaminar la arquitectura.** Los loaders viven en `graphinsight/data.py` y producen el
+**Integración sin contaminar la arquitectura.** Los loaders viven en `src/graphinsight/data.py` y producen el
 mismo DataFrame largo (`user`, `item`[, `timestamp`, `weight`]) que el formato del repositorio
 (`load_repo_csv`). No hay dependencias nuevas, y los datos **no se versionan** porque las licencias
 prohíben redistribuirlos (`data/raw/` está en `.gitignore`).

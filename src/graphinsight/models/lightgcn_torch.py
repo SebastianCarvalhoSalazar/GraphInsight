@@ -1,4 +1,4 @@
-"""LightGCN con PyTorch (dependencia opcional: requirements-dl.txt).
+"""LightGCN con PyTorch (dependencia opcional: extra ``dl`` de pyproject.toml).
 
 Misma formulación que ``graph.LightGCN`` (NumPy/SciPy), para que la comparación mida solo el efecto de
 la biblioteca:

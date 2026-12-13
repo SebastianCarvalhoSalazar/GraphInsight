@@ -1,6 +1,6 @@
 """LightGCN en PyTorch == LightGCN en NumPy (misma formulación; solo cambia la biblioteca).
 
-Se omite si PyTorch no está instalado (dependencia opcional, requirements-dl.txt).
+Se omite si PyTorch no está instalado (dependencia opcional: extra dl).
 """
 
 import numpy as np

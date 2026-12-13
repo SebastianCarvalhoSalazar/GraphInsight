@@ -10,13 +10,13 @@ Leyenda:
 
 | ID | Iniciativa | Evidencia | Impacto | Esfuerzo | Riesgo | Depende de | Prioridad | Criterio de aceptación / validación | Estado |
 |---|---|---|---|---|---|---|---|---|---|
-| C1 | Incluir el usuario en `Recommendations.csv` / `SimilarUsers.csv` | F01 | A | S | B | — | P0 | `tests/test_app.py::test_f01_output_contains_user` | ✅ |
+| C1 | Incluir el usuario en `Recommendations.csv` / `SimilarUsers.csv` | F01 | A | S | B | — | P0 | `tests/test_io.py::test_f01_write_result_keeps_user_column` | ✅ |
 | C2 | Orden determinista de las recomendaciones | F06: 902/992 usuarios cambiaban de orden entre ejecuciones | A | S | B | — | P0 | `test_f06_deterministic_across_hash_seeds`; F06 no se reproduce sobre el código actual | ✅ |
 | C3 | Error claro si una etiqueta es a la vez usuario y producto | F07 (AssertionError) | M | S | B | — | P0 | `test_f07_name_collision_is_a_clear_error` | ✅ |
 | C4 | Cerrar la ventana o pulsar "Salir" no debe lanzar una excepción | F08 | M | S | B | — | P0 | F08 no se reproduce (`run()` devuelve 0) | ✅ |
-| C5 | Validación de entrada con mensajes accionables (delimitador, columnas) | F09 | M | S | B | — | P0 | `test_f09_wrong_delimiter_message`, `test_cli_reports_bad_input` | ✅ |
+| C5 | Validación de entrada con mensajes accionables (delimitador, columnas) | F09 | M | S | B | — | P0 | `test_f09_wrong_delimiter_message`, `test_bad_input_exit_code` | ✅ |
 | C6 | Leer los IDs como texto (no fusionar `001` y `1`) | F15 | A | S | B | — | P0 | `test_f15_ids_with_leading_zeros_are_kept` | ✅ |
-| C7 | Núcleo importable sin GUI + CLI headless | F11, F13 | A | S | B | — | P0 | `test_f11_core_importable_without_gui`, `test_f13_cli_headless` | ✅ |
+| C7 | Núcleo importable sin GUI + CLI headless | F11, F13 | A | S | B | — | P0 | `test_f11_core_works_without_gui`, `test_f13_recommend_headless` | ✅ |
 | C8 | Construcción del grafo en O(|V|) y predicción vectorizada equivalente | F10 | A | S | B | — | P0 | `tests/test_equivalence.py` (resultados idénticos); exponentes empíricos medidos | ✅ |
 
 ## 2. Calidad y robustez
@@ -24,10 +24,10 @@ Leyenda:
 | ID | Iniciativa | Evidencia | Impacto | Esfuerzo | Riesgo | Depende de | Prioridad | Criterio de aceptación | Estado |
 |---|---|---|---|---|---|---|---|---|---|
 | Q1 | Suite de pruebas (equivalencia, métricas, splits, gradientes, regresiones) | F14 | A | M | B | — | P0 | 38 tests en verde (`pytest -q`) | ✅ |
-| Q2 | `requirements.txt` y `requirements-dev.txt`; README con instrucciones de ejecución | README original sin PySimpleGUI y con dependencias no usadas | M | S | B | — | P1 | Instalación limpia + `pytest` en un entorno nuevo | ✅ |
+| Q2 | Dependencias declaradas (hoy en `pyproject.toml`, con extras `gui`, `dl` y `dev`); README con instrucciones de ejecución | README original sin PySimpleGUI y con dependencias no usadas | M | S | B | — | P1 | Instalación limpia + `pytest` en un entorno nuevo | ✅ |
 | Q3 | Integración continua (pytest en cada PR, Python 3.10–3.13) | — | M | S | B | Q1 | P1 | workflow en verde | ⏳ |
 | Q4 | Avisar de los usuarios omitidos (y su número) en lugar de omitirlos en silencio | F02 | M | S | B | — | P1 | aviso en el log (hecho); opción `--fallback popularity` en la CLI (⏳) | ✅ / ⏳ |
-| Q5 | Regenerar `output/*.csv` de ejemplo con el formato nuevo (columna `usuario`) | F01 | B | S | B | C1 | P2 | archivos de ejemplo con identificador | ✅ regenerados: mismos conjuntos por usuario que la versión anterior, con columna `usuario` y orden reproducible |
+| Q5 | Regenerar `data/sample/output/*.csv` de ejemplo con el formato nuevo (columna `usuario`) | F01 | B | S | B | C1 | P2 | archivos de ejemplo con identificador | ✅ regenerados: mismos conjuntos por usuario que la versión anterior, con columna `usuario` y orden reproducible |
 | Q6 | Semilla fija en el generador de datos sintéticos del README | el snippet usa `random` sin semilla | B | S | B | — | P2 | dataset regenerable bit a bit | ⏳ |
 | Q7 | Linter/formatter (ruff) y tipado gradual | estilo heterogéneo | B | S | B | Q3 | P3 | CI con ruff | ⏳ |
 
@@ -71,7 +71,7 @@ Ver `docs/ARQUITECTURA.md` §2.
 | D1 | README con arquitectura, algoritmo, metodología, resultados, figuras y limitaciones | P0 | ✅ |
 | D2 | Auditoría, estado del arte, datasets, experimentos, arquitectura y roadmap en `docs/` | P0 | ✅ |
 | D3 | Figuras científicas reproducibles (`experiments/make_figures.py`) | P1 | ✅ |
-| D4 | GUI: selector de algoritmo y número de recomendaciones; mostrar errores de validación | P2 | ⏳ |
+| D4 | GUI: selector de algoritmo y número de recomendaciones; mostrar errores de validación | P2 | ✅ en `graphinsight gui` (reorganización 0.3); pendiente: mostrar las recomendaciones en la propia ventana |
 | D5 | Explicaciones por recomendación ("porque compraste X") con la matriz ítem-ítem | P2 | ✅ columnas `puntuacion_<n>` (todos los modelos) y `porque_<n>` (EASE, ItemKNN, RP3beta) en `Recommendations.csv` |
 
 ## 7. Roadmap incremental

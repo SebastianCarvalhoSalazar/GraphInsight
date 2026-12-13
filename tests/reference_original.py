@@ -1,4 +1,4 @@
-"""Oráculo: núcleo del algoritmo original (commit 90fead8, RSystem.py) copiado sin cambios de lógica.
+"""Oráculo: núcleo del algoritmo original (commit 90fead8, hoy en legacy/RSystem.py), sin cambios de lógica.
 
 Se usa sólo en tests para verificar que la implementación vectorizada es equivalente.
 Devuelve, por usuario, el Counter de productos recomendados (lo que el original ordenaba).

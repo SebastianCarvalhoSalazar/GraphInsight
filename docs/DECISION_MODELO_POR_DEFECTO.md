@@ -1,10 +1,11 @@
 # Decisión: modelo por defecto
 
-**Estado:** aceptada por el mantenedor e implementada (roadmap A1). En `main.py`,
-`DEFAULT_ALGORITHM = 'ease'` para la CLI y la GUI; si el catálogo supera `EASE_MAX_ITEMS = 10_000`
-productos, el log sugiere `--algorithm itemknn` (no cambia de modelo automáticamente). La API de Python
-`RSystem.recommend(df, algorithm='original', ...)` conserva su valor por defecto para no romper la
-interfaz. Pendiente: validar con los datos reales (riesgo 1, roadmap R1).
+**Estado:** aceptada por el mantenedor e implementada (roadmap A1). En `src/graphinsight/service.py`,
+`DEFAULT_ALGORITHM = 'ease'` para la CLI, la GUI y la API de Python (`graphinsight.recommend`); si el
+catálogo supera `EASE_MAX_ITEMS = 10_000` productos, el log sugiere `--algorithm itemknn` (no cambia de
+modelo automáticamente). Hasta la versión 0.2, la API histórica (`RSystem.recommend`, hoy en `legacy/`)
+conservaba `'original'` como valor por defecto; desde la reorganización 0.3 la API también usa EASE.
+Pendiente: validar con los datos reales (riesgo 1, roadmap R1).
 **Decisión:** **EASE** (`--algorithm ease`, λ = 500), con dos salvaguardas:
 - **Catálogo grande:** si tiene más de ~10⁴ productos, usar **ItemKNN** (`--algorithm itemknn`).
 - **Respaldo:** popularidad para los usuarios sin historia.
@@ -79,7 +80,7 @@ pesar de que son más baratos.
 
 ### 2.3 Robustez de los hiperparámetros del preset
 
-NDCG@10 de validación con el valor fijo del preset (`graphinsight/presets.py`), frente al mejor de la
+NDCG@10 de validación con el valor fijo del preset (`src/graphinsight/presets.py`), frente al mejor de la
 rejilla de cada dataset.
 
 | Modelo (preset) | ML-100K | ML-1M | Last.fm |
@@ -112,14 +113,14 @@ Datos sintéticos, 1 hilo de CPU (`results/scalability/`).
 **Resultado.**
 - **EASE escala bien con los usuarios y mal con los ítems.** Pasar de 4.000 a 8.000 ítems multiplica su
   entrenamiento por 6,2.
-- **Su implementación (`graphinsight/models/linear.py`) mantiene a la vez tres matrices densas de
+- **Su implementación (`src/graphinsight/models/linear.py`) mantiene a la vez tres matrices densas de
   |I| × |I|** en float64 (XᵀX, su inversa y B).
 
 **Estimación** a partir de esa implementación: unos 24·|I|² bytes de memoria pico, es decir, ~1,5 GB
 con 8.000 ítems y ~2,4 GB con 10.000. Extrapolando el crecimiento cúbico, más de 30 s de entrenamiento
 con 10.000 ítems. Por eso el umbral para pasar a ItemKNN se fija en ~10⁴ ítems.
 
-El caso de uso del repositorio (`input/dataset.csv`: 998 clientes, 20 productos) está muy por debajo
+El caso de uso del repositorio (`data/sample/dataset.csv`: 998 clientes, 20 productos) está muy por debajo
 de ese límite.
 
 ### 2.5 Reproducibilidad y explicabilidad
@@ -130,7 +131,7 @@ de ese límite.
 | ItemKNN, RP3beta | sí | "porque compraste X", con similitudes no negativas: la más directa |
 | iALS, LightGCN | no: dependen de la semilla (desviación entre semillas de 0,0005 a 0,0024 en NDCG@10) | factores latentes, difíciles de explicar |
 
-Con el desempate determinista de `graphinsight/models/base.py`, EASE da exactamente la misma salida en
+Con el desempate determinista de `src/graphinsight/models/base.py`, EASE da exactamente la misma salida en
 cada ejecución. Es lo que exige el hallazgo F06.
 
 ### 2.6 Diversidad (criterio secundario)
@@ -167,13 +168,12 @@ su punto débil. Si la diversidad es un objetivo de negocio, puede compensarse c
    de aceptación es que EASE supere a MostPop y al original con p < 0,05 en un split temporal.
 2. **λ fijo:** puede costar hasta un 6,6 % (§2.3). *Mitigación:* ajustarlo con los datos reales.
 3. **Catálogos grandes:** el coste crece con |I|³ y la memoria con |I|². *Mitigación:* usar ItemKNN a
-   partir de ~10⁴ ítems; `main.py` lo sugiere en el log por encima de 10.000 productos.
+   partir de ~10⁴ ítems; la CLI y la GUI lo sugieren en el log por encima de 10.000 productos.
 4. **Sesgo de popularidad:** cobertura baja (§2.6). *Mitigación:* re-ranking opcional (roadmap A4).
-5. **Interfaz.** Cambiar el valor por defecto cambia la salida de `python main.py`. Con EASE no se
+5. **Interfaz.** Cambiar el valor por defecto cambia la salida de la CLI y la GUI. Con EASE no se
    genera `SimilarUsers.csv`, que es propio del algoritmo original. *Mitigación (aplicada):*
    `--algorithm original` sigue disponible; el cambio se anuncia en el README (sección de salida); un
-   `SimilarUsers.csv` previo no se borra y el log avisa de que no se actualiza; la API de Python no
-   cambia su valor por defecto.
+   `SimilarUsers.csv` previo no se borra y el log avisa de que no se actualiza.
 
 ## 4. Cómo verificarlo
 

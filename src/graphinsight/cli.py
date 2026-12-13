@@ -7,7 +7,7 @@
 
 Algoritmos: ease (por defecto; docs/DECISION_MODELO_POR_DEFECTO.md), original (algoritmo histórico del
 repositorio), graphknn (el original corregido; docs/GRAPHKNN.md) y el resto de presets de
-graphinsight/presets.py. Solo original y graphknn generan SimilarUsers.csv.
+src/graphinsight/presets.py. Solo original y graphknn generan SimilarUsers.csv.
 """
 
 from __future__ import annotations

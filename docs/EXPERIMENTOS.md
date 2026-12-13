@@ -94,7 +94,7 @@ hipótesis: no la hemos aislado experimentalmente.
 
 ### 3.2 Ablation: ¿qué explica el rendimiento del original? (pregunta 2)
 
-Cada variante cambia un componente respecto a la anterior (`graphinsight/models/neighborhood.py`). El
+Cada variante cambia un componente respecto a la anterior (`src/graphinsight/models/neighborhood.py`). El
 k de las variantes top-k se eligió en validación entre {20, 50, 100, 200}.
 
 | Variante | ML-100K NDCG@10 | ML-100K Cob.@10 | ML-1M NDCG@10 | ML-1M Cob.@10 | Last.fm NDCG@10 | Last.fm Cob.@10 |
@@ -156,7 +156,7 @@ iteraciones o épocas cuenta como configuración. Fuente: `results/*/tuning.csv`
 - **UserKNN, ItemKNN y EASE son robustos**: menos del 20 % entre la peor y la mejor configuración.
 - **El valor óptimo depende del dataset.** Por ejemplo, el λ de EASE es 500, 2.000 y 100, y el k de
   ItemKNN es 100, 500 y 500 (`results/*/best_params.json`). Los valores por defecto de la CLI
-  (`graphinsight/presets.py`) toman la mayoría o la mediana de los tres datasets.
+  (`src/graphinsight/presets.py`) toman la mayoría o la mediana de los tres datasets.
 - **En Last.fm, la mejor configuración de LightGCN quedó en el borde de la rejilla** (K = 3,
   reg = 10⁻³, 300 épocas). Una rejilla más amplia podría mejorarlo.
 

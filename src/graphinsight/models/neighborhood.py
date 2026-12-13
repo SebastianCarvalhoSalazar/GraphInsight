@@ -1,6 +1,6 @@
 """Modelos de vecindario.
 
-``UserNeighborhood`` generaliza el algoritmo original del repositorio (RSystem.py) de forma que
+``UserNeighborhood`` generaliza el algoritmo original del repositorio (hoy en legacy/RSystem.py) de forma que
 cada decisión de diseño es un parámetro independiente; así puede reproducirse exactamente el
 algoritmo original y medir la contribución de cada componente (ablation study):
 
@@ -165,7 +165,7 @@ class ItemKNN(Recommender):
 
 
 def original_repo_algorithm() -> UserNeighborhood:
-    """Configuración que reproduce el algoritmo original de RSystem.py."""
+    """Configuración que reproduce el algoritmo original (legacy/RSystem.py)."""
     return UserNeighborhood("overlap", "max_ties", "count", allow_zero=True, fallback="none")
 
 
@@ -176,7 +176,7 @@ def graph_knn(**overrides: Any) -> UserNeighborhood:
     productos que tiene y el usuario no) y corrige: similitud sin normalizar (F04) -> coseno con shrink
     e IUF; vecindario de todos los empatados (F05, F17) -> k vecinos; vecinos sin evidencia (F03) -> no;
     votos iguales -> peso = similitud^ρ; usuarios omitidos (F02) -> respaldo de popularidad.
-    Los valores por defecto son los de graphinsight/presets.py (preset 'graphknn').
+    Los valores por defecto son los de src/graphinsight/presets.py (preset 'graphknn').
     """
     from ..presets import PRESETS
 

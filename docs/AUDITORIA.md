@@ -6,15 +6,21 @@ código, las pruebas, la experiencia de uso y la documentación.
 
 **Método.** Ningún hallazgo se da por confirmado sin una prueba ejecutable. Cada hallazgo se reproduce
 con `experiments/audit_findings.py`, que puede ejecutarse contra el código original (lo extrae de git)
-o contra el código actual:
+o contra la versión corregida (commit `ed6a82c`, también extraída de git):
 
 ```bash
-python experiments/audit_findings.py --target original   # -> results/audit_findings_original.json
-python experiments/audit_findings.py --target current    # -> results/audit_findings_current.json
+python experiments/audit_findings.py --target original    # -> results/audit_findings_original.json
+python experiments/audit_findings.py --target corregido   # -> results/audit_findings_corregido.json
 ```
 
-Las correcciones tienen además pruebas de regresión en `tests/test_app.py`. Los hallazgos
-experimentales (calidad de las recomendaciones) salen de los benchmarks de `docs/EXPERIMENTOS.md`.
+Las correcciones tienen además pruebas de regresión en `tests/test_service.py`, `tests/test_io.py` y
+`tests/test_cli.py`. Los hallazgos experimentales (calidad de las recomendaciones) salen de los
+benchmarks de `docs/EXPERIMENTOS.md`.
+
+> **Nombres de archivo.** Este documento audita el código del commit `90fead8`. `main.py`,
+> `simplegui.py`, `utils.py` y `RSystem.py` eran archivos de la raíz en esa versión; en la
+> reorganización 0.3 los tres primeros se migraron a `src/graphinsight/` (`cli.py`, `ui/desktop.py`,
+> `io.py`) y `RSystem.py` se archivó en `legacy/` (ver `legacy/README.md`).
 
 **Clasificación.** Cada hallazgo es un bug confirmado, un riesgo técnico, una limitación algorítmica,
 una inconsistencia matemática, una deuda técnica o una oportunidad de mejora.
@@ -62,7 +68,7 @@ código actual.
 | F16 | El algoritmo original **rinde por debajo de recomendar lo más popular** en ML-100K y ML-1M (y muy por debajo de cualquier vecindario top-k en los tres datasets) | consecuencia combinada de F04, F05 y del desempate arbitrario | limitación algorítmica (alto impacto) | NDCG@10: 0,051 frente a 0,080 de MostPop (ML-100K); 0,019 frente a 0,079 (ML-1M). En Last.fm queda por encima de MostPop: 0,116 frente a 0,088 | alternativas evaluadas (`docs/EXPERIMENTOS.md`); EASE es ahora el valor por defecto de `main.py` (`docs/DECISION_MODELO_POR_DEFECTO.md`) ✅ |
 | F17 | **Empates masivos en la frontera del top-10** del algoritmo original | puntuaciones enteras (nº de vecinos) con vecindarios de un solo usuario en la mayoría de los casos: el orden dentro del empate no aporta información | limitación algorítmica | ver `results/*/ties.json` | corregido en **GraphKNN**: k vecinos + peso = similitud^ρ eliminan los empates ✅ |
 | F18 | Código muerto y duplicado | `import numpy`, `statistics.mode` y `defaultdict mydict` sin usar; `assert` duplicado | deuda técnica | presente | eliminado ✅ |
-| F19 | El README no explica cómo ejecutar y lista dependencias erróneas | — | deuda técnica (documentación) | presente | README reescrito + `requirements*.txt` ✅ |
+| F19 | El README no explica cómo ejecutar y lista dependencias erróneas | — | deuda técnica (documentación) | presente | README reescrito + dependencias declaradas (hoy en `pyproject.toml`) ✅ |
 | F20 | `--algorithm userknn` **falla** si hay menos usuarios que vecinos pedidos (k = 50) | `np.argpartition(-S, k-1)` con `k-1 ≥ nº de usuarios` | bug confirmado (encontrado en la revisión de GraphKNN) | `ValueError: kth(=49) out of bounds (3)` con 3 usuarios | `k = min(k, nº de usuarios)` + prueba de regresión ✅ |
 
 > **Variabilidad de F10.** Los tiempos absolutos cambian entre ejecuciones según la carga de la
@@ -70,7 +76,7 @@ código actual.
 > estables (≈ 1,8 y ≈ 2,1 en el original). Las cifras de la tabla son las de
 > `results/audit_findings_*.json`.
 
-> **Por qué F02–F05 y F12 siguen apareciendo en `audit_findings_current.json`.** Son propiedades del
+> **Por qué F02–F05 y F12 siguen apareciendo en `audit_findings_corregido.json`.** Son propiedades del
 > algoritmo original, no fallos de implementación. Se preservan en `--algorithm original` para no romper
 > la interfaz ni el comportamiento histórico (el valor por defecto de la CLI es ahora EASE). F02–F05 y
 > F17 están corregidos en **GraphKNN** (`--algorithm graphknn`, [docs/GRAPHKNN.md](GRAPHKNN.md)); F12
@@ -94,11 +100,11 @@ Detalle en `docs/ESTADO_DEL_ARTE.md` §1. Resumen:
 
 Se verificó que la implementación vectorizada **reproduce exactamente** esta formulación (mismos
 ítems, mismas puntuaciones, mismos vecindarios) con el oráculo `tests/reference_original.py` sobre
-grafos aleatorios y sobre `input/dataset.csv`.
+grafos aleatorios y sobre `data/sample/dataset.csv`.
 
 ## 4. Datos
 
-- `input/dataset.csv`: 5.000 filas, 998 clientes, 20 productos; distribución **uniforme**, generada con
+- `data/sample/dataset.csv` (antes `input/dataset.csv`): 5.000 filas, 998 clientes, 20 productos; distribución **uniforme**, generada con
   `random.choice` y sin semilla (snippet del README). No se parece a datos reales, que tienen colas
   largas (ver `docs/figures/fig_degree_distribution.png`), y no sirve para medir calidad: no hay señal
   que aprender. Se reemplaza por MovieLens y Last.fm para la evaluación (`docs/DATASETS.md`).
@@ -109,7 +115,7 @@ grafos aleatorios y sobre `input/dataset.csv`.
 
 - La GUI solo permitía elegir un archivo; los errores se mostraban como un popup genérico o como un
   `exit()`.
-- Se añadió una CLI (`python main.py --input … --algorithm … --k …`) con códigos de salida (0 éxito,
+- Se añadió una CLI (hoy `graphinsight recommend --input … --algorithm … --k …`) con códigos de salida (0 éxito,
   2 entrada inválida).
 - Propuestas para la GUI en el roadmap (D4, D5): selector de algoritmo y explicaciones.
 

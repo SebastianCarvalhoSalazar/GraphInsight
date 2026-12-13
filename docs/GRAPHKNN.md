@@ -1,11 +1,11 @@
 # GraphKNN: el algoritmo original, corregido
 
-**Qué es.** GraphKNN (`--algorithm graphknn`) es el algoritmo original de `RSystem.py` con sus defectos
+**Qué es.** GraphKNN (`--algorithm graphknn`) es el algoritmo original (`--algorithm original`, archivado en `legacy/RSystem.py`) con sus defectos
 corregidos. Conserva la idea: vecinos en el grafo usuario–producto que "votan" por los productos que
 tienen y el usuario no. Cambia cómo se mide el parecido, cuántos vecinos se usan, cuánto vale cada voto
 y qué pasa cuando no hay evidencia.
 
-`--algorithm original` y `RSystem.recommend()` siguen dando el algoritmo histórico, sin cambios, para no
+`--algorithm original` y `graphinsight.recommend(df, "original")` siguen dando el algoritmo histórico, sin cambios, para no
 romper la interfaz ni la reproducibilidad de los resultados anteriores.
 
 ## 1. Revisión del algoritmo original
@@ -16,7 +16,7 @@ conservaron a propósito en `original`:
 
 | Hallazgo | Defecto | Evidencia |
 |---|---|---|
-| F02 | usuarios **omitidos** si sus vecinos no tienen productos nuevos | 6 de 998 en `input/dataset.csv` |
+| F02 | usuarios **omitidos** si sus vecinos no tienen productos nuevos | 6 de 998 en `data/sample/dataset.csv` |
 | F03 | sin productos en común con nadie, **todos** los usuarios son vecinos | recomienda el catálogo de todos sin evidencia |
 | F04 | la "similitud" es un **conteo sin normalizar** `|N(u)∩N(v)|/|P|` | vecinos en el percentil 94 de actividad (ML-100K) |
 | F05 / F17 | vecindario = **todos los empatados en el máximo** | 71 % / 75 % / 59 % de usuarios con un solo vecino; empates masivos en el top-10 |
@@ -24,7 +24,7 @@ conservaron a propósito en `original`:
 
 **Bug nuevo encontrado en esta revisión.** `--algorithm userknn` fallaba con `ValueError: kth out of
 bounds` si había menos usuarios que vecinos pedidos (k = 50). Corregido en
-`graphinsight/models/neighborhood.py` (`k = min(k, nº de usuarios)`), con prueba de regresión
+`src/graphinsight/models/neighborhood.py` (`k = min(k, nº de usuarios)`), con prueba de regresión
 (`test_userknn_with_more_neighbours_than_users`).
 
 ## 2. Correcciones
@@ -84,7 +84,7 @@ por usuario, Holm dentro de cada escenario). Fuente: `results/*_correcciones/`, 
 - **Parámetros elegidos en validación:** ML-100K y ML-1M coinciden (k = 50, shrink = 50, sin IUF,
   ρ = 2,5); Last.fm prefiere IUF y k = 100; el corte temporal, k = 400 con IUF y ρ = 0. El preset de la
   CLI toma el valor de la mayoría en los tres datasets principales: **k = 50, shrink = 50, sin IUF,
-  ρ = 2,5** (`graphinsight/presets.py`).
+  ρ = 2,5** (`src/graphinsight/presets.py`).
 
 ## 4. Re-comparación con todos los modelos (ronda 2)
 
@@ -118,7 +118,7 @@ defecto sigue siendo EASE (`docs/DECISION_MODELO_POR_DEFECTO.md`).
 ## 5. Uso
 
 ```bash
-python main.py --input input/dataset.csv --algorithm graphknn --k 10
+graphinsight recommend --input data/sample/dataset.csv --algorithm graphknn --k 10
 ```
 
 - `Recommendations.csv`: k productos para **todos** los usuarios, con `puntuacion_<n>`. Una puntuación 0
@@ -126,8 +126,9 @@ python main.py --input input/dataset.csv --algorithm graphknn --k 10
 - `SimilarUsers.csv`: los k vecinos de cada usuario, **de más a menos parecido**. Los usuarios sin
   ningún producto en común con nadie no aparecen (no tienen vecinos).
 
-Desde Python: `RecomendationSystem()._predict_graphknn(df, k=10, details=True)` o
-`RecomendationSystem().recommend(df, 'graphknn', k=10)`; los parámetros se pueden cambiar con
+Desde Python: `graphinsight.recommend(df, "graphknn", k=10)` devuelve `result.recommendations` y
+`result.similar_users`; los parámetros del preset se pueden cambiar en la misma llamada
+(`graphinsight.recommend(df, "graphknn", k=10, neighbors=20)`) o construyendo el modelo con
 `graphinsight.models.neighborhood.graph_knn(**params)`.
 
 ## 6. Limitaciones
