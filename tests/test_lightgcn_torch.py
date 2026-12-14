@@ -14,9 +14,9 @@ from graphinsight.models import LightGCN, LightGCNTorch  # noqa: E402
 
 def _data(seed=0, n_users=40, n_items=30, density=0.15):
     rng = np.random.default_rng(seed)
-    X = sp.csr_matrix((rng.random((n_users, n_items)) < density).astype(np.float32))
-    X[np.arange(n_users), rng.integers(0, n_items, n_users)] = 1  # todo usuario con ≥ 1 interacción
-    return sp.csr_matrix(X)
+    D = (rng.random((n_users, n_items)) < density).astype(np.float32)
+    D[np.arange(n_users), rng.integers(0, n_items, n_users)] = 1  # todo usuario con ≥ 1 interacción
+    return sp.csr_matrix(D)  # se construye denso y se convierte al final: sin SparseEfficiencyWarning
 
 
 def _pair(layers=2, fast=True, **kw):
