@@ -448,13 +448,14 @@ los tiempos de entrenamiento y predicción de `tuning.csv` y `test_summary.csv`)
 minutos en las ablations y correcciones, 2,2–3,6 h en `ml100k`, `ml1m` y `lastfm`, y 1,4–8,6 h en cada
 `*_v2` sin contar los modelos reutilizados. LightGCN y MF-BPR suman la mayor parte.
 
-**Verificación tras la reorganización 0.3.** Se volvieron a ejecutar `ml100k_correcciones`,
-`lastfm_correcciones` y `ml1m_global_temporal_correcciones`. Las métricas, la significancia, los
-hiperparámetros elegidos, la división y las recomendaciones guardadas resultaron **idénticos** a los de
-`results/`; solo cambian los tiempos medidos. Las tres ablations (`*_ablation`) se regeneraron: la
-versión guardada era anterior a un cambio de redondeo en el coseno y difería en la cuarta cifra decimal
-de cuatro variantes; el código de antes de la reorganización da los mismos valores que el actual (detalle
-en [docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md), §3.2). Las configuraciones completas no se
+**Verificación tras la reorganización 0.3.** Se volvieron a ejecutar las cuatro configuraciones
+`*_correcciones` y `ml1m_global_temporal`. Las métricas de test, la significancia, los hiperparámetros
+elegidos, la división y las recomendaciones guardadas resultaron **idénticos** a los de `results/`;
+solo cambian los tiempos medidos. Las tres ablations (`*_ablation`) y la validación de
+`ml1m_global_temporal` (4 configuraciones de UserKNN con `shrink = 0`) se generaron antes de un cambio
+de redondeo en el coseno y diferían en la tercera o cuarta cifra decimal; se actualizaron con el código
+actual. El código de antes de la reorganización da los mismos valores (detalle en
+[docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md), §3.2). Las demás configuraciones completas no se
 re-ejecutaron por su coste: sus cifras son las de `results/`, generadas con los commits que figuran en
 cada `environment.json`.
 
