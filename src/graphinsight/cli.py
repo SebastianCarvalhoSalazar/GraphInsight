@@ -1,4 +1,4 @@
-"""Línea de comandos: ``graphinsight`` (o ``python -m graphinsight``).
+"""Línea de comandos: graphinsight (o python -m graphinsight).
 
     graphinsight recommend --input data/sample/dataset.csv                     # EASE, 10 por cliente
     graphinsight recommend --input data/sample/dataset.csv --algorithm graphknn --k 5
