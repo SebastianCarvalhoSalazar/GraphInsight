@@ -10,7 +10,7 @@
    TEST A2 similitud Jaccard: ndcg@10=0.0724±0.0000 recall@20=0.0925 coverage@10=0.556 fit=0.00s
 == A3 similitud coseno
     A3 similitud coseno    {"similarity": "cosine", "neighbors": "max_ties", "weighting": "count", "allow_zero": true, "fallback": "none"} ndcg@10=0.0689
-   TEST A3 similitud coseno: ndcg@10=0.0675±0.0000 recall@20=0.0876 coverage@10=0.569 fit=0.00s
+   TEST A3 similitud coseno: ndcg@10=0.0670±0.0000 recall@20=0.0868 coverage@10=0.566 fit=0.00s
 == A4 top-k vecinos (overlap, count)
     A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1408
     A4 top-k vecinos (overlap, count) {"similarity": "overlap", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1457
@@ -24,34 +24,34 @@
     A5 top-k + peso=similitud (overlap) {"similarity": "overlap", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1339
    TEST A5 top-k + peso=similitud (overlap): ndcg@10=0.1268±0.0000 recall@20=0.1711 coverage@10=0.121 fit=0.00s
 == A6 top-k + coseno (count)
-    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1432
-    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1458
-    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1431
-    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1369
-   TEST A6 top-k + coseno (count): ndcg@10=0.1350±0.0000 recall@20=0.2011 coverage@10=0.154 fit=0.00s
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 20, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1429
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 50, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1459
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 100, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1430
+    A6 top-k + coseno (count) {"similarity": "cosine", "neighbors": 200, "weighting": "count", "allow_zero": false, "fallback": "none"} ndcg@10=0.1368
+   TEST A6 top-k + coseno (count): ndcg@10=0.1350±0.0000 recall@20=0.2010 coverage@10=0.152 fit=0.00s
 == A7 UserKNN (coseno, top-k, peso)
-    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1428
-    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1463
-    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1445
+    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1426
+    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1467
+    A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1442
     A7 UserKNN (coseno, top-k, peso) {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "none"} ndcg@10=0.1400
-   TEST A7 UserKNN (coseno, top-k, peso): ndcg@10=0.1370±0.0000 recall@20=0.2044 coverage@10=0.160 fit=0.00s
+   TEST A7 UserKNN (coseno, top-k, peso): ndcg@10=0.1371±0.0000 recall@20=0.2045 coverage@10=0.160 fit=0.00s
 == A8 UserKNN + fallback
-    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1428
-    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1463
-    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1445
+    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 20, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1425
+    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 50, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1467
+    A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 100, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1442
     A8 UserKNN + fallback  {"similarity": "cosine", "neighbors": 200, "weighting": "similarity", "allow_zero": false, "fallback": "popularity"} ndcg@10=0.1400
-   TEST A8 UserKNN + fallback: ndcg@10=0.1370±0.0000 recall@20=0.2044 coverage@10=0.160 fit=0.00s
+   TEST A8 UserKNN + fallback: ndcg@10=0.1371±0.0000 recall@20=0.2045 coverage@10=0.160 fit=0.00s
 == MostPop
     MostPop                {}                                                                                         ndcg@10=0.0764
    TEST MostPop: ndcg@10=0.0797±0.0000 recall@20=0.1072 coverage@10=0.039 fit=0.00s
                               label  ndcg@10  ndcg@10_std  recall@20  precision@10   map@10   mrr@10  hit_rate@10  coverage@10  gini@10  novelty@10     arp@10  fit_seconds
-   A7 UserKNN (coseno, top-k, peso) 0.137037          0.0   0.204351      0.106688 0.066659 0.250850     0.564756     0.159614 0.942062    2.325155 207.459229     0.000573
-              A8 UserKNN + fallback 0.137037          0.0   0.204351      0.106688 0.066659 0.250850     0.564756     0.159614 0.942062    2.325155 207.459229     0.000349
-          A6 top-k + coseno (count) 0.134983          0.0   0.201102      0.104989 0.065425 0.247406     0.559448     0.153675 0.943392    2.310973 208.990234     0.000424
-A5 top-k + peso=similitud (overlap) 0.126798          0.0   0.171147      0.096921 0.060825 0.242670     0.545648     0.121010 0.962375    2.139023 230.875900     0.000495
-  A4 top-k vecinos (overlap, count) 0.126296          0.0   0.170629      0.096285 0.061069 0.241548     0.537155     0.117298 0.963571    2.113685 234.018372     0.000499
-           A1 +fallback popularidad 0.092912          0.0   0.135911      0.072611 0.042728 0.180516     0.438429     0.155160 0.970163    2.052313 244.167725     0.000411
-                            MostPop 0.079744          0.0   0.107196      0.062633 0.036778 0.170211     0.382166     0.038604 0.987635    1.729225 289.763062     0.000115
-               A2 similitud Jaccard 0.072361          0.0   0.092486      0.055945 0.031872 0.149310     0.391720     0.556050 0.760480    3.637557 109.860046     0.000460
-                A3 similitud coseno 0.067519          0.0   0.087646      0.051911 0.029574 0.138777     0.367304     0.568671 0.756288    3.722512 105.706329     0.000468
-                    Original (repo) 0.051137          0.0   0.094178      0.037580 0.021450 0.102369     0.298301     0.452858 0.849488    4.202612  90.063377     0.000425
+   A7 UserKNN (coseno, top-k, peso) 0.137091          0.0   0.204498      0.106688 0.066672 0.250939     0.565817     0.159614 0.942034    2.325327 207.473358     0.000766
+              A8 UserKNN + fallback 0.137091          0.0   0.204498      0.106688 0.066672 0.250939     0.565817     0.159614 0.942034    2.325327 207.473358     0.000798
+          A6 top-k + coseno (count) 0.135014          0.0   0.201049      0.104883 0.065471 0.247686     0.560510     0.152190 0.943422    2.310376 209.064651     0.000795
+A5 top-k + peso=similitud (overlap) 0.126798          0.0   0.171147      0.096921 0.060825 0.242670     0.545648     0.121010 0.962375    2.139023 230.875900     0.000795
+  A4 top-k vecinos (overlap, count) 0.126296          0.0   0.170629      0.096285 0.061069 0.241548     0.537155     0.117298 0.963571    2.113685 234.018372     0.000832
+           A1 +fallback popularidad 0.092912          0.0   0.135911      0.072611 0.042728 0.180516     0.438429     0.155160 0.970163    2.052313 244.167725     0.000823
+                            MostPop 0.079744          0.0   0.107196      0.062633 0.036778 0.170211     0.382166     0.038604 0.987635    1.729225 289.763062     0.000213
+               A2 similitud Jaccard 0.072361          0.0   0.092486      0.055945 0.031872 0.149310     0.391720     0.556050 0.760480    3.637557 109.860046     0.000852
+                A3 similitud coseno 0.067017          0.0   0.086773      0.051592 0.029345 0.138158     0.365180     0.566444 0.756785    3.719848 105.726250     0.000800
+                    Original (repo) 0.051137          0.0   0.094178      0.037580 0.021450 0.102369     0.298301     0.452858 0.849488    4.202612  90.063377     0.000814

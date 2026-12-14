@@ -97,17 +97,24 @@ hipótesis: no la hemos aislado experimentalmente.
 Cada variante cambia un componente respecto a la anterior (`src/graphinsight/models/neighborhood.py`). El
 k de las variantes top-k se eligió en validación entre {20, 50, 100, 200}.
 
+> **Actualización (reorganización 0.3).** La primera versión de esta tabla se generó antes del commit
+> `0b2c13e`, que calcula el denominador del coseno con normas en float64 (`norm2`) en lugar de grados
+> en float32. En datos binarios es la misma fórmula, pero el redondeo cambia algunos desempates. Al
+> re-ejecutar las ablations con el código actual cambian A3, A6, A7 y A8 en la cuarta cifra decimal
+> (p. ej. A3 en ML-100K: 0,0675 → 0,0670); las conclusiones no cambian. La tabla muestra los valores
+> re-ejecutados (`results/*_ablation/`).
+
 | Variante | ML-100K NDCG@10 | ML-100K Cob.@10 | ML-1M NDCG@10 | ML-1M Cob.@10 | Last.fm NDCG@10 | Last.fm Cob.@10 |
 |---|---|---|---|---|---|---|
 | Original (repo) | 0.0511 | 0.453 | 0.0190 | 0.414 | 0.1159 | 0.721 |
 | A1 + *fallback* de popularidad | 0.0929 | 0.155 | 0.0814 | 0.075 | 0.1663 | 0.380 |
 | A2 similitud Jaccard | 0.0724 | 0.556 | 0.0501 | 0.708 | 0.0956 | 0.735 |
-| A3 similitud coseno | 0.0675 | 0.569 | 0.0500 | 0.716 | 0.0948 | 0.736 |
+| A3 similitud coseno | 0.0670 | 0.566 | 0.0501 | 0.716 | 0.0948 | 0.736 |
 | A4 top-k vecinos (solapamiento, conteo) | 0.1263 | 0.117 | 0.1004 | 0.068 | 0.2248 | 0.143 |
 | A5 top-k + peso = similitud | 0.1268 | 0.121 | 0.1006 | 0.071 | 0.2322 | 0.175 |
-| A6 top-k + coseno (conteo) | 0.1350 | 0.154 | 0.1047 | 0.135 | 0.2309 | 0.166 |
-| A7 UserKNN (coseno, top-k, peso) | 0.1370 | 0.160 | 0.1055 | 0.141 | 0.2390 | 0.201 |
-| A8 UserKNN + *fallback* | 0.1370 | 0.160 | 0.1055 | 0.141 | 0.2390 | 0.201 |
+| A6 top-k + coseno (conteo) | 0.1350 | 0.152 | 0.1047 | 0.135 | 0.2309 | 0.166 |
+| A7 UserKNN (coseno, top-k, peso) | 0.1371 | 0.160 | 0.1055 | 0.141 | 0.2390 | 0.202 |
+| A8 UserKNN + *fallback* | 0.1371 | 0.160 | 0.1055 | 0.141 | 0.2390 | 0.202 |
 | MostPop | 0.0797 | 0.039 | 0.0791 | 0.025 | 0.0877 | 0.010 |
 
 ![Ablation](figures/fig_ablation.png)
