@@ -21,13 +21,20 @@ import scipy.sparse as sp
 
 
 def data_dir() -> Path:
-    """Carpeta de datos: ``$GRAPHINSIGHT_DATA`` o, por defecto, ``<repositorio>/data``.
+    """Carpeta de datos, en este orden:
 
-    El valor por defecto supone una instalación editable desde el repositorio (``pip install -e .``),
-    donde este archivo está en ``<repositorio>/src/graphinsight/``.
+    1. ``$GRAPHINSIGHT_DATA``, si está definida;
+    2. ``<repositorio>/data``, si el paquete se instaló en modo editable (``pip install -e .``, este
+       archivo está en ``<repositorio>/src/graphinsight/``);
+    3. ``./data`` (directorio actual), p. ej. con una instalación normal ejecutada desde el repositorio.
     """
     env = os.environ.get("GRAPHINSIGHT_DATA")
-    return Path(env) if env else Path(__file__).resolve().parents[2] / "data"
+    if env:
+        return Path(env)
+    repo = Path(__file__).resolve().parents[2]
+    if (repo / "pyproject.toml").is_file() and (repo / "data").is_dir():
+        return repo / "data"
+    return Path.cwd() / "data"
 
 
 RAW = data_dir() / "raw"
