@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import logging
 from pathlib import Path
 
@@ -23,6 +24,28 @@ def test_reads_sample_dataset():
 def test_f08_no_file_selected():
     with pytest.raises(ValueError, match="No se seleccionó"):
         read_interactions(None)  # type: ignore[arg-type]
+
+
+def test_empty_path_is_a_clear_error():
+    with pytest.raises(ValueError, match="No se seleccionó"):
+        read_interactions("")
+
+
+def test_reads_uploaded_bytes_with_bom_same_as_file(caplog):
+    """Un archivo subido desde un navegador llega como bytes (con BOM si viene de Excel)."""
+    upload = io.BytesIO(b"\xef\xbb\xbf" + DATA.read_bytes().removeprefix(b"\xef\xbb\xbf"))
+    upload.name = "dataset.csv"
+    with caplog.at_level(logging.INFO, logger="graphinsight.io"):
+        df = read_interactions(upload)
+    assert "Leyendo dataset.csv" in caplog.text
+    pd.testing.assert_frame_equal(df, read_interactions(DATA))
+
+
+def test_reads_text_buffer_and_hints_delimiter():
+    df = read_interactions(io.StringIO("source;target\n001;P1\n1;P2\n"))
+    assert df["source"].tolist() == ["001", "1"]
+    with pytest.raises(ValueError, match="delimitador"):
+        read_interactions(io.StringIO("source,target\nu1,a\n"))
 
 
 def test_f09_wrong_delimiter_message(tmp_path):

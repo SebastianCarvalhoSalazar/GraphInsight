@@ -50,6 +50,17 @@ def test_missing_file_exit_code(tmp_path):
     assert cli.main(["recommend", "--input", str(tmp_path / "no.csv"), "--output-dir", str(tmp_path)]) == 2
 
 
+def test_directory_as_input_exit_code(tmp_path, caplog):
+    assert cli.main(["recommend", "--input", str(tmp_path), "--output-dir", str(tmp_path / "o")]) == 2
+    assert caplog.records[-1].levelname == "ERROR"  # mensaje del sistema, sin traceback
+
+
+def test_output_dir_that_is_a_file_exit_code(tmp_path):
+    blocker = tmp_path / "salida"
+    blocker.write_text("no es una carpeta")
+    assert cli.main(["recommend", "--input", str(DATA), "--output-dir", str(blocker)]) == 2
+
+
 def test_invalid_algorithm_is_rejected_by_argparse():
     with pytest.raises(SystemExit) as e:
         cli.main(["recommend", "--input", str(DATA), "--algorithm", "nope"])

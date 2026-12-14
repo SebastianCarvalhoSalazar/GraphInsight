@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import IO, TYPE_CHECKING
 
 import pandas as pd
 
@@ -25,15 +25,18 @@ SIMILAR_USERS_FILE = "SimilarUsers.csv"
 INDEX_LABEL = "usuario"
 
 
-def read_interactions(path: str | os.PathLike[str], sep: str = ";") -> pd.DataFrame:
+def read_interactions(path: str | os.PathLike[str] | IO[str] | IO[bytes], sep: str = ";") -> pd.DataFrame:
     """Lee el CSV de interacciones y devuelve un DataFrame con las columnas ``source`` y ``target``.
+
+    ``path`` es una ruta o un archivo ya abierto (texto o bytes, p. ej. ``io.BytesIO`` con un archivo
+    subido desde un navegador).
 
     Errores (``ValueError`` con un mensaje accionable): ruta vacía, columnas que faltan (con una pista
     si el delimitador parece otro). Las filas con ``source`` o ``target`` vacío se descartan con un aviso.
     """
-    if not path:
+    if path is None or (isinstance(path, (str, os.PathLike)) and not os.fspath(path)):
         raise ValueError("No se seleccionó ningún archivo.")
-    logger.info("Leyendo %s", path)
+    logger.info("Leyendo %s", _describe(path))
     df = pd.read_csv(path, sep=sep, dtype=str, encoding="utf-8-sig")
     df.columns = [str(c).strip() for c in df.columns]
     missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
@@ -52,6 +55,13 @@ def read_interactions(path: str | os.PathLike[str], sep: str = ";") -> pd.DataFr
     if len(df) < n:
         logger.warning("Se descartaron %d filas con source/target vacío", n - len(df))
     return df
+
+
+def _describe(source: object) -> str:
+    """Nombre legible para el log: la ruta o, en un archivo abierto, su ``name`` si lo tiene."""
+    if isinstance(source, (str, os.PathLike)):
+        return str(os.fspath(source))
+    return str(getattr(source, "name", f"<{type(source).__name__}>"))
 
 
 def validate_interactions(df: pd.DataFrame) -> None:

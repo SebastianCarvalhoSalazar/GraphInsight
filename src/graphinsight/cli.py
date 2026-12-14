@@ -60,7 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
 def _recommend(args: argparse.Namespace) -> int:
     try:
         run_pipeline(args.input, args.output_dir, args.algorithm, args.k, args.sep)
-    except (ValueError, FileNotFoundError) as e:
+    except (ValueError, OSError) as e:  # entrada inválida; archivo o carpeta inexistente, sin permisos…
         logger.error(str(e))
         return EXIT_ERROR
     return EXIT_OK
