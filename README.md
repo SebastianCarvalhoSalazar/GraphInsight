@@ -101,8 +101,8 @@ muestran en la misma ventana.
 | ![Selector de algoritmo](docs/assets/gui_algoritmos.png) | ![Resultado](docs/assets/gui_resultado.png) | ![Error](docs/assets/gui_error.png) |
 
 Las capturas y el GIF se generaron ejecutando la aplicación en una pantalla virtual (Xvfb) con clics
-simulados; el script está en [`docs/assets/capturar_gui.sh`](docs/assets/capturar_gui.sh). Los
-archivos que produjo la ejecución capturada son idénticos byte a byte a los de la versión anterior.
+simulados (xdotool). Los archivos que produjo la ejecución capturada son idénticos byte a byte a los de
+la versión anterior.
 
 ### Desde Python
 
@@ -199,7 +199,7 @@ GraphInsight/
 │   └── raw/                    datasets públicos descargados (no se versionan)
 ├── results/                    resultados de los experimentos (CSV/JSON/NPZ) con entorno y commit de cada ejecución
 ├── docs/                       auditoría, estado del arte, datasets, experimentos, decisiones, arquitectura, roadmap
-│   ├── assets/                 capturas de la GUI y el script que las genera
+│   ├── assets/                 capturas y GIF de la GUI
 │   └── figures/                figuras generadas desde results/
 └── legacy/                     código archivado, solo como referencia
 ```
