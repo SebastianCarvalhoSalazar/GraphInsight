@@ -508,6 +508,11 @@ ruff check . && ruff format --check .
 mypy                         # configuración en pyproject.toml (src/graphinsight, funciones con tipos)
 ```
 
+La integración continua (`.github/workflows/ci.yml`) ejecuta en cada pull request y en cada push a
+`master`: ruff y mypy; las pruebas con Python 3.10, 3.11, 3.12 y 3.13; y las pruebas con la interfaz
+gráfica (PySimpleGUI + tkinter en una pantalla virtual). Las pruebas de PyTorch no corren en CI por el
+tamaño de la instalación.
+
 ## Documentación
 
 | Documento | Contenido |
