@@ -255,20 +255,20 @@ y estadísticas detalladas en [docs/DATASETS.md](docs/DATASETS.md).
 | Preprocesamiento | `rating ≥ 4` = interacción positiva | ídem | 5-core iterativo (usuarios e ítems con ≥ 5 interacciones); `weight` no se usa |
 | Tras preprocesar: usuarios / ítems / interacciones | 942 / 1.447 / 55.375 | 6.038 / 3.533 / 575.281 | 1.859 / 2.823 / 71.355 |
 
-**Muestra real** (primeras 5 filas de cada archivo crudo; ver la licencia de cada dataset):
+**Muestra real de Last.fm 2K** (primeras 5 filas de `user_artists.dat`, uso no comercial según su licencia):
 
 ```text
-MovieLens 100K, u.data               MovieLens 1M, ratings.dat        Last.fm 2K, user_artists.dat
-user item rating timestamp           user item rating timestamp       userID artistID weight
- 196  242      3 881250949              1 1193      5 978300760            2       51  13883
- 186  302      3 891717742              1  661      3 978302109            2       52  11690
-  22  377      1 878887116              1  914      3 978301968            2       53  11351
- 244   51      2 880606923              1 3408      4 978300275            2       54  10300
- 166  346      1 886397596              1 2355      5 978824291            2       55   8983
+userID artistID weight
+     2       51  13883
+     2       52  11690
+     2       53  11351
+     2       54  10300
+     2       55   8983
 ```
 
-Las 5 filas mostradas de MovieLens 100K tienen `rating < 4`, así que el preprocesamiento las descarta;
-en MovieLens 1M se conservan las de `rating` 5, 4 y 5.
+De MovieLens no se muestran filas: su licencia prohíbe redistribuir los datos sin permiso de GroupLens.
+Cada fila de `u.data` y `ratings.dat` tiene la forma `user item rating timestamp`; para verlas, descarga
+el zip desde el enlace de la tabla.
 
 En todos los casos, el resultado del preprocesamiento es una tabla larga `user`, `item` (más
 `timestamp` en MovieLens), que se codifica a una matriz binaria usuario×ítem con índices aprendidos
