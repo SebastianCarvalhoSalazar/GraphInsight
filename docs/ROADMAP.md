@@ -25,11 +25,11 @@ Leyenda:
 |---|---|---|---|---|---|---|---|---|---|
 | Q1 | Suite de pruebas (equivalencia, métricas, splits, gradientes, regresiones) | F14 | A | M | B | — | P0 | 38 tests en verde (`pytest -q`) | ✅ |
 | Q2 | Dependencias declaradas (hoy en `pyproject.toml`, con extras `gui`, `dl` y `dev`); README con instrucciones de ejecución | README original sin PySimpleGUI y con dependencias no usadas | M | S | B | — | P1 | Instalación limpia + `pytest` en un entorno nuevo | ✅ |
-| Q3 | Integración continua (pytest en cada PR, Python 3.10–3.13) | — | M | S | B | Q1 | P1 | workflow en verde | ⏳ |
+| Q3 | Integración continua (pytest en cada PR, Python 3.10–3.13) | — | M | S | B | Q1 | P1 | workflow en verde | ✅ `.github/workflows/ci.yml`: ruff, mypy, pytest en 3.10–3.13 y con la GUI (Xvfb); en verde en el PR #3. PyTorch no se instala en CI |
 | Q4 | Avisar de los usuarios omitidos (y su número) en lugar de omitirlos en silencio | F02 | M | S | B | — | P1 | aviso en el log (hecho); opción `--fallback popularity` en la CLI (⏳) | ✅ / ⏳ |
 | Q5 | Regenerar `data/sample/output/*.csv` de ejemplo con el formato nuevo (columna `usuario`) | F01 | B | S | B | C1 | P2 | archivos de ejemplo con identificador | ✅ regenerados: mismos conjuntos por usuario que la versión anterior, con columna `usuario` y orden reproducible |
 | Q6 | Semilla fija en el generador de datos sintéticos del README | el snippet usa `random` sin semilla | B | S | B | — | P2 | dataset regenerable bit a bit | ⏳ |
-| Q7 | Linter/formatter (ruff) y tipado gradual | estilo heterogéneo | B | S | B | Q3 | P3 | CI con ruff | ⏳ |
+| Q7 | Linter/formatter (ruff) y tipado gradual | estilo heterogéneo | B | S | B | Q3 | P3 | CI con ruff | ✅ ruff (lint y formato) y mypy con funciones tipadas en todo el paquete, comprobados en CI |
 
 ## 3. Mejoras algorítmicas de alto impacto
 
@@ -79,7 +79,7 @@ Ver `docs/ARQUITECTURA.md` §2.
 | Fase | Contenido | Tipo |
 |---|---|---|
 | **0. Hecho (esta auditoría)** | C1–C8, Q1–Q2, A2, D1–D3, framework experimental y benchmarks | quick wins + base científica |
-| **1. Quick wins (≤ 1 semana)** | A1 ✅ (modelo por defecto cambiado a EASE; falta validarlo con los datos reales, R1), Q3 CI, Q4 fallback en la CLI, Q5–Q6 | quick wins |
+| **1. Quick wins (≤ 1 semana)** | A1 ✅ (modelo por defecto cambiado a EASE; falta validarlo con los datos reales, R1), Q3 CI ✅, Q4 fallback en la CLI, Q5–Q6 | quick wins |
 | **2. MVP productivo (2–4 semanas)** | P1–P3, A3, A4, D4 | estructural |
 | **3. Mejora continua (1–3 meses)** | R2, R3, R6, D5 | investigación aplicada |
 | **4. Exploratorio** | R4, R5, P4–P6, solo con evidencia previa | investigación |
