@@ -1,16 +1,6 @@
-import sys
-import types
-from pathlib import Path
+"""Configuración común de pytest.
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-# El motor original importaba PySimpleGUI (tkinter). En CI/servidores sin tkinter se usa un stub.
-try:  # pragma: no cover - depende del entorno
-    import PySimpleGUI  # noqa: F401
-except Exception:  # noqa: BLE001
-    stub = types.ModuleType("PySimpleGUI")
-    stub.Popup = lambda *a, **k: None
-    for _n in ("SetOptions", "PopupGetFile", "theme", "Text", "Button", "Window"):
-        setattr(stub, _n, lambda *a, **k: None)
-    sys.modules["PySimpleGUI"] = stub
+Las pruebas usan el paquete instalado (``pip install -e ".[dev]"``); no se modifica ``sys.path``.
+``reference_original.py`` (oráculo del algoritmo original, commit 90fead8) está en esta carpeta y pytest
+la añade a la ruta de importación al recoger las pruebas.
+"""

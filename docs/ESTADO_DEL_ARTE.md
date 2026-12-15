@@ -10,7 +10,7 @@
 
 ## 1. Revisión crítica del algoritmo actual
 
-### 1.1 Formulación implementada (RSystem.py, commit `90fead8`)
+### 1.1 Formulación implementada (RSystem.py, commit `90fead8`; hoy en `legacy/RSystem.py`)
 
 Sean `U` los usuarios, `P` los productos y `N(u) ⊆ P` los productos del usuario `u` en el grafo
 bipartito no ponderado `G = (U ∪ P, E)`.
@@ -64,7 +64,7 @@ lo implementado y evaluado en este repositorio y 📄 lo que solo se analiza.
   (aquí se dispersifica conservando top-k por ítem).
 - **Diferencia con el actual.** Es la versión "correcta" de lo que el repo intenta: normaliza, usa
   top-k y pondera. La ablation (A1–A8) mide cada paso por separado.
-- **Viabilidad.** Inmediata. `UserKNN` e `ItemKNN` están implementados en `graphinsight/models/neighborhood.py`.
+- **Viabilidad.** Inmediata. `UserKNN` e `ItemKNN` están implementados en `src/graphinsight/models/neighborhood.py`.
 
 ### 2.2 Modelos lineales ítem-ítem: SLIM y EASE ✅ (EASE)
 
@@ -190,7 +190,7 @@ lo implementado y evaluado en este repositorio y 📄 lo que solo se analiza.
   diversidad.
 - Ge et al. (RecSys 2010, doi:10.1145/1864708.1864761) proponen evaluar cobertura y serendipity.
 - **Implementado:** cobertura, Gini, novedad (−log₂ pop), ARP, proporción de cola larga, diversidad
-  intra-lista y serendipity frente a MostPop (`graphinsight/metrics.py`). RP3β (β) es el control de
+  intra-lista y serendipity frente a MostPop (`src/graphinsight/metrics.py`). RP3β (β) es el control de
   popularidad integrado en el modelo.
 
 ### 2.10 Escalabilidad de la inferencia 📄

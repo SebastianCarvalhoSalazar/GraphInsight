@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "graphinsight"
+dynamic = ["version"]
+description = "Recomendación top-N sobre el grafo bipartito cliente–producto"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+# Interfaz de escritorio (graphinsight gui). Requiere además tkinter en el intérprete de Python.
+gui = ["PySimpleGUI>=4.60"]
+# LightGCN con PyTorch (opcional; ~5,2 GB en Linux desde PyPI, ver docs/DECISION_LIGHTGCN.md).
+# Versiones probadas: torch 2.15.0 (CPU) y torch_geometric 2.8.1 (solo para una prueba de contraste).
+dl = ["torch>=2.15", "torch_geometric>=2.8.1"]
+# Pruebas, experimentos y calidad de código. networkx: oráculo del algoritmo original en las pruebas.
+dev = ["pytest>=7", "matplotlib>=3.7", "networkx>=3.0", "ruff>=0.6", "mypy>=1.10"]
+
+[project.scripts]
+graphinsight = "graphinsight.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "graphinsight.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+graphinsight = ["ui/assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["legacy", "results"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+# Textos en español: «», ×, – y similares son intencionados.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts de investigación (no forman parte del paquete):
+# E402: fijan el nº de hilos (OMP_NUM_THREADS...) antes de importar numpy, a propósito.
+# E741, B905, RUF005: notación compacta (l = etiqueta, zip de listas paralelas construidas juntas).
+"experiments/*.py" = ["E402", "E741", "B905", "RUF005"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["graphinsight"]
+
+[tool.mypy]
+# Sin python_version: los stubs de numpy 2.x usan sintaxis de Python 3.12 y mypy los analiza con la del intérprete.
+files = ["src/graphinsight"]
+ignore_missing_imports = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+warn_redundant_casts = true
+no_implicit_optional = true

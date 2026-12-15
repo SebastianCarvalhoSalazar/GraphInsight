@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    name: ruff + mypy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+
+  pruebas:
+    name: pytest (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q -rs
+
+  gui:
+    # Python del sistema (Ubuntu 24.04) para tener tkinter; pantalla virtual para abrir la ventana.
+    # PyTorch (extra dl) no se instala en CI por su tamaño: tests/test_lightgcn_torch.py se omite.
+    name: pytest con la GUI (PySimpleGUI + tkinter, Xvfb)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y python3-tk python3-venv xvfb
+      - run: python3 -m venv .venv && .venv/bin/pip install -e ".[dev,gui]"
+      - run: xvfb-run -a .venv/bin/python -m pytest -q -rs

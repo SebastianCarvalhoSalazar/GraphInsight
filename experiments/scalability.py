@@ -6,6 +6,7 @@ repositorio). Un hilo de BLAS (OMP_NUM_THREADS=1) para comparar algoritmos, no h
     OMP_NUM_THREADS=1 python experiments/scalability.py
 Salida: results/scalability/{users.csv, items.csv, memory.csv}
 """
+
 from __future__ import annotations
 
 import os
@@ -15,9 +16,9 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_v, "1")
 
 import contextlib
+import importlib.util
 import io
 import os
-import sys
 import time
 import tracemalloc
 from pathlib import Path
@@ -25,14 +26,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tests"))
-import conftest  # noqa: E402,F401  (stub de PySimpleGUI si no hay tkinter)
+from graphinsight.data import Interactions
+from graphinsight.models import EASE, IALS, ItemKNN, MostPopular, RP3beta, UserNeighborhood, original_repo_algorithm
 
-from graphinsight.data import Interactions  # noqa: E402
-from graphinsight.models import (EASE, IALS, ItemKNN, MostPopular, RP3beta, UserNeighborhood,  # noqa: E402
-                                 original_repo_algorithm)
+ROOT = Path(__file__).resolve().parents[1]
+LEGACY_RSYSTEM = ROOT / "legacy" / "RSystem.py"
 
 OUT = ROOT / "results" / "scalability"
 TIME_LIMIT = 150.0  # s: si un tamaño supera este tiempo, no se prueban tamaños mayores
@@ -48,9 +46,19 @@ def synthetic(n_users, n_items, per_user=20, zipf=1.0, seed=0):
     return pd.DataFrame({"user": "U" + pd.Series(users).astype(str), "item": "P" + pd.Series(items).astype(str)})
 
 
+def load_legacy_engine():
+    """Motor NetworkX histórico, archivado en legacy/ (solo referencia: el paquete no lo usa).
+
+    Se carga por ruta, como el código de commits anteriores en audit_findings.py.
+    """
+    spec = importlib.util.spec_from_file_location("legacy_rsystem", LEGACY_RSYSTEM)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.RecomendationSystem()
+
+
 def run_original_networkx(df):
-    from RSystem import RecomendationSystem
-    rs = RecomendationSystem()
+    rs = load_legacy_engine()
     d = df.rename(columns={"user": "source", "item": "target"})
     t = time.perf_counter()
     G = rs._buildGraph(d)
@@ -79,8 +87,12 @@ def measure(label, df):
     enc = Interactions.from_frame(df)
     X = enc.matrix(df)
     m = MODELS[label]()
-    t = time.perf_counter(); m.fit(X); fit = time.perf_counter() - t
-    t = time.perf_counter(); m.recommend(np.arange(enc.n_users), 10, X); pred = time.perf_counter() - t
+    t = time.perf_counter()
+    m.fit(X)
+    fit = time.perf_counter() - t
+    t = time.perf_counter()
+    m.recommend(np.arange(enc.n_users), 10, X)
+    pred = time.perf_counter() - t
     return fit, pred
 
 
@@ -93,8 +105,17 @@ def sweep(sizes, fixed, axis):
             if label in stopped:
                 continue
             fit, pred = measure(label, df)
-            rows.append({"model": label, "users": nu, "items": ni, "interactions": len(df),
-                         "fit_s": fit, "recommend_s": pred, "total_s": fit + pred})
+            rows.append(
+                {
+                    "model": label,
+                    "users": nu,
+                    "items": ni,
+                    "interactions": len(df),
+                    "fit_s": fit,
+                    "recommend_s": pred,
+                    "total_s": fit + pred,
+                }
+            )
             print(f"{axis}={n:>6} {label:<28} fit={fit:8.3f}s rec={pred:8.3f}s", flush=True)
             if fit + pred > TIME_LIMIT:
                 stopped.add(label)
@@ -112,7 +133,7 @@ def memory(n_users=8000, n_items=2000):
         _, peak = tracemalloc.get_traced_memory()
         tracemalloc.stop()
         rows.append({"model": label, "users": n_users, "items": n_items, "peak_mb": peak / 1e6})
-        print(f"mem {label:<28} {peak/1e6:9.1f} MB", flush=True)
+        print(f"mem {label:<28} {peak / 1e6:9.1f} MB", flush=True)
     return pd.DataFrame(rows)
 
 

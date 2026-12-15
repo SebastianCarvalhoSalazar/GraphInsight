@@ -163,3 +163,6 @@ cython_debug/
 data/raw/
 # Salidas de ejecuciones en segundo plano
 results/run_*.out
+
+# Salida por defecto de `graphinsight recommend` (los ejemplos versionados están en data/sample/output/)
+/output/

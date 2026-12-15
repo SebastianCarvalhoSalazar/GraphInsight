@@ -1,7 +1,8 @@
 """LightGCN en PyTorch == LightGCN en NumPy (misma formulación; solo cambia la biblioteca).
 
-Se omite si PyTorch no está instalado (dependencia opcional, requirements-dl.txt).
+Se omite si PyTorch no está instalado (dependencia opcional: extra dl).
 """
+
 import numpy as np
 import pytest
 import scipy.sparse as sp
@@ -13,9 +14,9 @@ from graphinsight.models import LightGCN, LightGCNTorch  # noqa: E402
 
 def _data(seed=0, n_users=40, n_items=30, density=0.15):
     rng = np.random.default_rng(seed)
-    X = sp.csr_matrix((rng.random((n_users, n_items)) < density).astype(np.float32))
-    X[np.arange(n_users), rng.integers(0, n_items, n_users)] = 1  # todo usuario con ≥ 1 interacción
-    return sp.csr_matrix(X)
+    D = (rng.random((n_users, n_items)) < density).astype(np.float32)
+    D[np.arange(n_users), rng.integers(0, n_items, n_users)] = 1  # todo usuario con ≥ 1 interacción
+    return sp.csr_matrix(D)  # se construye denso y se convierte al final: sin SparseEfficiencyWarning
 
 
 def _pair(layers=2, fast=True, **kw):
@@ -54,7 +55,7 @@ def test_training_trajectory_matches_numpy(fast):
     mn.fit(X)
     mt.fit(X)
     np.testing.assert_allclose(mt.E0, mn.E0, rtol=1e-3, atol=1e-4)
-    for hn, ht in zip(mn.history, mt.history):
+    for hn, ht in zip(mn.history, mt.history, strict=True):
         assert abs(hn["bpr_loss"] - ht["bpr_loss"]) < 1e-4
     users = np.arange(X.shape[0])
     rn, rt = mn.recommend(users, 5, X), mt.recommend(users, 5, X)
@@ -76,12 +77,12 @@ def test_propagation_matches_pytorch_geometric(layers):
     X = _data()
     nu, ni = X.shape
     coo = X.tocoo()
-    edge_index = torch.tensor(np.vstack([np.r_[coo.row, coo.col + nu], np.r_[coo.col + nu, coo.row]]),
-                              dtype=torch.long)
+    edge_index = torch.tensor(np.vstack([np.r_[coo.row, coo.col + nu], np.r_[coo.col + nu, coo.row]]), dtype=torch.long)
     ref = pyg.LightGCN(num_nodes=nu + ni, embedding_dim=8, num_layers=layers)
     E0 = ref.embedding.weight.detach().clone()
     m = LightGCNTorch(dim=8, layers=layers)
     m.n_users, m.n_items = nu, ni
     m.A = m._adjacency(X)
-    np.testing.assert_allclose(m.propagate(E0).numpy(), ref.get_embedding(edge_index).detach().numpy(),
-                               rtol=1e-5, atol=1e-6)
+    np.testing.assert_allclose(
+        m.propagate(E0).numpy(), ref.get_embedding(edge_index).detach().numpy(), rtol=1e-5, atol=1e-6
+    )

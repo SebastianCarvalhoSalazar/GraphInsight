@@ -10,6 +10,7 @@
 4. ties.json      : diagnóstico de empates en la frontera del top-10 y tamaño del vecindario del
                     algoritmo original frente a alternativas.
 """
+
 from __future__ import annotations
 
 import os
@@ -20,7 +21,6 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 
 import argparse
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -28,12 +28,11 @@ import pandas as pd
 import scipy.sparse as sp
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
 
-from graphinsight.data import load_dataset  # noqa: E402
-from graphinsight.evaluation import Evaluator, prepare  # noqa: E402
-from graphinsight.metrics import ranking_metrics, serendipity  # noqa: E402
-from graphinsight.models import build  # noqa: E402
+from graphinsight.data import load_dataset
+from graphinsight.evaluation import Evaluator, prepare
+from graphinsight.metrics import ranking_metrics, serendipity
+from graphinsight.models import build
 
 SPARSITY_MODELS = ["MostPop", "Original (repo)", "UserKNN", "ItemKNN", "RP3beta", "EASE", "iALS"]
 BUCKETS = [(1, 5), (6, 10), (11, 20), (21, 50), (51, 100), (101, 10**9)]
@@ -43,11 +42,12 @@ def subsample(X: sp.csr_matrix, frac: float, seed=0) -> sp.csr_matrix:
     rng = np.random.default_rng(seed)
     rows, cols = [], []
     for u in range(X.shape[0]):
-        idx = X.indices[X.indptr[u]:X.indptr[u + 1]]
+        idx = X.indices[X.indptr[u] : X.indptr[u + 1]]
         if len(idx) == 0:
             continue
         keep = rng.choice(idx, size=max(1, int(np.ceil(frac * len(idx)))), replace=False)
-        rows += [u] * len(keep); cols += keep.tolist()
+        rows += [u] * len(keep)
+        cols += keep.tolist()
     return sp.csr_matrix((np.ones(len(rows), np.float32), (rows, cols)), shape=X.shape)
 
 
@@ -70,9 +70,17 @@ def main(name):
             params = dict(best[label])
             m = build(spec[label], **params).fit(Xf)
             r = ev.evaluate(m)["metrics"]
-            rows.append({"train_fraction": frac, "train_interactions": int(Xf.nnz), "model": label,
-                         "ndcg@10": r["ndcg@10"], "recall@20": r["recall@20"], "coverage@10": r["coverage@10"],
-                         "users_without_recs": r["users_without_recs"]})
+            rows.append(
+                {
+                    "train_fraction": frac,
+                    "train_interactions": int(Xf.nnz),
+                    "model": label,
+                    "ndcg@10": r["ndcg@10"],
+                    "recall@20": r["recall@20"],
+                    "coverage@10": r["coverage@10"],
+                    "users_without_recs": r["users_without_recs"],
+                }
+            )
             print(f"sparsity {frac:.2f} {label:<18} ndcg@10={r['ndcg@10']:.4f}", flush=True)
     pd.DataFrame(rows).to_csv(res / "sparsity.csv", index=False)
 
@@ -87,8 +95,14 @@ def main(name):
         for label in pu.files:
             if label in ("users", "train_size"):
                 continue
-            rows.append({"bucket": f"{lo}-{hi}" if hi < 10**9 else f">{lo - 1}", "users": int(mask.sum()),
-                         "model": label, "ndcg@10": float(pu[label][mask].mean())})
+            rows.append(
+                {
+                    "bucket": f"{lo}-{hi}" if hi < 10**9 else f">{lo - 1}",
+                    "users": int(mask.sum()),
+                    "model": label,
+                    "ndcg@10": float(pu[label][mask].mean()),
+                }
+            )
     pd.DataFrame(rows).to_csv(res / "cold_start.csv", index=False)
 
     # 3. cola larga y serendipity -------------------------------------------------------------------
@@ -96,7 +110,7 @@ def main(name):
     users = recs["users"]
     pop = np.asarray(P.X_train.sum(0)).ravel()
     head = set(np.argsort(-pop, kind="stable")[: int(0.2 * len(pop))].tolist())
-    truth = [set(P.X_test.indices[P.X_test.indptr[u]:P.X_test.indptr[u + 1]].tolist()) for u in users]
+    truth = [set(P.X_test.indices[P.X_test.indptr[u] : P.X_test.indptr[u + 1]].tolist()) for u in users]
     tail_truth = [t - head for t in truth]
     has_tail = np.array([len(t) > 0 for t in tail_truth])
     rows = []
@@ -106,8 +120,14 @@ def main(name):
         R = recs[label]
         mt = ranking_metrics(R[has_tail], [t for t, h in zip(tail_truth, has_tail) if h], ks=(20,))
         ser = serendipity(R, truth, recs["MostPop"], k=10) if "MostPop" in recs.files else np.full(len(R), np.nan)
-        rows.append({"model": label, "tail_recall@20": float(mt["recall@20"].mean()),
-                     "users_with_tail_test_items": int(has_tail.sum()), "serendipity@10": float(ser.mean())})
+        rows.append(
+            {
+                "model": label,
+                "tail_recall@20": float(mt["recall@20"].mean()),
+                "users_with_tail_test_items": int(has_tail.sum()),
+                "serendipity@10": float(ser.mean()),
+            }
+        )
     pd.DataFrame(rows).to_csv(res / "long_tail.csv", index=False)
 
     # 4. empates del algoritmo original ---------------------------------------------------------------
@@ -124,14 +144,22 @@ def main(name):
         s10, s11 = srt[:, 9], srt[:, 10]
         boundary_tie = np.isfinite(s10) & (s10 == s11)
         tied_at_boundary = np.array([(row == v).sum() if np.isfinite(v) else 0 for row, v in zip(S, s10)])
-        d = {"users_sampled": int(len(sample)), "boundary_tie_share": float(boundary_tie.mean()),
-             "median_candidates_tied_with_10th": float(np.median(tied_at_boundary)),
-             "share_users_fewer_than_10_candidates": float(np.mean(~np.isfinite(s10)))}
+        d = {
+            "users_sampled": len(sample),
+            "boundary_tie_share": float(boundary_tie.mean()),
+            "median_candidates_tied_with_10th": float(np.median(tied_at_boundary)),
+            "share_users_fewer_than_10_candidates": float(np.mean(~np.isfinite(s10))),
+        }
         if label == "Original (repo)":
             W = m.neighbours(sample)
             nb = (W > 0).sum(1)
-            d.update({"neighbourhood_size_median": float(np.median(nb)), "neighbourhood_size_max": int(nb.max()),
-                      "share_single_neighbour": float(np.mean(nb == 1))})
+            d.update(
+                {
+                    "neighbourhood_size_median": float(np.median(nb)),
+                    "neighbourhood_size_max": int(nb.max()),
+                    "share_single_neighbour": float(np.mean(nb == 1)),
+                }
+            )
         ties[label] = d
         print(label, d, flush=True)
     (res / "ties.json").write_text(json.dumps(ties, indent=1))
